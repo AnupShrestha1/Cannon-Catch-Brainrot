@@ -262,6 +262,15 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) and a
   trail of gold chevrons on the ground flows from the player to the goal, with a green arrow bobbing
   over it. From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.
+  The coach keeps it short and visual (keys drawn as keycaps, like [E]), and while it leads you somewhere the
+  action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
+  never covers the banner: when the button sits right under it, the hand taps the button's end instead.
+- **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
+  cannon, the wallet and the sound, music and pause buttons. The gift timer appears after the first flight,
+  Bag and Book with the first brainrot, Profile on flight 2, Upgrades and Emote on flight 3 (or as soon as the
+  coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
+  brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
+  BRAINROT!" banner. No ad breaks during the first two flights.
 - **New zones**: entering a zone on the way up shows its name and gem value; the first time ever, it's a
   big NEW ZONE banner with a sparkle and a moment of slow motion. The cannon's first levels climb fast
   (90 m at level 1, 155 m at level 6), so a good launch reaches Cloud Kingdom within the first few
@@ -331,7 +340,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Camera keeps out of the showcase**: aiming, in flight and on landing the camera sits well behind the player,
   which near your base can be inside the showcase (decks, railings and stairs). When it gets within 6 m of the
   top deck's height there, its target comes in closer, stopping in front of the building, so nothing is ever seen
-  from under a floor or through the stairs (`Base.decks()` and `entryAlong` in `game.ts`).
+  from under a floor or through the stairs (`Base.decks()` and `entryAlong` in `game.ts`). At the base the walking
+  camera does the same for every base's decks and stairs seen from outside (yours and the bots'), and never
+  sits inside a machine, the cauldron, the shop or a pedestal (it comes in toward you until clear).
 - **Follow camera**: walking with the keys or the stick, the camera eases round behind the way you're going
   (about 45° a second when walking sideways, so a turn becomes a gentle arc), so you rarely need to drag.
   It leaves you alone while you back up toward it, and for a moment after you turn it by hand.
@@ -521,7 +532,7 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   landing at the end of each flight. Never the same event twice in a row, and nothing at all while an ad plays.
 - **Ads.** `commercialBreak` only when heading back into play from a break, in Poki's order (gameplayStop →
   commercialBreak → gameplayStart): after each landing, before the player is back home, and when leaving the pause
-  screen. Poki's own timer decides whether an ad really plays; the game has no ad timer. While the break is pending
+  screen, from the 3rd flight on (the first two are the tutorial). Poki's own timer decides whether an ad really plays; the game has no ad timer. While the break is pending
   the game holds still and takes no keys; if an ad plays, all sound is muted until it ends. Gems from the flight
   are banked before the break. No rewarded ads, no purchases, no other ad systems.
 - **Pause** on Esc (and P), as Poki asks for keyboard games, with the matching SDK events.
@@ -630,7 +641,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/world.ts` | Sky pieces, cannon, player avatar, gems, hazards, guide arrows, labels |
 | `src/layout.ts` | The town: the lane, the eight plot slots, where the hub's things stand, and walking limits |
 | `src/net.ts` | The town's bots: bot players on the real economy, events, emotes, standings |
-| `src/remote.ts` | Draws other players (avatars, name tags, poses, parachutes) and their plots from server snapshots; anyone right at the camera steps out of the shot |
+| `src/remote.ts` | Draws other players (avatars, name tags, poses, parachutes) and their plots from server snapshots; anyone right at the camera steps out of the shot, and name tags within 5 m of it are left off |
 | `src/menu.ts` | The landing menu for returning players: logo, stats, sound and music toggles, PLAY |
 | `src/scenery.ts` | Sky dome, ground, hills, mountains, swaying trees, ground cover, windmill, pond, butterflies, the leaderboards |
 | `src/fx.ts` | Particle bursts and wind streaks |

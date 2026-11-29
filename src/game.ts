@@ -797,11 +797,15 @@ export class Game {
   private naturalBreak(then: () => void): void {
     this.breakPending = true;
     this.input.reset();
-    void platform
-      .commercialBreak(() => {
-        this.adMute = true;
-        this.applyMute();
-      })
+    // The first flights are the tutorial: no ad breaks until the player knows the game.
+    const offer = this.save.flightNo >= TUTORIAL.adsFromFlight;
+    const ad = offer
+      ? platform.commercialBreak(() => {
+          this.adMute = true;
+          this.applyMute();
+        })
+      : Promise.resolve();
+    void ad
       .then(() => {
         this.adMute = false;
         this.applyMute();
@@ -1697,12 +1701,19 @@ export class Game {
     }
     // Flip the cards, then straight back to the machine: still on the pad, pulling again is one more press.
     const title = pending.got.length > 1 ? `Tap the cards to flip them!` : 'Tap the card to flip it!';
+    // The very first brainrot gets the full celebration, whatever its rarity.
+    const first = !this.hasHint('first-card') && this.save.pulls <= pending.got.length;
+    this.completeHint('first-card');
     this.hud.revealCards(
       this.revealItems(pending.got, pending.isNew),
       title,
-      (item) => this.onCardFlip(item),
+      (item) => {
+        this.onCardFlip(item);
+        if (first) this.sfx.fanfare(4);
+      },
       () => {},
       () => this.sfx.suspense(),
+      first,
     );
   }
 
@@ -2676,55 +2687,55 @@ export class Game {
   /** The current objective for new players: a prompt and, when it's a place, where the green arrow points. */
   private objective(): { text: string; target: THREE.Vector3 | null } {
     const s = this.save;
-    const press = this.input.isTouch ? 'tap the button' : 'press E';
+    const press = this.input.isTouch ? 'tap the button' : 'press [E]';
     const basic = GACHA[0];
     const empty = s.pads.findIndex((slot) => slot === null);
     const cashPad = s.pads.findIndex((slot) => slot !== null && slot.cash >= 1);
     if (this.wantsPullHint()) {
       const p = pullPad(0, false);
-      return { text: `Stand on the ×1 pad at the BASIC machine and ${press}`, target: this.objTarget.set(p.x, 0, p.z) };
+      return { text: `Follow the arrows to the machine and ${press}`, target: this.objTarget.set(p.x, 0, p.z) };
     }
     // A machine just unlocked and affordable: point it out once.
     const fresh = GACHA.findIndex((t, i) => i > 0 && tierUnlocked(s, t) && s.gems >= t.cost && !this.hasHint(`tier-${t.id}`));
     if (fresh > 0 && this.hasHint('pull')) {
       const p = pullPad(fresh, false);
       return {
-        text: `The ${GACHA[fresh].short} machine is open: better odds! Stand on its ×1 pad and ${press}`,
+        text: `New machine: ${GACHA[fresh].short}! Better odds`,
         target: this.objTarget.set(p.x, 0, p.z),
       };
     }
     if (!this.hasHint('place') && s.inventory.length && empty >= 0) {
       return {
-        text: `Walk up to the glowing slot and ${press} to display your brainrot`,
+        text: `Put it on the glowing slot: ${press}`,
         target: this.padAt(empty, this.objTarget),
       };
     }
     if (!this.hasHint('collect') && cashPad >= 0) {
-      return { text: 'Walk up to the slot to collect its coins', target: this.padAt(cashPad, this.objTarget) };
+      return { text: 'Walk to your brainrot to grab its coins', target: this.padAt(cashPad, this.objTarget) };
     }
     const mergeable = this.mergeableRarity();
     if (!this.hasHint('merge') && mergeable !== null) {
       return {
-        text: `Step on the purple platform by the cauldron and ${press}: you have enough ${RARITIES[mergeable].name}s`,
+        text: `Merge your ${RARITIES[mergeable].name}s at the cauldron: ${press}`,
         target: CAULDRON_SPOT,
       };
     }
-    if (this.wantsUpgradeHint()) return { text: `Upgrade your cannon at the shop: step on its rug and ${press}`, target: SHOP_SPOT };
+    if (this.wantsUpgradeHint()) return { text: `Upgrade your cannon at the shop: ${press}`, target: SHOP_SPOT };
     if (this.wantsExpandHint()) {
-      return { text: `Your showcase is full! Unlock ${ECONOMY.padStep} more slots at your base`, target: this.padAt(s.pads.length, this.objTarget) };
+      return { text: `Showcase full! Unlock ${ECONOMY.padStep} more slots`, target: this.padAt(s.pads.length, this.objTarget) };
     }
     if (this.wantsLevelHint()) {
       const ready = s.pads.findIndex((slot) => slot !== null && levelReady(slot));
       return {
-        text: 'Click Level up under your brainrot',
+        text: this.input.isTouch ? 'Tap Level up under your brainrot' : 'Click Level up under your brainrot',
         target: ready >= 0 ? this.padAt(ready, this.objTarget) : null,
       };
     }
     if (s.cannon >= rebirthCannonLevel(s) && !this.onRebirthPad()) {
-      return { text: `Rebirth is ready! Go to the rebirth station and ${press}`, target: REBIRTH_SPOT };
+      return { text: `Rebirth is ready! Go to the station: ${press}`, target: REBIRTH_SPOT };
     }
     if (s.flightNo < 6 && s.gems < basic.cost && !s.inventory.length && empty >= 0) {
-      return { text: `Launch to collect gems in the sky (${s.gems}/${basic.cost} for a pull)`, target: CANNON_FOOT };
+      return { text: `Launch for more gems (${s.gems}/${basic.cost} for a pull)`, target: CANNON_FOOT };
     }
     return { text: '', target: null };
   }
@@ -3544,7 +3555,11 @@ export class Game {
     this.updateShield(realDt, inFlight);
 
     const free = this.state === 'home' && !this.walking && this.pulling <= 0 && !this.hud.modalOpen;
-    const action = free ? this.actionLabel() : null;
+    let action = free ? this.actionLabel() : null;
+    // While the coach leads a new player somewhere, the action button only offers what that step is about (once
+    // they're there), not whatever they happen to be standing next to on the way.
+    const goal = this.guideTarget;
+    if (action && goal && this.save.flightNo < 6 && Math.hypot(goal.x - this.px, goal.z - this.pz) > 2.6) action = null;
     // On phones LAUNCH already takes you to the cannon and in, so the same thing doesn't get a second button.
     this.hud.showAction(this.input.isTouch && action === 'Get in the cannon' ? null : action);
     this.updateGuide();
@@ -3575,7 +3590,7 @@ export class Game {
 
     const alt = this.state === 'aim' || this.state === 'charging' ? 0 : Math.max(0, this.py);
     this.hud.setAlt(!atBase && this.state !== 'reveal', alt, ZONES[zoneIndexAt(alt)].name, this.save.best);
-    this.hud.setRunGems(inFlight || this.state === 'landed' || this.state === 'aim' || this.state === 'charging' ? this.runGems : null);
+    this.hud.setRunGems(inFlight || this.state === 'landed' ? this.runGems : null);
     this.hud.setWallet(this.save.coins, incomePerSecond(this.save) * (this.eventOn('coinFrenzy') ? 2 : 1), this.save.gems);
     this.hud.setBackpack(this.save.inventory.length);
     const canShop = this.state === 'home' || this.state === 'aim';
@@ -3586,6 +3601,16 @@ export class Game {
       !upgradeHint &&
       !this.save.pads.some((slot) => slot !== null && slot.cash >= 1);
     this.hud.showExit(this.state === 'aim');
+    const sv = this.save;
+    const owns = sv.pulls > 0 || sv.inventory.length > 0 || sv.pads.some(Boolean);
+    this.hud.unlockUi({
+      backpack: owns,
+      book: owns,
+      upgrades: sv.flightNo >= 3 || sv.cannon > 1 || upgradeHint || this.hasHint('upgrade'),
+      emote: sv.flightNo >= 3,
+      profile: sv.flightNo >= 2,
+      gift: sv.flightNo >= 1,
+    });
     this.hud.showBaseButtons(canShop, this.state === 'home', {
       upgrades: canShop && upgradeHint,
       launch: launchHint,
@@ -3671,7 +3696,7 @@ export class Game {
       return;
     }
     if (this.state === 'fall' && this.chute === 'closed' && this.secondsToImpact() < (newbie ? 3.4 : this.chuteWarnAt())) {
-      hud.coach(touch ? 'TAP PARACHUTE NOW!' : 'PRESS SPACE: PARACHUTE!', { mode: 'tap', el: hud.chuteBtn });
+      hud.coach(touch ? 'TAP PARACHUTE NOW!' : 'PARACHUTE NOW: [Space]!', { mode: 'tap', el: hud.chuteBtn });
       return;
     }
     if (this.state === 'home' && !this.walking) {
@@ -4098,6 +4123,24 @@ export class Game {
         const pivotY = this.py + 1.5;
         const across = Math.cos(elevation) * dist;
         pos.set(this.px + sin * across, Math.max(this.floorHere() + 0.45, pivotY + Math.sin(elevation) * dist), this.pz + cos * across);
+        // Never inside a machine, the cauldron, the shop or a pedestal: come in toward the player until clear.
+        for (let i = 0; i < 8; i++) {
+          const [bx, bz] = bumpSolids(pos.x, pos.z, 0.8);
+          if (Math.abs(bx - pos.x) < 1e-3 && Math.abs(bz - pos.z) < 1e-3) break;
+          pos.x = lerp(pos.x, this.px, 0.2);
+          pos.z = lerp(pos.z, this.pz, 0.2);
+        }
+        // Nor among another base's deck pillars and stairs (or your own, seen from outside): it stops in front.
+        for (const box of [this.base.decks(), ...this.remote.deckBoxes()]) {
+          if (!box || pos.y > box.max.y + 2) continue;
+          const dx = pos.x - this.px;
+          const dz = pos.z - this.pz;
+          const t = this.entryAlong(this.px, this.pz, dx, dz, box, 0.8);
+          if (t < 1) {
+            pos.x = this.px + dx * Math.max(0.15, t);
+            pos.z = this.pz + dz * Math.max(0.15, t);
+          }
+        }
         look.set(pos.x - sin * Math.cos(view) * 10, pos.y + Math.sin(view) * 10, pos.z - cos * Math.cos(view) * 10);
         rate = 6;
         break;

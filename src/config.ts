@@ -272,6 +272,8 @@ export const CHUTE = {
 export const HAZARD_SPACING = { start: 40, gapLow: 55, gapHigh: 35, maxPerFlight: 8 };
 
 export const TUTORIAL = {
+  /** No ad breaks before this flight: the first flights are the tutorial. */
+  adsFromFlight: 3,
   hazardFromFlight: 3,
   noDropFlights: 3,
   wideChuteFlights: 2,

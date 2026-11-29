@@ -57,6 +57,16 @@ export class RemoteView {
   }
 
   /** Who owns a slot right now, or null. */
+  /** The raised decks (and stairs) of every other base that has them, for keeping the camera out. */
+  deckBoxes(): THREE.Box3[] {
+    const out: THREE.Box3[] = [];
+    for (const plot of this.plots.values()) {
+      const box = plot.base.decks();
+      if (box) out.push(box);
+    }
+    return out;
+  }
+
   ownerOf(slot: number): RemotePlayer | null {
     return this.server.players().find((p) => p.slot === slot) ?? null;
   }
@@ -137,6 +147,8 @@ export class RemoteView {
     rig.helmet.visible = flying;
     rig.cap.visible = !flying;
     // Name tag (🤖 and the name). Bots standing idle aren't tagged AFK: that's for people.
+    // Left off for anyone right next to the camera, where it would fill the screen.
+    avatar.tag.sprite.visible = Math.hypot(p.x - this.eye.x, p.z - this.eye.z) > 5;
     if (p.name !== avatar.tagText) {
       avatar.tagText = p.name;
       avatar.tag.set(p.name, '#ffffff');

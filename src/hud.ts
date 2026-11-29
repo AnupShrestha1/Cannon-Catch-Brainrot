@@ -6,6 +6,19 @@ import { clock, type EventPhase } from './events';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** Fills `el` with `text`, drawing [E], [Space] and the like as keycaps. */
+function withKeys(el: HTMLElement, text: string): void {
+  el.replaceChildren(
+    ...text.split(/(\[[A-Za-z0-9 ]+\])/).map((part) => {
+      const key = /^\[(.+)\]$/.exec(part);
+      if (!key) return document.createTextNode(part);
+      const k = document.createElement('kbd');
+      k.textContent = key[1];
+      return k;
+    }),
+  );
+}
+
 export type ShopItem = Track | 'pads' | 'rebirth';
 
 export interface ShopRow {
@@ -289,7 +302,7 @@ export class Hud {
     const key = `${text}|${pulse}`;
     if (key === this.last.prompt) return;
     this.last.prompt = key;
-    if (text) this.promptEl.textContent = text;
+    if (text) withKeys(this.promptEl, text);
     this.promptEl.classList.toggle('on', !!text);
     this.promptEl.classList.toggle('pulse', pulse && !!text);
   }
@@ -377,6 +390,35 @@ export class Hud {
   chuteAlarm(on: boolean): void {
     document.body.classList.toggle('chute-alarm', on);
     this.chuteBtn.classList.toggle('alarm', on);
+  }
+
+  private unlocked = new Map<HTMLElement, boolean>();
+
+  /**
+   * New players see a button only once it's useful (Poki: reveal actions gradually, don't front-load them).
+   * A button that appears mid-game pops in so it's noticed.
+   */
+  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; gift: boolean }): void {
+    const els: [HTMLElement, boolean][] = [
+      [this.backpackBtn, on.backpack],
+      [this.bookBtn, on.book],
+      [this.upgradesBtn, on.upgrades],
+      [this.emoteBtn, on.emote],
+      [this.profileBtn, on.profile],
+      [this.giftBtn, on.gift],
+    ];
+    for (const [el, show] of els) {
+      const was = this.unlocked.get(el);
+      if (was === show) continue;
+      this.unlocked.set(el, show);
+      el.classList.toggle('locked', !show);
+      if (show && was === false) {
+        el.classList.remove('just-unlocked');
+        void el.offsetWidth;
+        el.classList.add('just-unlocked');
+        setTimeout(() => el.classList.remove('just-unlocked'), 1400);
+      }
+    }
   }
 
   /** The dock (Upgrades, Bag, Book) and the Launch button, each pulsing when it's the next step. */
@@ -595,7 +637,7 @@ export class Hud {
       this.coachKey = key;
       this.coachEl.classList.toggle('on', !!text);
       if (text) {
-        this.coachText.textContent = text;
+        withKeys(this.coachText, text);
         // Restart the bounce-in for each new step.
         this.coachEl.classList.remove('pop');
         void this.coachEl.offsetWidth;
@@ -618,6 +660,14 @@ export class Hud {
       // A pointing hand sits above the button; a tapping one taps its middle.
       x = r.left + r.width / 2;
       y = hand.mode === 'point' ? r.top - 6 : r.top + r.height / 2;
+      // Pointing down from above would cover the coach's banner when the button sits right under it: tap the
+      // button's end instead.
+      const banner = this.coachEl.getBoundingClientRect();
+      if (hand.mode === 'point' && banner.width && banner.bottom > r.top - 100 && banner.top < r.top && banner.right > x - 40 && banner.left < x + 60) {
+        x = r.right - 18;
+        y = r.top + r.height / 2;
+        this.handEl.className = ['tap', 'on', this.isTouchLike ? 'touch' : ''].join(' ');
+      }
     }
     this.handEl.style.left = Math.round(x) + 'px';
     this.handEl.style.top = Math.round(y) + 'px';
@@ -627,7 +677,7 @@ export class Hud {
    * The big moment for an Epic or better: a flash of its colour over the screen, light rays turning behind
    * the card, confetti bursting from it and a banner with the rarity; Mythic shakes the whole screen too.
    */
-  private celebrate(card: HTMLElement, item: RevealItem): void {
+  private celebrate(card: HTMLElement, item: RevealItem, headline?: string): void {
     const color = RARITIES[item.rarity].css;
     const flash = document.createElement('div');
     flash.className = 'reveal-flash';
@@ -640,7 +690,7 @@ export class Hud {
     card.classList.add('grand');
     const r = card.getBoundingClientRect();
     const host = this.revealEl.getBoundingClientRect();
-    const count = item.rarity >= 5 ? 70 : item.rarity >= 4 ? 45 : 22;
+    const count = item.rarity >= 5 ? 70 : item.rarity >= 4 || headline ? 45 : 22;
     const colors = [color, '#ffd23f', '#ffffff', '#ff5fa2', '#3fc8ff', '#8a5cff'];
     for (let i = 0; i < count; i++) {
       const bit = document.createElement('i');
@@ -660,7 +710,7 @@ export class Hud {
     const banner = document.createElement('div');
     banner.className = `reveal-banner r${item.rarity}`;
     banner.style.setProperty('--c', color);
-    banner.textContent = `${RARITIES[item.rarity].name.toUpperCase()}!`;
+    banner.textContent = headline ?? `${RARITIES[item.rarity].name.toUpperCase()}!`;
     this.revealEl.append(banner);
     setTimeout(() => banner.remove(), item.rarity >= 4 ? 2200 : 1500);
     if (item.rarity >= 5) {
@@ -784,13 +834,14 @@ export class Hud {
     onFlip: (item: RevealItem) => void,
     onDone: () => void,
     onTease: (item: RevealItem) => void = () => {},
+    first = false,
   ): void {
     const ordered = [...items].sort((a, b) => a.rarity - b.rarity);
     let left = ordered.length;
     const flips: (() => void)[] = [];
     const update = () => {
-      this.revealHead.textContent = left > 0 ? title : 'All revealed!';
-      this.flipAllBtn.classList.toggle('hidden', left === 0);
+      this.revealHead.textContent = left > 0 ? title : first ? 'It earns coins at your base!' : 'All revealed!';
+      this.flipAllBtn.classList.toggle('hidden', left === 0 || ordered.length === 1);
       this.revealDone.classList.toggle('hidden', left > 0);
     };
     const close = () => {
@@ -860,7 +911,7 @@ export class Hud {
           card.classList.add('flipped');
           left--;
           onFlip(item);
-          if (item.rarity >= 3) this.celebrate(card, item);
+          if (item.rarity >= 3 || first) this.celebrate(card, item, first ? 'YOUR FIRST BRAINROT!' : undefined);
           update();
         };
         const flip = () => {
