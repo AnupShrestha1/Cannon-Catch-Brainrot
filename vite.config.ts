@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 
-const CRAZYGAMES_SDK = '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>';
-const POKI_SDK = '<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>';
+const CRAZYGAMES_SDK = '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async data-portal-sdk></script>';
+const POKI_SDK = '<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" async data-portal-sdk></script>';
 
 /**
  * The portal's SDK script in index.html: CrazyGames by default, Poki with `--mode poki`. Builds also leave out

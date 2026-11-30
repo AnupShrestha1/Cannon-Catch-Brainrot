@@ -83,6 +83,72 @@ function sync(): void {
   if (poki) safely('Poki', () => (next ? poki!.gameplayStart() : poki!.gameplayStop()));
 }
 
+/** Whether the device has a connection. Without one there are no ads, and the game plays on as normal. */
+function online(): boolean {
+  return navigator.onLine !== false;
+}
+
+/**
+ * How long an ad gets to start before the game gives up on it and carries on (a stalled request, no fill). Losing
+ * the connection while waiting gives up at once.
+ */
+const AD_START_WAIT = 12_000;
+/** And how long a started ad can run at most before the game carries on anyway. */
+const AD_MAX = 120_000;
+
+/**
+ * Runs an ad call so it can never leave the game stuck: if no ad has started after AD_START_WAIT (or one runs past
+ * AD_MAX), it resolves with `fallback` and the game goes on. `onAdStart` still runs when an ad starts.
+ */
+function guardAd<T>(call: (onStart: () => void) => Promise<T>, onAdStart: () => void, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let done = false;
+    let adOn = false;
+    const dropped = () => {
+      if (!adOn) finish(fallback);
+    };
+    const finish = (value: T) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window.removeEventListener('offline', dropped);
+      resolve(value);
+    };
+    window.addEventListener('offline', dropped);
+    let timer = setTimeout(() => finish(fallback), AD_START_WAIT);
+    const started = () => {
+      if (done) return;
+      adOn = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(fallback), AD_MAX);
+      onAdStart();
+    };
+    call(started).then(finish, (err) => {
+      console.warn('Ad failed', err);
+      finish(fallback);
+    });
+  });
+}
+
+/**
+ * The portal's SDK script loads without holding up the page (async), so a slow or missing connection can't stall
+ * it: this waits for it to arrive, at most `ms`.
+ */
+function sdkLoaded(ready: () => boolean, ms: number): Promise<void> {
+  if (ready()) return Promise.resolve();
+  const script = document.querySelector<HTMLScriptElement>('script[data-portal-sdk]');
+  if (!script || !online()) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    script.addEventListener('load', done, { once: true });
+    script.addEventListener('error', done, { once: true });
+  });
+}
+
 /** Waits for a promise, but never longer than `ms`. */
 function capped<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))]);
@@ -92,6 +158,7 @@ export const platform = {
   /** Waits for the SDK, but never more than 4 seconds, so a slow or blocked script can't stall the game. */
   async init(): Promise<void> {
     if (PORTAL === 'poki') {
+      await sdkLoaded(() => !!window.PokiSDK, 4000);
       const candidate = window.PokiSDK;
       if (!candidate) return;
       poki = candidate;
@@ -110,6 +177,7 @@ export const platform = {
       for (const type of ['pointerdown', 'keydown', 'touchstart'] as const) window.addEventListener(type, first, true);
       return;
     }
+    await sdkLoaded(() => !!window.CrazyGames?.SDK, 4000);
     const candidate = window.CrazyGames?.SDK;
     if (!candidate) return;
     try {
@@ -151,14 +219,14 @@ export const platform = {
    * go on; the game's next setPlaying(true) is the gameplayStart that follows. Elsewhere it resolves at once.
    */
   async commercialBreak(onAdStart: () => void): Promise<void> {
-    if (!poki || !pokiAds) return;
+    // No connection, no ad: straight back into play.
+    if (!poki || !pokiAds || !online()) return;
+    const sdk = poki;
     wantPlaying = false;
     sync();
     inBreak = true;
     try {
-      await poki.commercialBreak(onAdStart);
-    } catch (err) {
-      console.warn('Poki commercialBreak failed', err);
+      await guardAd((started) => sdk.commercialBreak(started), onAdStart, undefined);
     } finally {
       inBreak = false;
     }
@@ -166,7 +234,8 @@ export const platform = {
 
   /** Whether a rewarded ad can be asked for at all (an SDK is up; in development, a stand-in ad always works). */
   get rewardedAvailable(): boolean {
-    return (poki !== null && pokiAds) || crazy !== null || import.meta.env.DEV;
+    if (import.meta.env.DEV && !poki && !crazy) return true;
+    return online() && ((poki !== null && pokiAds) || crazy !== null);
   },
 
   /**
@@ -179,18 +248,27 @@ export const platform = {
     sync();
     inBreak = true;
     try {
-      if (poki && pokiAds) return await poki.rewardedBreak({ size, onStart: onAdStart });
+      if (!online()) return false;
+      if (poki && pokiAds) {
+        const sdk = poki;
+        return await guardAd((started) => sdk.rewardedBreak({ size, onStart: started }), onAdStart, false);
+      }
       if (crazy) {
         const sdk = crazy;
-        return await new Promise<boolean>((resolve) =>
-          sdk.ad.requestAd('rewarded', {
-            adStarted: onAdStart,
-            adFinished: () => resolve(true),
-            adError: (error) => {
-              console.warn('CrazyGames rewarded ad failed', error);
-              resolve(false);
-            },
-          }),
+        return await guardAd(
+          (started) =>
+            new Promise<boolean>((resolve) =>
+              sdk.ad.requestAd('rewarded', {
+                adStarted: started,
+                adFinished: () => resolve(true),
+                adError: (error) => {
+                  console.warn('CrazyGames rewarded ad failed', error);
+                  resolve(false);
+                },
+              }),
+            ),
+          onAdStart,
+          false,
         );
       }
       if (import.meta.env.DEV) {

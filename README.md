@@ -557,6 +557,12 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
 - **The jetpack** (no ad): on about one flight in seven from the 4th, a jetpack floats somewhere on the way up.
   Fly into it and it straps on and fires: the climb goes 35% of a launch higher (under the zone's ceiling), with a
   fresh line of gems up the extra stretch. At the ceiling already, it pays a bag of gems instead.
+- **No connection needed.** Everything the game uses (models, sounds, music, fonts) is in the build, and the
+  game never says it's offline: lose the connection mid-game and it just plays on. The SDK script loads `async`,
+  so a slow or missing connection can't hold up the page (the wrapper waits at most 4 s for it). Ad breaks are
+  skipped while there's no connection, and an ad that hasn't started within 12 s (or whose connection drops while
+  it's being fetched) is given up on, so the game can never hang waiting for one. While ads can't play, the
+  rewarded-ad buttons, the boosters in town and the height offer quietly step aside; free claims keep working.
 - **Pause** on Esc (and P), as Poki asks for keyboard games, with the matching SDK events.
 - **No page scrolling.** Arrow keys and Space never scroll the page round the game, and the mouse wheel only
   scrolls a panel that can scroll (the backpack, the shop, the book).
