@@ -4254,7 +4254,11 @@ export class Game {
   private boosterWait: number = BOOSTERS.first;
 
   private updateBoosters(dt: number, blocked: boolean): void {
-    for (const b of this.boosters) b.rig.bubble.position.y = 2 + Math.sin(this.time * 2 + b.x) * 0.15;
+    // Each booster's object floats and turns over its ring.
+    for (const b of this.boosters) {
+      b.rig.bubble.position.y = 2 + Math.sin(this.time * 2 + b.x) * 0.15;
+      b.rig.bubble.rotation.y += dt * 1.6;
+    }
     // Only the boosts on offer stand in town.
     for (const b of [...this.boosters]) if (!this.save.boostOffers.includes(b.id)) this.removeBooster(b);
     const ads = platform.rewardedAvailable;
@@ -4284,7 +4288,7 @@ export class Game {
     const spots = BOOSTER_SPOTS.filter(([x, z]) => Math.hypot(x - this.px, z - this.pz) > 6 && !this.boosters.some((b) => Math.hypot(b.x - x, b.z - z) < 4));
     if (!spots.length) return;
     const [x, z] = spots[Math.floor(Math.random() * spots.length)];
-    const rig = makeBooster(BOOSTS[id].icon, BOOSTS[id].color);
+    const rig = makeBooster(id, BOOSTS[id].color);
     rig.group.position.set(x, 0, z);
     this.scene.add(rig.group);
     this.boosters.push({ id, rig, x, z, offered: false });

@@ -3,6 +3,8 @@
 // it offers its boost for watching an ad).
 import * as THREE from 'three';
 import { LANE_X } from './layout';
+import { makeGem } from './world';
+import type { BoostId } from './config';
 
 const mat = (color: number, extra: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 
@@ -77,13 +79,14 @@ function glowTexture(): THREE.Texture {
   return glow;
 }
 
-/** A booster on the ground: a glowing ring, a column of light, and its icon floating in a bubble above. */
+/** A booster on the ground: a glowing ring, a column of light, and the boost's own object turning above it. */
 export interface BoosterRig {
   group: THREE.Group;
+  /** The object that floats and turns: a clover, a gem, a coin or a jetpack. */
   bubble: THREE.Object3D;
 }
 
-export function makeBooster(icon: string, color: number): BoosterRig {
+export function makeBooster(id: BoostId, color: number): BoosterRig {
   const group = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.09, 8, 40), mat(color, { emissive: color, emissiveIntensity: 0.6 }));
   ring.rotation.x = Math.PI / 2;
@@ -96,49 +99,86 @@ export function makeBooster(icon: string, color: number): BoosterRig {
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
   );
   beam.position.y = 1.6;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, depthWrite: false, opacity: 0.6 }));
+  glow.scale.setScalar(2.6);
   const bubble = new THREE.Group();
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTexture(icon, color), transparent: true, depthWrite: false }));
-  sprite.scale.setScalar(1.5);
-  bubble.add(sprite);
+  bubble.add(glow, boostModel(id));
   bubble.position.y = 2;
   group.add(disc, ring, beam, bubble);
   return { group, bubble };
 }
 
-/** The booster's badge: its icon on a disc of its colour, with a white rim and an ink outline. */
-const badges = new Map<string, THREE.Texture>();
-function badgeTexture(icon: string, color: number): THREE.Texture {
-  const key = `${icon}${color}`;
-  const hit = badges.get(key);
-  if (hit) return hit;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const g = canvas.getContext('2d')!;
-  const css = `#${color.toString(16).padStart(6, '0')}`;
-  g.beginPath();
-  g.arc(128, 128, 118, 0, Math.PI * 2);
-  g.fillStyle = '#1d1640';
-  g.fill();
-  g.beginPath();
-  g.arc(128, 128, 106, 0, Math.PI * 2);
-  g.fillStyle = '#ffffff';
-  g.fill();
-  const grad = g.createLinearGradient(0, 30, 0, 226);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(0.15, css);
-  grad.addColorStop(1, css);
-  g.beginPath();
-  g.arc(128, 128, 94, 0, Math.PI * 2);
-  g.fillStyle = grad;
-  g.fill();
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = '120px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  g.fillText(icon, 128, 138);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  badges.set(key, tex);
-  return tex;
+/** The boost as an object: a four-leaf clover, a big gem, a gold coin, or the jetpack. About a metre across. */
+function boostModel(id: BoostId): THREE.Object3D {
+  if (id === 'gems') {
+    const gem = makeGem(0x3fb6ff, true);
+    gem.group.scale.setScalar(0.85);
+    return gem.group;
+  }
+  if (id === 'height') {
+    const pack = makeJetpack();
+    pack.group.scale.setScalar(1.1);
+    for (const f of pack.flames) f.scale.set(0.7, 0.6, 0.7);
+    return pack.group;
+  }
+  if (id === 'coins') {
+    // A gold coin standing on its edge: a thick disc, a raised rim on each face, and a star in the middle.
+    const coin = new THREE.Group();
+    const gold = mat(0xffc21a, { emissive: 0x7a4a00, emissiveIntensity: 0.35 });
+    const deep = mat(0xe09000, { emissive: 0x5a3400, emissiveIntensity: 0.3 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 36), gold);
+    body.rotation.x = Math.PI / 2;
+    coin.add(body);
+    for (const side of [-1, 1]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.05, 8, 36), deep);
+      rim.position.z = side * 0.085;
+      const star = new THREE.Mesh(starGeometry(0.3, 0.13, 0.06), deep);
+      star.position.z = side * 0.08;
+      if (side < 0) star.rotation.y = Math.PI;
+      coin.add(rim, star);
+    }
+    return coin;
+  }
+  // The clover: four heart-shaped leaves round a centre, on a curved stem.
+  const clover = new THREE.Group();
+  const leafMat = mat(0x3ccf5a, { emissive: 0x0e5a1e, emissiveIntensity: 0.35 });
+  const lobe = new THREE.SphereGeometry(0.22, 16, 12);
+  for (let i = 0; i < 4; i++) {
+    const leaf = new THREE.Group();
+    for (const side of [-1, 1]) {
+      const half = new THREE.Mesh(lobe, leafMat);
+      half.scale.set(1, 1, 0.35);
+      half.position.set(side * 0.13, 0.28, 0);
+      leaf.add(half);
+    }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 12), leafMat);
+    tip.scale.z = 0.35;
+    tip.rotation.z = Math.PI;
+    tip.position.y = 0.1;
+    leaf.add(tip);
+    leaf.rotation.z = (i * Math.PI) / 2;
+    clover.add(leaf);
+  }
+  const middle = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), mat(0x2fa84a));
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.55, 8), mat(0x2fa84a));
+  stem.position.set(0.08, -0.5, 0);
+  stem.rotation.z = 0.3;
+  clover.add(middle, stem);
+  return clover;
+}
+
+/** A flat five-pointed star, `depth` thick, facing +z. */
+function starGeometry(outer: number, inner: number, depth: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? inner : outer;
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+  geo.translate(0, 0, -depth / 2);
+  return geo;
 }
 
 /**
