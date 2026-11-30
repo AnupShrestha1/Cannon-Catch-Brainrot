@@ -1,7 +1,8 @@
-// The landing menu for returning players, a title screen over its own stage (menuScene.ts): the logo, who you are
-// and how your collection is going, big stacked buttons (PLAY, Collection, Customize) and small sound and music
-// buttons. One click (or Space / Enter) on PLAY and you're in: CrazyGames allows at most one click before
-// gameplay, and new players skip the menu altogether and land straight in the tutorial.
+// The landing menu for returning players: a title screen over its own stage (menuScene.ts). The game's logo, big
+// and tilted; a nameplate with the player's rebirths, best height, income and collection; one hero PLAY button and
+// two tiles under it (the collection book and the character editor); sound and music in the corner. One click (or
+// Space / Enter) on PLAY and you're in: CrazyGames allows at most one click before gameplay, and new players skip
+// the menu altogether and land straight in the tutorial.
 
 export interface MenuInfo {
   name: string;
@@ -31,11 +32,22 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-const ICONS = {
-  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
-  book: '<svg viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 8.5 1v13c-2.5-2-5.5-2-8.5-1z"/><path d="M21 5.5c-3-1-6-1-8.5 1v13c2.5-2 5.5-2 8.5-1z"/></svg>',
-  profile:
-    '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.5c.8-4.4 4.2-6.6 8.2-6.6s7.4 2.2 8.2 6.6z"/></svg>',
+/** Inline icons, drawn in the game's style: white fill, ink outline. */
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8v14.4c0 .8.9 1.3 1.6.8l10.6-7.2a1 1 0 0 0 0-1.6L9.6 4c-.7-.5-1.6 0-1.6.8z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1 6-1 8.5 1v13c-2.5-2-5.5-2-8.5-1z"/><path d="M21 5.5c-3-1-6-1-8.5 1v13c2.5-2 5.5-2 8.5-1z"/></svg>',
+  shirt:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5l2 4.2 2.3-1V20.5h9.4V9.7l2.3 1 2-4.2-5.5-3c-.6 1.7-1.9 2.6-3.5 2.6S9.1 5.2 8.5 3.5z"/></svg>',
+  soundOn:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path class="line" d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.6a8 8 0 0 1 0 10.8"/></svg>',
+  soundOff:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path class="line" d="m16 9.5 5 5m0-5-5 5"/></svg>',
+  musicOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg>',
+  musicOff:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/><path class="line" d="m3.5 3.5 17 17"/></svg>',
+  trophy:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path class="line" d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3M17 6h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10.5 13h3v3.5h-3zM8 17h8v3H8z"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="line" d="M12 7.5v9"/></svg>',
 };
 
 export class Menu {
@@ -47,48 +59,78 @@ export class Menu {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', 'Cannon Catch Brainrot');
 
-    const logo = el('h1', 'menu-logo');
-    logo.append(el('span', 'l1', 'Cannon'), el('span', 'l2', 'Catch'), el('span', 'l3', 'Brainrot'));
+    // The logo: two words on top, BRAINROT huge under them; each layer is drawn by CSS from data-text.
+    const logo = el('h1', 'mlogo');
+    logo.setAttribute('aria-label', 'Cannon Catch Brainrot');
+    const top = el('span', 'mlogo-top');
+    top.dataset.text = 'Cannon Catch';
+    top.textContent = 'Cannon Catch';
+    const main = el('span', 'mlogo-main');
+    main.dataset.text = 'Brainrot';
+    main.textContent = 'Brainrot';
+    logo.append(top, main);
 
-    // Who you are, and how far your collection has come.
-    const card = el('div', 'menu-player');
-    const who = el('div', 'menu-who');
-    who.append(el('b', '', info.name || 'Player'), el('span', '', info.rebirths > 0 ? `Rebirth ${info.rebirths}` : `Best ${info.best}`));
-    const bar = el('div', 'menu-bar');
+    // The nameplate: a badge with the rebirth count, the name, two stats and the collection bar.
+    const plate = el('div', 'mplate');
+    const badge = el('div', 'mplate-badge');
+    badge.append(el('b', '', String(info.rebirths)), el('small', '', info.rebirths === 1 ? 'rebirth' : 'rebirths'));
+    const body = el('div', 'mplate-body');
+    const name = el('div', 'mplate-name', info.name || 'Player');
+    const stats = el('div', 'mplate-stats');
+    const stat = (icon: string, text: string, label: string) => {
+      const s = el('span', 'mstat');
+      s.title = label;
+      s.innerHTML = icon;
+      s.append(el('span', '', text));
+      stats.append(s);
+    };
+    stat(ICON.trophy, info.best, 'Best height');
+    if (info.income !== '0') stat(ICON.coin, `${info.income}/s`, 'Income');
+    const bar = el('div', 'mplate-bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', `Collection ${info.collected} of ${info.total}`);
     const fill = el('i');
-    fill.style.width = `${Math.round((info.collected / Math.max(1, info.total)) * 100)}%`;
-    bar.append(fill);
-    const meta = el('div', 'menu-meta');
-    meta.append(el('span', '', `Collection ${info.collected}/${info.total}`), el('span', '', info.income !== '0' ? `💰 ${info.income}/s` : ''));
-    card.append(who, bar, meta);
+    fill.style.width = `${Math.max(3, Math.round((info.collected / Math.max(1, info.total)) * 100))}%`;
+    bar.append(fill, el('span', '', `Collection ${info.collected}/${info.total}`));
+    body.append(name, stats, bar);
+    plate.append(badge, body);
 
-    const buttons = el('div', 'menu-buttons');
-    const big = (cls: string, icon: string, label: string, sub: string, run: () => void) => {
-      const b = el('button', `menu-btn ${cls}`);
+    // PLAY, and the two tiles under it.
+    const play = el('button', 'mplay');
+    play.type = 'button';
+    const playIcon = el('span', 'mplay-ic');
+    playIcon.innerHTML = ICON.play;
+    const playText = el('span', 'mplay-tx');
+    playText.append(el('span', 'mplay-lb', 'PLAY'), el('span', 'mplay-key', 'Space'));
+    play.append(playIcon, playText);
+    play.addEventListener('click', () => this.play());
+
+    const tiles = el('div', 'mtiles');
+    const tile = (cls: string, icon: string, label: string, badgeText: string, run: () => void) => {
+      const b = el('button', `mtile ${cls}`);
       b.type = 'button';
-      const ic = el('span', 'ic');
+      const ic = el('span', 'mtile-ic');
       ic.innerHTML = icon;
-      const text = el('span', 'tx');
-      text.append(el('span', 'lb', label));
-      if (sub) text.append(el('span', 'sub', sub));
-      b.append(ic, text);
+      b.append(ic, el('span', 'mtile-lb', label));
+      if (badgeText) b.append(el('span', 'mtile-badge', badgeText));
       b.addEventListener('click', () => {
         b.blur();
         run();
       });
-      buttons.append(b);
-      return b;
+      tiles.append(b);
     };
-    const play = big('play', ICONS.play, 'PLAY', 'Space', () => this.play());
-    big('book', ICONS.book, 'COLLECTION', `${info.collected}/${info.total}`, () => this.actions.book());
-    big('profile', ICONS.profile, 'CUSTOMIZE', '', () => this.actions.profile());
+    tile('book', ICON.book, 'Collection', '', () => this.actions.book());
+    tile('profile', ICON.shirt, 'Customize', '', () => this.actions.profile());
 
-    const icons = el('div', 'menu-icons');
-    const toggle = (label: string, on: boolean, glyphs: [string, string], flip: () => boolean) => {
-      const b = el('button', 'menu-icon');
+    const note = el('p', 'mnote', 'Single-player: everyone else in town is a 🤖 bot');
+
+    // Sound and music, in the corner.
+    const corner = el('div', 'mcorner');
+    const toggle = (label: string, on: boolean, icons: [string, string], flip: () => boolean) => {
+      const b = el('button', 'mround');
       b.type = 'button';
       const paint = (state: boolean) => {
-        b.textContent = state ? glyphs[0] : glyphs[1];
+        b.innerHTML = state ? icons[0] : icons[1];
         b.setAttribute('aria-label', `${label} ${state ? 'on' : 'off'}`);
         b.title = `${label} ${state ? 'on' : 'off'}`;
         b.classList.toggle('off', !state);
@@ -98,20 +140,16 @@ export class Menu {
         paint(flip());
         b.blur();
       });
-      icons.append(b);
+      corner.append(b);
     };
-    toggle('Sound', info.sound, ['🔊', '🔇'], () => this.actions.sound());
-    toggle('Music', info.music, ['🎵', '🔕'], () => this.actions.music());
+    toggle('Sound', info.sound, [ICON.soundOn, ICON.soundOff], () => this.actions.sound());
+    toggle('Music', info.music, [ICON.musicOn, ICON.musicOff], () => this.actions.music());
 
-    const solo = el('p', 'menu-solo', 'Single-player · your neighbours are 🤖 bots');
-
-    const panel = el('div', 'menu-panel');
-    const top = el('div', 'menu-top');
-    top.append(logo, card);
-    const bottom = el('div', 'menu-bottom');
-    bottom.append(buttons, icons, solo);
-    panel.append(top, bottom);
-    this.root.append(el('div', 'menu-shade'), panel);
+    const head = el('div', 'mhead');
+    head.append(logo);
+    const dock = el('div', 'mdock');
+    dock.append(plate, play, tiles, note);
+    this.root.append(head, dock, corner);
     document.body.append(this.root);
     document.body.classList.add('menu-open');
     window.addEventListener('keydown', this.onKey, true);
@@ -124,20 +162,19 @@ export class Menu {
   }
 
   /**
-   * The part of the screen the menu leaves free for its stage (CSS pixels): right of the panel on a wide screen,
-   * between the title and the buttons when they're stacked on a tall one.
+   * The part of the screen the menu leaves free for its stage (CSS pixels): right of the logo and the buttons on a
+   * wide screen, between them when they're stacked on a tall one.
    */
   stageRoom(w: number, h: number): { x: number; y: number; w: number; h: number } {
-    const top = this.root.querySelector('.menu-top')?.getBoundingClientRect();
-    const bottom = this.root.querySelector('.menu-bottom')?.getBoundingClientRect();
-    const panel = this.root.querySelector('.menu-panel')?.getBoundingClientRect();
-    if (!top || !bottom || !panel) return { x: 0, y: 0, w, h };
-    if (panel.width < w * 0.7) {
-      const x = panel.right + 16;
-      return { x, y: h * 0.06, w: Math.max(80, w - x - 16), h: h * 0.88 };
+    const head = this.root.querySelector('.mhead')?.getBoundingClientRect();
+    const dock = this.root.querySelector('.mdock')?.getBoundingClientRect();
+    if (!head || !dock) return { x: 0, y: 0, w, h };
+    if (this.root.classList.contains('tall') || w < h * 0.75) {
+      const y = head.bottom + 4;
+      return { x: 0, y, w, h: Math.max(80, dock.top - y - 4) };
     }
-    const y = top.bottom + 4;
-    return { x: 0, y, w, h: Math.max(80, bottom.top - y - 4) };
+    const x = Math.max(head.right, dock.right) + 12;
+    return { x, y: h * 0.04, w: Math.max(80, w - x - 12), h: h * 0.92 };
   }
 
   /** While the menu is up the game gets no keys; Space or Enter plays (unless a panel from the menu is open). */

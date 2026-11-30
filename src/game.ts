@@ -912,7 +912,7 @@ export class Game {
     // On the landing menu the pill keeps its own spot (the menu leaves room for it); placed for the game after PLAY.
     if (this.menu) {
       this.pillTop = 0;
-      platform.movePill(0, 24);
+      this.sendPill(24);
       return;
     }
     const stack = document.getElementById('topLeft');
@@ -925,7 +925,14 @@ export class Game {
     const top = Math.round(bottom + 10);
     if (top <= this.pillTop) return;
     this.pillTop = top;
-    platform.movePill(0, top);
+    this.sendPill(top);
+  }
+
+  /** Moves Poki's pill, sending only the last of several moves made in a row (the SDK keeps the first otherwise). */
+  private pillTimer = 0;
+  private sendPill(top: number): void {
+    clearTimeout(this.pillTimer);
+    this.pillTimer = window.setTimeout(() => platform.movePill(0, top), 80);
   }
 
   private hasHint(id: string): boolean {
