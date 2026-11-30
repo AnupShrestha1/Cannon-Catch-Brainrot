@@ -76,6 +76,12 @@ export interface Save {
   playReal: number;
   /** Your name and avatar. */
   profile: Profile;
+  /** Seconds of play left on each boost earned by watching an ad. */
+  boosts: { lucky: number; gems: number; coins: number };
+  /** Launches left on the ad height boost. */
+  heightFlights: number;
+  /** Seconds of play until each free ad reward can be claimed again. */
+  adCooldowns: { gems: number; coins: number; pull: number };
 }
 
 const KEY = 'ccb-slice-v1';
@@ -121,6 +127,9 @@ export function defaultSave(): Save {
     playTime: 0,
     playReal: 0,
     profile: defaultProfile(),
+    boosts: { lucky: 0, gems: 0, coins: 0 },
+    heightFlights: 0,
+    adCooldowns: { gems: 0, coins: 0, pull: 0 },
   };
 }
 
@@ -136,6 +145,9 @@ export function loadSave(): Save {
       delete old.carrying;
       delete old.carryLevel;
       Object.assign(save, old);
+      // Saves from before ad rewards, or with only some of their fields.
+      save.boosts = { ...defaultSave().boosts, ...old.boosts };
+      save.adCooldowns = { ...defaultSave().adCooldowns, ...old.adCooldowns };
       // Saves from before machines re-locked on rebirth: their machines stay as they were.
       if (old.bestSinceRebirth === undefined) save.bestSinceRebirth = save.best;
     }

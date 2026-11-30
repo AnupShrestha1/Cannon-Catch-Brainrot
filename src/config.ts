@@ -371,3 +371,19 @@ export const GIFTS: Gift[] = [
   { at: 2400, gems: 200, incomeSeconds: 240 },
 ];
 export const GIFT_COINS = { min: 100 };
+
+/**
+ * Rewards for watching an ad, always the player's choice (the Free tile). Timed boosts last `boostSeconds` of play
+ * and watching again while one runs adds the same again, up to `boostCap`. The height boost lasts `heightFlights`
+ * launches. Free gems, coins and the free pull can each be claimed again `freeCooldown` seconds of play later.
+ */
+export const AD_REWARDS = {
+  boostSeconds: 300,
+  boostCap: 900,
+  heightBoost: 0.3,
+  heightFlights: 3,
+  freeCooldown: 240,
+  /** Free coins: this many seconds of current income, and never less than freeCoinsMin. */
+  freeCoinSeconds: 300,
+  freeCoinsMin: 250,
+};

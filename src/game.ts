@@ -7,7 +7,7 @@ import { Sfx } from './audio';
 import { profileEditor } from './profile';
 import { EmojiPops, applyEmote, type Emote } from './emotes';
 import { EmoteWheel } from './emoteWheel';
-import { EVENT_TIMING, EventClock, type EventId } from './events';
+import { EVENT_TIMING, EventClock, clock, type EventId } from './events';
 import { Base, COLLECT_RADIUS_PAD, COLLECT_X, COLLECT_Z, UPGRADE_X, FLOOR_H, PLATFORM_RADIUS, STAIR, bumpSolids, floorWorld, stairHeight, stairSide } from './base';
 import { animateShared } from './characters';
 import { Hub } from './hub';
@@ -34,6 +34,7 @@ import {
 import { FakeServer, describePad } from './net';
 import { RemoteView } from './remote';
 import {
+  AD_REWARDS,
   CHARGE,
   CHUTE,
   CRASH_DROP,
@@ -257,6 +258,20 @@ function segmentDistance(ax: number, ay: number, bx: number, by: number, cx: num
   const len2 = dx * dx + dy * dy;
   const t = len2 > 0 ? clamp(((cx - ax) * dx + (cy - ay) * dy) / len2, 0, 1) : 0;
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy);
+}
+
+/** A reward for watching an ad, as the Free rewards panel lists it. */
+interface Reward {
+  id: 'lucky' | 'gems' | 'coins' | 'height' | 'freeGems' | 'freeCoins' | 'freePull';
+  group: 'boost' | 'free';
+  icon: string;
+  name: string;
+  detail: string;
+  /** What's going on with it: how long it lasts, how long is left, or when it's back. */
+  status: string;
+  /** The button's text. */
+  cta: string;
+  ready: boolean;
 }
 
 export class Game {
@@ -702,6 +717,8 @@ export class Game {
       if (this.state === 'home') this.startBoarding();
     });
     onClick(hud.giftBtn, () => this.claimGift());
+    onClick(hud.freeBtn, () => this.openRewards());
+    onClick(hud.heightOffer, () => this.claimReward('height'));
     onClick(hud.bookBtn, () => this.openBook());
     onClick(hud.emoteBtn, () => this.wheel.toggle());
     hud.onEventPill(() => {
@@ -1074,9 +1091,16 @@ export class Game {
     const bonus = perfect ? CHARGE.perfectBonus : green ? CHARGE.greenBonus : 0;
 
     this.save.flightNo += 1;
+    // The ad height boost: this launch flies higher, and uses up one of its launches.
+    const boost = this.save.heightFlights > 0 ? AD_REWARDS.heightBoost : 0;
+    if (boost) {
+      this.save.heightFlights -= 1;
+      const left = this.save.heightFlights;
+      this.hud.toast(`🚀 Height boost +${Math.round(boost * 100)}%${left ? ` (${left} more)` : ''}`, 'good small');
+    }
     writeSave(this.save);
 
-    const apex = flightApex(this.save, bonus);
+    const apex = flightApex(this.save, bonus, boost);
     const tUp = FLIGHT.ascentTime(apex);
     const v0 = (2 * (apex - MUZZLE_Y)) / tUp;
     this.gUp = v0 / tUp;
@@ -1361,7 +1385,7 @@ export class Game {
   private grabGem(g: Gem): void {
     g.state = 'taken';
     g.t = 0;
-    const value = Math.max(1, Math.round(g.value * trackBoost(this.save, 'finder') * (this.eventOn('gemRush') ? 2 : 1)));
+    const value = Math.max(1, Math.round(g.value * trackBoost(this.save, 'finder') * this.gemMult()));
     this.runGems += value;
     const at = this.tmp.set(g.x, g.y, 0);
     this.fx.burst(at, { count: g.big ? 24 : 8, color: g.color, speed: g.big ? 9 : 6, life: 0.5, size: g.big ? 0.7 : 0.45 });
@@ -1699,7 +1723,7 @@ export class Game {
     }
     const got: Owned[] = [];
     for (let i = 0; i < count; i++) {
-      const one = pull(s, tier, this.eventOn('luckySpins'));
+      const one = pull(s, tier, this.luck());
       if (!one) break;
       got.push(one);
     }
@@ -2974,12 +2998,21 @@ export class Game {
     for (const slot of this.save.pads) {
       if (!slot) continue;
       if (ticks > 0) {
-        const income = padIncome(this.save, slot) * (this.eventOn('coinFrenzy') ? 2 : 1);
+        const income = padIncome(this.save, slot) * this.coinMult();
         slot.cash = Math.min(income * ECONOMY.padCapSeconds, slot.cash + income * ticks);
       }
       if (gainXp(slot, realDt)) this.hud.toast(`${slot.name} can level up!`, 'good small');
     }
     this.sessionT += realDt;
+    for (const k of ['lucky', 'gems', 'coins'] as const) this.save.boosts[k] = Math.max(0, this.save.boosts[k] - realDt);
+    for (const k of ['gems', 'coins', 'pull'] as const) this.save.adCooldowns[k] = Math.max(0, this.save.adCooldowns[k] - realDt);
+    if (this.rewardsOpen) {
+      if (!this.hud.modalOpen) this.rewardsOpen = false;
+      else {
+        this.rewardsTimer -= realDt;
+        if (this.rewardsTimer <= 0) this.renderRewards();
+      }
+    }
     const next = GIFTS[this.giftIndex]?.at;
     this.hud.setGift(next === undefined ? null : next - this.sessionT);
     this.saveTimer -= realDt;
@@ -3627,7 +3660,7 @@ export class Game {
     const alt = this.state === 'aim' || this.state === 'charging' ? 0 : Math.max(0, this.py);
     this.hud.setAlt(!atBase && this.state !== 'reveal', alt, ZONES[zoneIndexAt(alt)].name, this.save.best);
     this.hud.setRunGems(inFlight || this.state === 'landed' ? this.runGems : null);
-    this.hud.setWallet(this.save.coins, incomePerSecond(this.save) * (this.eventOn('coinFrenzy') ? 2 : 1), this.save.gems);
+    this.hud.setWallet(this.save.coins, incomePerSecond(this.save) * this.coinMult(), this.save.gems);
     this.hud.setBackpack(this.save.inventory.length);
     const canShop = this.state === 'home' || this.state === 'aim';
     const upgradeHint = this.wantsUpgradeHint();
@@ -3646,7 +3679,9 @@ export class Game {
       emote: sv.flightNo >= 3,
       profile: sv.flightNo >= 2,
       gift: sv.flightNo >= 1,
+      free: this.adsUnlocked(),
     });
+    this.showBoosts(canShop);
     this.hud.showBaseButtons(canShop, this.state === 'home', {
       upgrades: canShop && upgradeHint,
       launch: launchHint,
@@ -3797,6 +3832,263 @@ export class Game {
 
   private eventOn(id: EventId): boolean {
     return this.events.active(id);
+  }
+
+  // ---------------------------------------------------------------- rewarded ads
+
+  /** Gems grabbed in the sky: ×2 in a Gem Rush, ×2 with the Double Gems boost (both: ×4). */
+  private gemMult(): number {
+    return (this.eventOn('gemRush') ? 2 : 1) * (this.save.boosts.gems > 0 ? 2 : 1);
+  }
+
+  /** Income: ×2 in a Coin Frenzy, ×2 with the Double Coins boost. */
+  private coinMult(): number {
+    return (this.eventOn('coinFrenzy') ? 2 : 1) * (this.save.boosts.coins > 0 ? 2 : 1);
+  }
+
+  /** Extra rolls per pull: one from Lucky Spins, one from the Lucky Pulls boost. */
+  private luck(): number {
+    return (this.eventOn('luckySpins') ? 1 : 0) + (this.save.boosts.lucky > 0 ? 1 : 0);
+  }
+
+  /** Ads (and so ad rewards) only once the tutorial flights are done. */
+  private adsUnlocked(): boolean {
+    return this.save.flightNo >= TUTORIAL.adsFromFlight;
+  }
+
+  /** Whether the height boost would add anything: not when the cannon already reaches this zone's ceiling. */
+  private heightBoostUseful(): boolean {
+    return flightApex(this.save, 0, AD_REWARDS.heightBoost) > flightApex(this.save, 0) + 1;
+  }
+
+  /** The best gacha machine open right now: the free gems and the free pull are sized to it. */
+  private bestMachine(): (typeof GACHA)[number] {
+    let best = GACHA[0];
+    for (const tier of GACHA) if (tierUnlocked(this.save, tier)) best = tier;
+    return best;
+  }
+
+  private freeCoins(): number {
+    return Math.max(AD_REWARDS.freeCoinsMin, Math.round(incomePerSecond(this.save) * AD_REWARDS.freeCoinSeconds));
+  }
+
+  /** The Rewards panel is open (it re-renders every second, for its timers). */
+  private rewardsOpen = false;
+  private rewardsTimer = 0;
+  /** A rewarded ad is on its way or playing. */
+  private adBusy = false;
+
+  /** Running boosts under the wallet, and the height offer beside LAUNCH while at home. */
+  private showBoosts(atHome: boolean): void {
+    const s = this.save;
+    const items: { icon: string; text: string; title: string; color: string; ending: boolean }[] = [];
+    const timed: { id: keyof Save['boosts']; icon: string; label: string; title: string; color: string }[] = [
+      { id: 'lucky', icon: '🍀', label: 'Lucky', title: 'Lucky Pulls: every pull rolls twice and keeps the better one', color: '#3ccf5a' },
+      { id: 'gems', icon: '💎', label: '×2', title: 'Double Gems: gems you grab count ×2', color: '#3fb6ff' },
+      { id: 'coins', icon: '🪙', label: '×2', title: 'Double Coins: your brainrots earn ×2', color: '#ffc21a' },
+    ];
+    for (const b of timed) {
+      const left = s.boosts[b.id];
+      if (left > 0) items.push({ icon: b.icon, text: `${b.label} ${clock(left)}`, title: b.title, color: b.color, ending: left < 10 });
+    }
+    const pct = Math.round(AD_REWARDS.heightBoost * 100);
+    if (s.heightFlights > 0) {
+      items.push({ icon: '🚀', text: `+${pct}% ×${s.heightFlights}`, title: `Height boost: the next ${s.heightFlights} launches fly ${pct}% higher`, color: '#ff7a2f', ending: false });
+    }
+    this.hud.setBoosts(items);
+    const offer =
+      atHome && this.state === 'home' && this.adsUnlocked() && s.heightFlights === 0 && !this.adBusy && !this.hud.modalOpen && this.heightBoostUseful();
+    this.hud.showHeightOffer(offer ? `+${pct}% height` : null);
+  }
+
+  /**
+   * Plays a rewarded ad on the player's request. The game holds still and silent while it runs (like an ad break),
+   * and `grant` runs only if it was watched to the end.
+   */
+  private watchAd(size: 'small' | 'medium' | 'large', grant: () => void): void {
+    if (this.adBusy || this.breakPending) return;
+    if (!platform.rewardedAvailable) {
+      this.hud.toast("Ads aren't available right now. Try again later!", 'bad small');
+      return;
+    }
+    this.adBusy = true;
+    this.breakPending = true;
+    this.input.reset();
+    this.sfx.wind(0);
+    void platform
+      .rewardedBreak(size, () => {
+        this.adMute = true;
+        this.applyMute();
+      })
+      .then((watched) => {
+        this.adMute = false;
+        this.applyMute();
+        this.input.reset();
+        this.lastUpdate = performance.now();
+        this.breakPending = false;
+        this.adBusy = false;
+        if (watched) {
+          grant();
+          writeSave(this.save);
+        } else this.hud.toast("No reward this time: the ad didn't finish", 'bad small');
+      });
+  }
+
+  /** What each reward is and gives, and whether it can be had right now. */
+  private rewardList(): Reward[] {
+    const s = this.save;
+    const mins = Math.round(AD_REWARDS.boostSeconds / 60);
+    const boost = (id: 'lucky' | 'gems' | 'coins', icon: string, name: string, detail: string): Reward => {
+      const left = s.boosts[id];
+      const full = left + AD_REWARDS.boostSeconds > AD_REWARDS.boostCap;
+      return {
+        id,
+        group: 'boost',
+        icon,
+        name,
+        detail,
+        status: left > 0 ? `On: ${clock(left)} left` : `For ${mins} minutes`,
+        cta: full ? 'Maxed' : left > 0 ? `+${mins} min` : 'Watch',
+        ready: !full,
+      };
+    };
+    const free = (id: 'freeGems' | 'freeCoins' | 'freePull', key: keyof Save['adCooldowns'], icon: string, name: string, detail: string): Reward => {
+      const wait = s.adCooldowns[key];
+      return { id, group: 'free', icon, name, detail, status: wait > 0 ? `Again in ${clock(wait)}` : 'Ready', cta: wait > 0 ? clock(wait) : 'Watch', ready: wait <= 0 };
+    };
+    const machine = this.bestMachine();
+    const pct = Math.round(AD_REWARDS.heightBoost * 100);
+    const useful = this.heightBoostUseful();
+    return [
+      boost('lucky', '🍀', 'Lucky Pulls', 'Every pull rolls twice and keeps the better one'),
+      boost('gems', '💎', 'Double Gems', 'Gems you grab in the sky count ×2'),
+      boost('coins', '🪙', 'Double Coins', 'Your brainrots earn ×2 coins'),
+      {
+        id: 'height',
+        group: 'boost',
+        icon: '🚀',
+        name: `Height Boost +${pct}%`,
+        detail: `Your next ${AD_REWARDS.heightFlights} launches fly ${pct}% higher`,
+        status: s.heightFlights > 0 ? `On: ${s.heightFlights} launches left` : useful ? `For ${AD_REWARDS.heightFlights} launches` : 'Your cannon already reaches the top of this zone',
+        cta: s.heightFlights > 0 ? 'On' : useful ? 'Watch' : 'Maxed',
+        ready: s.heightFlights === 0 && useful,
+      },
+      free('freeGems', 'gems', '💎', `${machine.cost} free gems`, `A pull's worth on the ${machine.short} machine`),
+      free('freeCoins', 'coins', '🪙', `${formatCoins(this.freeCoins())} free coins`, `${Math.round(AD_REWARDS.freeCoinSeconds / 60)} minutes of your income`),
+      free('freePull', 'pull', '🎰', 'Free lucky pull', `One pull on the ${machine.short} machine, rolled twice`),
+    ];
+  }
+
+  private openRewards(): void {
+    if (!this.adsUnlocked() || this.adBusy || this.breakPending) return;
+    this.rewardsOpen = true;
+    this.hud.showModal('Free rewards', [], [{ label: 'Close' }]);
+    this.renderRewards();
+  }
+
+  private renderRewards(): void {
+    this.rewardsTimer = 1;
+    const el = (tag: string, cls: string, text = '') => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const body = el('div', 'rewards');
+    body.append(el('p', 'rewards-note', 'Watch a short ad for any of these. Boosts stack with events.'));
+    const all = this.rewardList();
+    for (const group of ['boost', 'free'] as const) {
+      const list = el('div', 'rewards-list');
+      for (const r of all.filter((x) => x.group === group)) {
+        const row = el('div', r.ready ? 'reward' : 'reward wait');
+        const text = el('div', 'reward-tx');
+        text.append(el('b', '', r.name), el('span', '', r.detail), el('small', '', r.status));
+        const btn = el('button', 'reward-btn') as HTMLButtonElement;
+        btn.type = 'button';
+        btn.disabled = !r.ready;
+        if (r.ready) btn.append(el('span', 'ad-play', '▶'));
+        btn.append(r.cta);
+        btn.setAttribute('aria-label', r.ready ? `Watch an ad: ${r.name}` : `${r.name}: ${r.status}`);
+        btn.addEventListener('click', () => {
+          this.hud.closeModal();
+          this.rewardsOpen = false;
+          this.claimReward(r.id);
+        });
+        row.append(el('span', 'reward-ic', r.icon), text, btn);
+        list.append(row);
+      }
+      body.append(el('h3', 'rewards-head', group === 'boost' ? 'Boosts' : 'Free stuff'), list);
+    }
+    document.getElementById('modalBody')?.replaceChildren(body);
+  }
+
+  /** Watches an ad for a reward, then gives it. */
+  private claimReward(id: Reward['id']): void {
+    const s = this.save;
+    const r = this.rewardList().find((x) => x.id === id);
+    if (!r || !r.ready) return;
+    switch (id) {
+      case 'lucky':
+      case 'gems':
+      case 'coins': {
+        const names = { lucky: '🍀 Lucky Pulls', gems: '💎 Double Gems', coins: '🪙 Double Coins' };
+        this.watchAd('medium', () => {
+          s.boosts[id] = Math.min(AD_REWARDS.boostCap, s.boosts[id] + AD_REWARDS.boostSeconds);
+          this.hud.toast(`${names[id]} for ${clock(s.boosts[id])}!`, 'gold');
+          this.sfx.ding();
+        });
+        return;
+      }
+      case 'height':
+        this.watchAd('medium', () => {
+          s.heightFlights = AD_REWARDS.heightFlights;
+          this.hud.toast(`🚀 Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher!`, 'gold');
+          this.sfx.ding();
+        });
+        return;
+      case 'freeGems': {
+        const gems = this.bestMachine().cost;
+        this.watchAd('small', () => {
+          s.gems += gems;
+          s.adCooldowns.gems = AD_REWARDS.freeCooldown;
+          this.hud.toast(`+${gems} gems!`, 'gold');
+          this.sfx.ding();
+        });
+        return;
+      }
+      case 'freeCoins': {
+        const coins = this.freeCoins();
+        this.watchAd('small', () => {
+          s.coins += coins;
+          s.adCooldowns.coins = AD_REWARDS.freeCooldown;
+          this.hud.toast(`+${formatCoins(coins)} coins!`, 'gold');
+          this.sfx.ding();
+        });
+        return;
+      }
+      case 'freePull':
+        this.watchAd('medium', () => this.freePull());
+        return;
+    }
+  }
+
+  /** The free pull: one roll on the best open machine with an extra roll on top, straight to the card reveal. */
+  private freePull(): void {
+    const s = this.save;
+    const tier = this.bestMachine();
+    s.gems += tier.cost;
+    const got = pull(s, tier, this.luck() + 1);
+    if (!got) {
+      s.gems -= tier.cost;
+      return;
+    }
+    s.adCooldowns.pull = AD_REWARDS.freeCooldown;
+    const isNew = [this.addToBook(got.name)];
+    this.autoDisplay();
+    writeSave(s);
+    this.sfx.capsule();
+    if (got.rarity >= 4) platform.happytime();
+    this.hud.revealCards(this.revealItems([got], isNew), 'Your free pull! Tap the card', (item) => this.onCardFlip(item), () => {}, () => this.sfx.suspense(), false);
   }
 
   /** The bullseye's pay: ×1.5, or ×3 during Bullseye Bonanza. */

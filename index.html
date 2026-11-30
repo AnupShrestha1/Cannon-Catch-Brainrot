@@ -153,6 +153,7 @@
         <div id="wallet" class="pill"><span class="coin"></span><span id="coins">0</span><span id="income"></span></div>
         <div id="gemWallet" class="pill"><span class="gem-icon"></span><span id="gemCount">0</span></div>
         <button id="eventPill" type="button" class="hidden"></button>
+        <div id="boosts"></div>
         <div id="alt">
           <div class="alt-top"><span><span id="altNum">0</span><span class="unit"> m</span></span><span id="zone">Low Sky</span></div>
           <div class="alt-bar"><div class="alt-fill"></div></div>
@@ -206,8 +207,12 @@
         <button id="bookBtn" class="tile t-teal" type="button">
           <svg viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 8.5 1v13c-2.5-2-5.5-2-8.5-1z" /><path d="M21 5.5c-3-1-6-1-8.5 1v13c2.5-2 5.5-2 8.5-1z" /></svg><span>Book</span>
         </button>
+        <button id="freeBtn" class="tile t-green" type="button" title="Free rewards for watching an ad">
+          <svg viewBox="0 0 24 24"><path d="M3.5 9h17v11.5h-17z" /><path d="M2.5 6h19v3.5h-19z" /><path d="M12 6v14.5" class="line" /><path d="M12 6C10 2.5 6.5 3 7.5 5.2 8.2 6.5 12 6 12 6zm0 0c2-3.5 5.5-3 4.5-.8C15.8 6.5 12 6 12 6z" /></svg><span>Free</span><span class="ad-badge" aria-label="ad">▶ AD</span>
+        </button>
       </div>
       <button id="launchBtn" type="button">LAUNCH!<span class="key">Press F</span></button>
+      <button id="heightOffer" type="button" class="hidden"><span class="ho-ic">🚀</span><span class="ho-tx"></span><span class="ad-badge">▶ AD</span></button>
       <button id="exitBtn" type="button" title="Climb out of the cannon (Q)">EXIT<span class="key">Press Q</span></button>
       <div id="padBtns"></div>
       <div id="feed"></div>
