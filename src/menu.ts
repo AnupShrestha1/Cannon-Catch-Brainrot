@@ -154,8 +154,6 @@ export class Menu {
       e.stopPropagation();
       this.setSettings(panel.classList.contains('hidden'));
     });
-    panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.root.addEventListener('pointerdown', () => this.setSettings(false));
     corner.append(gear, panel);
     this.gear = gear;
     this.panel = panel;
@@ -168,6 +166,7 @@ export class Menu {
     document.body.append(this.root);
     document.body.classList.add('menu-open');
     window.addEventListener('keydown', this.onKey, true);
+    document.addEventListener('pointerdown', this.onPress, true);
     // Focus PLAY so a keyboard (or a controller mapped to Enter) starts straight away.
     requestAnimationFrame(() => play.focus({ preventScroll: true }));
   }
@@ -214,6 +213,16 @@ export class Menu {
     }
   };
 
+  /**
+   * A press anywhere outside the settings panel closes it (the scene too, which the menu lets clicks through to).
+   * Not one on the gear: its click toggles, and closing on the way down would make that click reopen the panel.
+   */
+  private onPress = (e: PointerEvent) => {
+    const t = e.target as Node | null;
+    if (t && (this.panel.contains(t) || this.gear.contains(t))) return;
+    this.setSettings(false);
+  };
+
   private setSettings(open: boolean): void {
     if (open === !this.panel.classList.contains('hidden')) return;
     this.panel.classList.toggle('hidden', !open);
@@ -227,6 +236,7 @@ export class Menu {
     if (this.closed) return;
     this.closed = true;
     window.removeEventListener('keydown', this.onKey, true);
+    document.removeEventListener('pointerdown', this.onPress, true);
     document.body.classList.remove('menu-open');
     this.root.classList.add('done');
     setTimeout(() => this.root.remove(), 450);
