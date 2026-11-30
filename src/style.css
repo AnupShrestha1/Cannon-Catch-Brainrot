@@ -5191,10 +5191,24 @@ body.mobile .mplay-key {
   white-space: nowrap;
 }
 
-.tile .ad-badge {
+/* Something free is waiting: a red dot on the Free tile's corner. */
+#freeBtn.dot::after {
+  content: '';
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: -7px;
+  right: -7px;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--red);
+  animation: dot-pop 1.4s ease-in-out infinite;
+}
+
+@keyframes dot-pop {
+  50% {
+    transform: scale(1.18);
+  }
 }
 
 /* Boosts running, under the wallet and the event pill. */
@@ -5353,6 +5367,19 @@ body.mobile .mplay-key {
   color: #fff;
   font: 400 var(--fs-m) / 1 var(--display);
   text-shadow: var(--stroke-thin);
+}
+
+.reward-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reward-btn.free {
+  --c: #2f8cff;
+  --hi: #95c8ff;
+  --lo: #1863d6;
 }
 
 .reward-btn:disabled {

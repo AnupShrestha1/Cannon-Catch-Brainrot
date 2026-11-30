@@ -544,13 +544,19 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   the game holds still and takes no keys; if an ad plays, all sound is muted until it ends. Gems from the flight
   are banked before the break. No purchases, no other ad systems.
 - **Rewarded ads** (`rewardedBreak`, CrazyGames' `requestAd('rewarded')`), only ever when the player taps a button
-  marked "▶ AD", and only after the tutorial flights. The Free tile in the dock opens Free rewards: boosts (Lucky
-  Pulls, Double Gems, Double Coins for 5 minutes each, stacking with events, up to 15; a Height Boost of +30% for the
-  next 3 launches, also offered beside LAUNCH) and free stuff (a pull's worth of gems, 5 minutes of income in coins,
-  a lucky pull on the best open machine), each back 4 minutes after it's claimed. The game stops, goes silent and
-  takes no keys while the ad plays, and the reward comes only if the ad was watched to the end; without an SDK (an
-  ad blocker) the button says ads aren't available and gives nothing. Sizes tell Poki how big the reward is (small
-  for gems and coins, medium for boosts and the pull). Boost time counts play time and is saved.
+  marked "▶", and only after the tutorial flights. The Free tile in the dock (a red dot when something free is
+  waiting) opens Free rewards. Free stuff is free every 5 minutes of play, no ad: a pull's worth of gems for the best
+  open machine, 5 minutes of income in coins, a lucky pull; next to each, "▶ ×3" gives three times as much for an
+  ad. Boosts are ad-only: Lucky Pulls, Double Gems, Double Coins for 5 minutes each (stacking with events, up to
+  15), and a Height Boost of +30% for the next 3 launches, also offered beside LAUNCH. The same boosts stand around
+  town as glowing boosters (at most two at once, a new one a minute or so after one is taken): walking into one
+  offers it, and the ad plays only if the player taps Watch. The game stops, goes silent and takes no keys while
+  an ad plays, and the reward comes only if it was watched to the end; without an SDK (an ad blocker) the button
+  says ads aren't available and gives nothing. Sizes tell Poki how big the reward is (small for gems and coins,
+  medium for boosts and pulls). Boost time and cooldowns count play time and are saved.
+- **The jetpack** (no ad): on about one flight in seven from the 4th, a jetpack floats somewhere on the way up.
+  Fly into it and it straps on and fires: the climb goes 35% of a launch higher (under the zone's ceiling), with a
+  fresh line of gems up the extra stretch. At the ceiling already, it pays a bag of gems instead.
 - **Pause** on Esc (and P), as Poki asks for keyboard games, with the matching SDK events.
 - **No page scrolling.** Arrow keys and Space never scroll the page round the game, and the mouse wheel only
   scrolls a panel that can scroll (the backpack, the shop, the book).
@@ -648,6 +654,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/game.ts` | The state machine: run, landing, base, gacha, merging, backpack, level-up buttons, shop, tutorial arrows, camera |
 | `src/economy.ts` | Upgrade costs, income, slots, pulls with hidden pity, merging and selling |
 | `src/meta.ts` | Offline earnings, the daily streak, and collection book pages |
+| `src/pickups.ts` | The jetpack (in the sky, and worn) and the boosters standing in town, and where boosters can stand |
 | `src/platform.ts` | The portal SDK wrapper: CrazyGames or Poki by build mode, events, ad breaks, the pill |
 | `src/pause.ts` | The pause screen: RESUME, sound and music, the controls |
 | `src/base.ts` | A plot's showcase (floor, name board, pedestals, brainrots, coins), and what's solid and how high the floor is, town-wide |
