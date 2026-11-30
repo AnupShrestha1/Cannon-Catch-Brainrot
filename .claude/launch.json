@@ -48,6 +48,20 @@
         "--strictPort"
       ],
       "port": 4174
+    },
+    {
+      "name": "poki-lan",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "poki",
+        "--host",
+        "--port",
+        "5175",
+        "--strictPort"
+      ],
+      "port": 5175
     }
   ]
 }
