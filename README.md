@@ -544,16 +544,21 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   the game holds still and takes no keys; if an ad plays, all sound is muted until it ends. Gems from the flight
   are banked before the break. No purchases, no other ad systems.
 - **Rewarded ads** (`rewardedBreak`, CrazyGames' `requestAd('rewarded')`), only ever when the player taps a button
-  marked "▶", and only after the tutorial flights. The Free tile in the dock (a red dot when something free is
-  waiting) opens Free rewards. Free stuff is free every 5 minutes of play, no ad: a pull's worth of gems for the best
-  open machine, 5 minutes of income in coins, a lucky pull; next to each, "▶ ×3" gives three times as much for an
-  ad. Boosts are ad-only: Lucky Pulls, Double Gems, Double Coins for 5 minutes each (stacking with events, up to
-  15), and a Height Boost of +30% for the next 3 launches, also offered beside LAUNCH. The same boosts stand around
-  town as glowing boosters (at most two at once, a new one a minute or so after one is taken): walking into one
-  offers it, and the ad plays only if the player taps Watch. The game stops, goes silent and takes no keys while
-  an ad plays, and the reward comes only if it was watched to the end; without an SDK (an ad blocker) the button
-  says ads aren't available and gives nothing. Sizes tell Poki how big the reward is (small for gems and coins,
-  medium for boosts and pulls). Boost time and cooldowns count play time and are saved.
+  marked "▶", and only after the tutorial flights. The Free tile in the dock (a red dot when the gift is ready)
+  opens Free rewards:
+  - **The gift**, one at a time, every 7 minutes of play: gems (half a pull on the best open machine), coins
+    (2 minutes of income) or, now and then, a lucky pull, never the same kind twice running. A big shiny gold
+    "▶ Get ×3" button gives three times as much for an ad; a plain "No thanks, just claim" link takes it free.
+  - **Two boosts on offer** (ad only), from Lucky Pulls, Double Gems, Double Coins (5 minutes each, stacking with
+    events, up to 15) and the Jetpack (the next 3 launches fly 30% higher). Take one and a different one comes up.
+    The same two stand around town as glowing boosters: walking into one offers it, and the ad plays only if the
+    player taps Watch. The Jetpack is also offered beside LAUNCH while it's on offer, and while it has launches
+    left the player wears it, at the base and in flight, and it fires on each launch.
+
+  The game stops, goes silent and takes no keys while an ad plays, and the reward comes only if it was watched to
+  the end; without an SDK (an ad blocker) the button says ads aren't available and gives nothing. Sizes tell Poki
+  how big the reward is (small for gems and coins, medium for boosts and pulls). Boost time and the gift's timer
+  count play time and are saved.
 - **The jetpack** (no ad): on about one flight in seven from the 4th, a jetpack floats somewhere on the way up.
   Fly into it and it straps on and fires: the climb goes 35% of a launch higher (under the zone's ceiling), with a
   fresh line of gems up the extra stretch. At the ceiling already, it pays a bag of gems instead.

@@ -382,13 +382,23 @@ export const AD_REWARDS = {
   boostCap: 900,
   heightBoost: 0.3,
   heightFlights: 3,
-  /** Free stuff: free every freeCooldown seconds of play, or freeMultiplier times as much for an ad. */
-  freeCooldown: 300,
+  /**
+   * The free gift: one at a time, ready every freeCooldown seconds of play, or freeMultiplier times as much for an
+   * ad. Its kind is picked by giftWeights (never the same twice running). Gems: giftGemsShare of a pull on the best
+   * open machine (at least giftGemsMin); coins: freeCoinSeconds of income (at least freeCoinsMin); or one lucky pull.
+   */
+  freeCooldown: 420,
   freeMultiplier: 3,
-  /** Free coins: this many seconds of current income, and never less than freeCoinsMin. */
-  freeCoinSeconds: 300,
-  freeCoinsMin: 250,
+  giftWeights: { gems: 0.45, coins: 0.45, pull: 0.1 } as Record<GiftKind, number>,
+  giftGemsShare: 0.5,
+  giftGemsMin: 5,
+  freeCoinSeconds: 120,
+  freeCoinsMin: 150,
+  /** How many boosts are on offer at once (in the Free window, and standing in town). */
+  boostOffers: 2,
 };
+
+export type GiftKind = 'gems' | 'coins' | 'pull';
 
 export type BoostId = 'lucky' | 'gems' | 'coins' | 'height';
 
@@ -397,7 +407,7 @@ export const BOOSTS: Record<BoostId, { icon: string; name: string; detail: strin
   lucky: { icon: '🍀', name: 'Lucky Pulls', detail: 'Every pull rolls twice and keeps the better one', color: 0x3ccf5a },
   gems: { icon: '💎', name: 'Double Gems', detail: 'Gems you grab in the sky count ×2', color: 0x3fb6ff },
   coins: { icon: '🪙', name: 'Double Coins', detail: 'Your brainrots earn ×2 coins', color: 0xffc21a },
-  height: { icon: '🚀', name: 'Height Boost', detail: 'Your next launches fly higher', color: 0xff7a2f },
+  height: { icon: '🚀', name: 'Jetpack', detail: 'Wear a jetpack: your next 3 launches fly 30% higher', color: 0xff7a2f },
 };
 
 /**
