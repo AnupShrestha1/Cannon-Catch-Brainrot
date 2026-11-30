@@ -20,6 +20,9 @@ interface CrazySdk {
     settings: CrazySettings;
     addSettingsChangeListener(listener: (settings: CrazySettings) => void): void;
   };
+  ad: {
+    requestAd(type: 'midgame' | 'rewarded', callbacks: { adStarted?(): void; adFinished?(): void; adError?(error: unknown): void }): void;
+  };
   data: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   user?: {
     getUser(): Promise<{ username: string } | null>;
@@ -33,6 +36,8 @@ interface PokiSdk {
   gameplayStart(): void;
   gameplayStop(): void;
   commercialBreak(onStart?: () => void): Promise<void>;
+  /** Resolves true when the player watched to the end and earned the reward. */
+  rewardedBreak(options: { size?: 'small' | 'medium' | 'large'; onStart?: () => void }): Promise<boolean>;
   movePill?(topPercent: number, topPx: number): void;
 }
 
@@ -154,6 +159,50 @@ export const platform = {
       await poki.commercialBreak(onAdStart);
     } catch (err) {
       console.warn('Poki commercialBreak failed', err);
+    } finally {
+      inBreak = false;
+    }
+  },
+
+  /** Whether a rewarded ad can be asked for at all (an SDK is up; in development, a stand-in ad always works). */
+  get rewardedAvailable(): boolean {
+    return (poki !== null && pokiAds) || crazy !== null || import.meta.env.DEV;
+  },
+
+  /**
+   * A rewarded ad, only ever on the player's request: gameplay stops, `onAdStart` runs if an ad really starts (mute
+   * everything then), and it resolves true only if the ad was watched to the end, when the reward is due. With no
+   * SDK (an ad blocker) it resolves false at once and nothing is given. Poki sizes the ad by how big the reward is.
+   */
+  async rewardedBreak(size: 'small' | 'medium' | 'large', onAdStart: () => void): Promise<boolean> {
+    wantPlaying = false;
+    sync();
+    inBreak = true;
+    try {
+      if (poki && pokiAds) return await poki.rewardedBreak({ size, onStart: onAdStart });
+      if (crazy) {
+        const sdk = crazy;
+        return await new Promise<boolean>((resolve) =>
+          sdk.ad.requestAd('rewarded', {
+            adStarted: onAdStart,
+            adFinished: () => resolve(true),
+            adError: (error) => {
+              console.warn('CrazyGames rewarded ad failed', error);
+              resolve(false);
+            },
+          }),
+        );
+      }
+      if (import.meta.env.DEV) {
+        // No SDK in development (a plain `npm run dev` page): a short stand-in ad that always pays.
+        onAdStart();
+        await new Promise((r) => setTimeout(r, 800));
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.warn('Rewarded ad failed', err);
+      return false;
     } finally {
       inBreak = false;
     }

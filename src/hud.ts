@@ -85,6 +85,11 @@ export class Hud {
   readonly bookBtn = byId<HTMLButtonElement>('bookBtn');
   readonly emoteBtn = byId<HTMLButtonElement>('emoteBtn');
   readonly backpackBtn = byId<HTMLButtonElement>('backpackBtn');
+  readonly freeBtn = byId<HTMLButtonElement>('freeBtn');
+  readonly heightOffer = byId<HTMLButtonElement>('heightOffer');
+  private boostsEl = byId('boosts');
+  private boostsKey = '';
+  private heightKey = '';
   /** A portrait image for a brainrot, or '' to fall back to the plain rarity swatch. */
   iconFor: (name: string, rarity: number) => string = () => '';
   readonly launchBtn = byId<HTMLButtonElement>('launchBtn');
@@ -398,8 +403,9 @@ export class Hud {
    * New players see a button only once it's useful (Poki: reveal actions gradually, don't front-load them).
    * A button that appears mid-game pops in so it's noticed.
    */
-  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; gift: boolean }): void {
+  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; gift: boolean; free: boolean }): void {
     const els: [HTMLElement, boolean][] = [
+      [this.freeBtn, on.free],
       [this.backpackBtn, on.backpack],
       [this.bookBtn, on.book],
       [this.upgradesBtn, on.upgrades],
@@ -432,6 +438,7 @@ export class Hud {
       [this.backpackBtn, false],
       [this.bookBtn, pulse.book],
       [this.emoteBtn, false],
+      [this.freeBtn, false],
     ];
     for (const [tile, on] of tiles) {
       tile.classList.toggle('on', dock);
@@ -439,6 +446,32 @@ export class Hud {
     }
     this.launchBtn.classList.toggle('on', launch);
     this.launchBtn.classList.toggle('pulse', launch && pulse.launch);
+  }
+
+  /** The boosts running from ads, under the wallet: an icon and the time (or launches) left, blinking near the end. */
+  setBoosts(items: { icon: string; text: string; title: string; color: string; ending: boolean }[]): void {
+    const key = items.map((b) => `${b.icon}${b.text}${b.ending}`).join('|');
+    if (key === this.boostsKey) return;
+    this.boostsKey = key;
+    this.boostsEl.replaceChildren(
+      ...items.map((b) => {
+        const pill = document.createElement('div');
+        pill.className = b.ending ? 'boost ending' : 'boost';
+        pill.style.setProperty('--ev', b.color);
+        pill.title = b.title;
+        pill.textContent = `${b.icon} ${b.text}`;
+        return pill;
+      }),
+    );
+  }
+
+  /** The height boost offer beside LAUNCH (null hides it). */
+  showHeightOffer(text: string | null): void {
+    const key = text ?? '';
+    if (key === this.heightKey) return;
+    this.heightKey = key;
+    this.heightOffer.classList.toggle('hidden', text === null);
+    if (text !== null) (this.heightOffer.querySelector('.ho-tx') as HTMLElement).textContent = text;
   }
 
   /** secondsLeft: null hides the gift, 0 or less makes it claimable. */

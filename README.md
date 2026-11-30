@@ -92,8 +92,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Single-player, with bots** (`src/net.ts`, `src/remote.ts`): the other plots are played by bots that use
   the real rules (the same pull, merge, upgrade and level code and costs as you). The game says they're bots
   everywhere they appear: every bot name starts with 🤖 (name tags, base signs, the feed, the leaderboards,
-  "Visiting 🤖 Mia's base"), the counter top right reads "You + 5 🤖 bots", the pause screen's About says
-  so, a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
+  "Visiting 🤖 Mia's base"), the counter top right reads "You + 5 🤖 bots", a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
   - **They move like players.** They run with momentum, ease in and out, curve through corners (aiming
     a little ahead along their route), turn at a limited rate and weave slightly on long runs. Each has
     its own running speed. They jump a lot while running, look around when they stop, spin now and then,
@@ -543,7 +542,15 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   commercialBreak → gameplayStart): after each landing, before the player is back home, and when leaving the pause
   screen, from the 3rd flight on (the first two are the tutorial). Poki's own timer decides whether an ad really plays; the game has no ad timer. While the break is pending
   the game holds still and takes no keys; if an ad plays, all sound is muted until it ends. Gems from the flight
-  are banked before the break. No rewarded ads, no purchases, no other ad systems.
+  are banked before the break. No purchases, no other ad systems.
+- **Rewarded ads** (`rewardedBreak`, CrazyGames' `requestAd('rewarded')`), only ever when the player taps a button
+  marked "▶ AD", and only after the tutorial flights. The Free tile in the dock opens Free rewards: boosts (Lucky
+  Pulls, Double Gems, Double Coins for 5 minutes each, stacking with events, up to 15; a Height Boost of +30% for the
+  next 3 launches, also offered beside LAUNCH) and free stuff (a pull's worth of gems, 5 minutes of income in coins,
+  a lucky pull on the best open machine), each back 4 minutes after it's claimed. The game stops, goes silent and
+  takes no keys while the ad plays, and the reward comes only if the ad was watched to the end; without an SDK (an
+  ad blocker) the button says ads aren't available and gives nothing. Sizes tell Poki how big the reward is (small
+  for gems and coins, medium for boosts and the pull). Boost time counts play time and is saved.
 - **Pause** on Esc (and P), as Poki asks for keyboard games, with the matching SDK events.
 - **No page scrolling.** Arrow keys and Space never scroll the page round the game, and the mouse wheel only
   scrolls a panel that can scroll (the backpack, the shop, the book).

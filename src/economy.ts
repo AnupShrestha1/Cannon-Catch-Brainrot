@@ -45,9 +45,9 @@ export function flightCeiling(save: Pick<Save, 'rebirths'>): number {
   return z < MAX_ZONE ? ZONES[z + 1].from - 6 : Infinity;
 }
 
-/** A launch's apex: the cannon's height with the charge bonus, held under the ceiling. */
-export function flightApex(save: Pick<Save, 'rebirths' | 'cannon'>, bonus: number): number {
-  return Math.min(launchHeight(save.cannon) * (1 + bonus), flightCeiling(save));
+/** A launch's apex: the cannon's height with the charge bonus (and an ad height boost), held under the ceiling. */
+export function flightApex(save: Pick<Save, 'rebirths' | 'cannon'>, bonus: number, boost = 0): number {
+  return Math.min(launchHeight(save.cannon) * (1 + bonus) * (1 + boost), flightCeiling(save));
 }
 
 /** The top cannon level for now: while a zone is still closed, the next rebirth's level (more would be wasted). */
@@ -232,12 +232,13 @@ export function tierUnlocked(save: Save, tier: GachaTier): boolean {
 /**
  * Spends the gems and rolls a brainrot into the backpack, or returns null if the player can't afford it.
  * Hidden pity raises the roll when a tier's counter for a rarity is due, then the counters update.
+ * `luck` is extra rolls, keeping the best: one each from Lucky Spins (the timed event) and the Lucky Pulls boost.
  */
-export function pull(save: Save, tier: GachaTier, lucky = false): Owned | null {
+export function pull(save: Save, tier: GachaTier, luck = 0): Owned | null {
   if (save.gems < tier.cost || !tierUnlocked(save, tier)) return null;
   save.gems -= tier.cost;
-  // Lucky Spins (a timed event): roll twice, keep the better.
-  let rarity = lucky ? Math.max(rollTier(tier), rollTier(tier)) : rollTier(tier);
+  let rarity = rollTier(tier);
+  for (let i = 0; i < luck; i++) rarity = Math.max(rarity, rollTier(tier));
   // The scripted start (first 10 pulls), then the normal odds and pity.
   rarity = Math.max(rarity, STARTER_PULLS[save.pulls + 1] ?? 0);
   const counters = (save.pity[tier.id] ??= {});

@@ -5169,3 +5169,230 @@ body.mobile .mplay-key {
     filter: none;
   }
 }
+
+/* ---------------------------------------------------------------- rewarded ads */
+
+.t-green {
+  --c: #3ccf5a;
+  --hi: #a0f5ad;
+  --lo: #1fa33f;
+}
+
+/* Every button that plays an ad says so: a small "▶ AD" tag. */
+.ad-badge {
+  padding: 2px 6px 1px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 11px / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.tile .ad-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+}
+
+/* Boosts running, under the wallet and the event pill. */
+#boosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 280px;
+}
+
+#boosts:empty {
+  display: none;
+}
+
+.boost {
+  --ev: #3ccf5a;
+  padding: 4px 10px 3px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev) 55%, #fff), var(--ev));
+  box-shadow: 0 3px 0 var(--ink);
+  color: #fff;
+  font: 400 var(--fs-s) / 1.1 var(--display);
+  text-shadow: var(--stroke-thin);
+  white-space: nowrap;
+}
+
+.boost.ending {
+  animation: event-blink 0.5s steps(2, start) infinite;
+}
+
+/* The height boost offer, just above LAUNCH. */
+#heightOffer {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 104px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 8px;
+  border-width: 3px;
+  border-radius: 16px;
+  box-shadow:
+    0 4px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+  --c: #ff7a2f;
+  --hi: #ffc08f;
+  --lo: #e0521a;
+  color: #fff;
+  font: 400 var(--fs-m) / 1 var(--display);
+  text-shadow: var(--stroke-thin);
+  animation: event-breathe 1.8s ease-in-out infinite;
+}
+
+#heightOffer.hidden {
+  display: none;
+}
+
+.ho-ic {
+  font-size: 1.3em;
+  text-shadow: none;
+}
+
+/* The Free rewards panel: a row per reward, its icon, what it gives, and a "▶ Watch" button. */
+.rewards-note {
+  opacity: 0.75;
+  font-size: var(--fs-s);
+}
+
+.rewards {
+  text-align: left;
+}
+
+#modal .panel:has(.rewards) {
+  width: min(700px, 100%);
+}
+
+.rewards-note {
+  text-align: center;
+}
+
+.rewards-head {
+  margin: 10px 0 6px;
+  font: 400 var(--fs-l) / 1 var(--display);
+}
+
+.rewards-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px 6px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.reward.wait {
+  background: #f1eef8;
+}
+
+.reward-ic {
+  flex: none;
+  width: 30px;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+
+.reward-tx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.reward-tx b {
+  font: 400 var(--fs-m) / 1.1 var(--display);
+}
+
+.reward-tx span {
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+
+.reward-tx small {
+  opacity: 0.65;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.reward-btn {
+  --c: #3ccf5a;
+  --hi: #a0f5ad;
+  --lo: #1fa33f;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-width: 82px;
+  justify-content: center;
+  padding: 7px 10px 5px;
+  border-width: 3px;
+  border-radius: 14px;
+  box-shadow:
+    0 4px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font: 400 var(--fs-m) / 1 var(--display);
+  text-shadow: var(--stroke-thin);
+}
+
+.reward-btn:disabled {
+  --c: #e2ddef;
+  --hi: #f3f0fa;
+  --lo: #cfc8e2;
+  color: var(--ink);
+  text-shadow: none;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.ad-play {
+  font-size: 0.8em;
+}
+
+@media (max-height: 500px) {
+  #heightOffer {
+    zoom: 0.68;
+  }
+}
+
+@media (max-height: 380px) {
+  #heightOffer {
+    zoom: 0.6;
+  }
+}
+
+@media (min-width: 1700px) and (min-height: 950px) {
+  #heightOffer {
+    zoom: 1.18;
+  }
+}
+
+/* Phones upright: the dock fills the row above LAUNCH, so the offer stays in the Free panel. */
+@media (max-width: 640px) {
+  #heightOffer {
+    display: none;
+  }
+
+  #boosts {
+    max-width: 46vw;
+  }
+}
