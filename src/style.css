@@ -4080,8 +4080,9 @@ body:has(#shop:not(.hidden)) #hand {
 
 /* ---------------------------------------------------------------- landing menu */
 
-/* Returning players: a title screen over its own little stage (the player posed by the cannon, drawn by
-   menuScene.ts). The logo and buttons stack down the left; on a tall phone, logo on top and buttons below. */
+/* Returning players: a title screen over its own stage (a floating sky island, drawn by menuScene.ts). The logo
+   top left, the nameplate, PLAY and two tiles bottom left, sound and music top right; on a tall phone the logo
+   sits on top, the buttons at the bottom and the island in between. The logo is the one loud thing. */
 body.menu-open #hud {
   visibility: hidden;
 }
@@ -4095,259 +4096,495 @@ body.menu-open #modal {
   position: fixed;
   inset: 0;
   z-index: 50;
+  pointer-events: none;
+  color: var(--ink);
+  transition: opacity 0.35s ease;
+}
+
+#menu > * {
   pointer-events: auto;
-  animation: menu-in 0.5s ease-out;
-  transition: opacity 0.4s ease;
 }
 
 #menu.done {
   opacity: 0;
+}
+
+#menu.done > * {
   pointer-events: none;
 }
 
-.menu-shade {
+.mhead {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(29, 22, 64, 0.5) 0%, rgba(29, 22, 64, 0.22) 34%, rgba(29, 22, 64, 0) 52%);
-  pointer-events: none;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(34px, env(safe-area-inset-left));
 }
 
-.menu-panel {
+.mdock {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: max(28px, env(safe-area-inset-left));
-  width: min(420px, 46vw);
+  left: max(34px, env(safe-area-inset-left));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: min(390px, 42vw);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  padding: max(24px, env(safe-area-inset-top)) 0 max(22px, env(safe-area-inset-bottom));
-}
-
-.menu-top,
-.menu-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 14px;
 }
 
-.menu-logo {
-  margin: 0;
-  color: #fff;
-  font: 400 clamp(46px, 6.2vw, 86px) / 0.9 var(--display);
-  letter-spacing: 1px;
-  text-shadow:
-    4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
-    -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 10px 0 var(--ink);
-  animation: menu-bob 2.8s ease-in-out infinite;
-}
-
-.menu-logo span {
-  display: block;
-}
-
-.menu-logo .l1 {
-  color: var(--gold);
-  font-size: 0.78em;
-}
-
-.menu-logo .l3 {
-  color: var(--pink);
-}
-
-/* Who you are and your collection, like a level bar. */
-.menu-player {
-  width: min(330px, 100%);
-  padding: 9px 14px 8px;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  background: rgba(255, 253, 246, 0.94);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-}
-
-.menu-who {
+.mcorner {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
   gap: 10px;
 }
 
-.menu-who b {
+/* ---- the logo: an ink outline and extruded edge underneath, a glossy gradient face on top */
+
+.mlogo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  font: 400 16px / 0.86 var(--display);
+  letter-spacing: 0.01em;
+  transform: rotate(-4deg);
+  transform-origin: 0 50%;
+  animation: mlogo-in 0.75s cubic-bezier(0.2, 1.5, 0.35, 1) both;
+}
+
+.mlogo span {
+  position: relative;
+  display: block;
+  color: transparent;
+  white-space: nowrap;
+}
+
+.mlogo span::before,
+.mlogo span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+}
+
+.mlogo span::before {
+  color: var(--ink);
+  -webkit-text-stroke: 0.2em var(--ink);
+  text-shadow:
+    0 0.05em 0 var(--ink),
+    0 0.09em 0 var(--ink),
+    0 0.13em 0 #120c2e,
+    0 0.22em 0.18em rgba(18, 12, 46, 0.35);
+}
+
+.mlogo span::after {
+  background: var(--face);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.mlogo-top {
+  --face: linear-gradient(180deg, #ffffff 0%, #fff7d6 44%, #ffd45a 46%, #ffb000 100%);
+  margin-left: 0.12em;
+  font-size: clamp(30px, 3.5vw, 50px);
+}
+
+.mlogo-main {
+  --face: linear-gradient(180deg, #ffe0ee 0%, #ff9ccb 42%, #ff5fa2 44%, #d9327a 100%);
+  margin-top: 0.02em;
+  font-size: clamp(66px, 8.4vw, 128px);
+}
+
+/* ---- the nameplate */
+
+.mplate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 9px 8px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.mplate-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 64px;
+  height: 64px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1a8 0%, #ffc21a 55%, #e09000 100%);
+  box-shadow: inset 0 -3px 0 rgba(29, 22, 64, 0.2);
+  line-height: 1;
+  text-align: center;
+}
+
+.mplate-badge b {
+  font: 400 var(--fs-2xl) / 1 var(--display);
+}
+
+.mplate-badge small {
+  font: 700 var(--fs-xs) / 1 var(--body);
+}
+
+.mplate-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mplate-name {
   overflow: hidden;
-  font: var(--fs-xl) / 1.1 var(--display);
+  font: 400 var(--fs-xl) / 1.05 var(--display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.menu-who span,
-.menu-meta {
-  font: 600 var(--fs-s) / 1.2 var(--body);
-  opacity: 0.75;
+.mplate-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 }
 
-.menu-bar {
-  height: 12px;
-  margin: 6px 0 5px;
+.mstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 var(--fs-s) / 1 var(--body);
+}
+
+.mstat svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mstat svg * {
+  fill: #ffc21a;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.mstat svg .line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.mplate-bar {
+  position: relative;
+  height: 20px;
+  margin-top: 2px;
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 3px solid var(--ink);
   border-radius: 999px;
-  background: #e6e2f2;
+  background: #ece6f7;
 }
 
-.menu-bar i {
+.mplate-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #7ee6d8, #1fc8b4);
+  border-right: 3px solid var(--ink);
+}
+
+.mplate-bar span {
+  position: relative;
   display: block;
-  height: 100%;
-  min-width: 6px;
-  background: linear-gradient(180deg, #ffe680, var(--gold));
+  font: 700 var(--fs-xs) / 14px var(--body);
+  text-align: center;
 }
 
-.menu-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
+/* ---- PLAY, the one hero button */
 
-/* The big stacked buttons. */
-.menu-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(340px, 100%);
-}
-
-.menu-btn {
-  --c: #ffffff;
-  --hi: #ffffff;
-  --lo: #dfe6f2;
+.mplay {
+  --c: #3ccf5a;
+  --hi: #a8f7b4;
+  --lo: #1f9e3c;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 8px 18px 8px 10px;
-  border-width: 4px;
-  border-radius: 20px;
+  padding: 12px 26px 12px 12px;
+  overflow: hidden;
+  border-width: 5px;
+  border-radius: 28px;
   box-shadow:
-    0 6px 0 var(--ink),
-    inset 0 3px 0 rgba(255, 255, 255, 0.6);
+    0 7px 0 var(--ink),
+    inset 0 4px 0 rgba(255, 255, 255, 0.55);
   color: #fff;
   text-align: left;
-  transition: transform 0.12s ease, box-shadow 0.06s, filter 0.1s;
+  transition: transform 0.1s ease, box-shadow 0.08s, filter 0.1s;
 }
 
-.menu-btn:hover,
-.menu-btn:focus-visible {
-  transform: translateX(6px);
+/* A light sweeps across it now and then: the screen's one ambient motion, pointing at the thing to press. */
+.mplay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  transform: translateX(-160%) skewX(-18deg);
+  animation: mplay-sheen 3.6s ease-in-out 1.4s infinite;
+  pointer-events: none;
 }
 
-.menu-btn:active {
-  transform: translate(6px, 3px);
+.mplay:hover {
+  transform: translateY(-2px);
 }
 
-.menu-btn:focus-visible {
+.mplay:active {
+  transform: translateY(5px);
+  box-shadow:
+    0 2px 0 var(--ink),
+    inset 0 4px 0 rgba(255, 255, 255, 0.55);
+}
+
+.mplay:focus-visible,
+.mtile:focus-visible,
+.mround:focus-visible {
   outline: 4px solid #fff;
   outline-offset: 3px;
 }
 
-.menu-btn .ic {
+.mplay-ic {
   display: grid;
-  place-items: center;
   flex: none;
-  width: 46px;
-  height: 46px;
-  border: 3px solid var(--ink);
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 4px solid var(--ink);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
+  background: #fff;
+  box-shadow: inset 0 -4px 0 #dfe6f2;
 }
 
-.menu-btn .ic svg {
-  width: 26px;
-  height: 26px;
-  fill: #fff;
+.mplay-ic svg {
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+}
+
+.mplay-ic path {
+  fill: #3ccf5a;
   stroke: var(--ink);
-  stroke-width: 1.6;
+  stroke-width: 1.8;
   stroke-linejoin: round;
 }
 
-.menu-btn .tx {
+.mplay-tx {
   display: flex;
   flex-direction: column;
   line-height: 1;
 }
 
-.menu-btn .lb {
-  font-size: var(--fs-3xl);
-  text-shadow: var(--stroke-thin);
+.mplay-lb {
+  font-size: var(--fs-6xl);
+  letter-spacing: 0.02em;
+  text-shadow:
+    4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
+    -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 7px 0 var(--ink);
 }
 
-.menu-btn .sub {
-  margin-top: 3px;
-  font: 700 var(--fs-xs) var(--body);
-  opacity: 0.9;
+.mplay-key {
+  margin-top: 6px;
+  font: 700 var(--fs-s) / 1 var(--body);
+  opacity: 0.95;
 }
 
-.menu-btn.play {
-  --c: #3ccf5a;
-  --hi: #a0f5ad;
-  --lo: #1fa33f;
-  padding: 12px 22px 12px 12px;
-  animation: menu-glow 1.6s ease-in-out infinite;
+body.mobile .mplay-key {
+  display: none;
 }
 
-.menu-btn.play .ic {
-  width: 56px;
-  height: 56px;
+/* ---- the two tiles: the dock's tile look, wide */
+
+.mtiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
-.menu-btn.play .lb {
-  font-size: var(--fs-5xl);
-  text-shadow: var(--stroke);
+.mtile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 9px 9px;
+  border-width: 4px;
+  border-radius: 20px;
+  box-shadow:
+    0 5px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+  color: #fff;
+  text-align: left;
+  transition: transform 0.1s ease, box-shadow 0.08s;
 }
 
-.menu-btn.book {
-  --c: #2f8cff;
-  --hi: #8fc6ff;
-  --lo: #1f63c4;
+.mtile:hover {
+  transform: translateY(-2px);
 }
 
-.menu-btn.profile {
+.mtile:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+}
+
+.mtile.book {
+  --c: #1fc8b4;
+  --hi: #8ff0e2;
+  --lo: #12a08f;
+}
+
+.mtile.profile {
   --c: #ff5fa2;
   --hi: #ffb3d4;
   --lo: #d63a7f;
 }
 
-.menu-icons {
-  display: flex;
-  gap: 10px;
+.mtile-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
-.menu-icon {
-  width: 50px;
-  height: 50px;
+.mtile-ic svg {
+  width: 26px;
+  height: 26px;
+}
+
+.mtile-ic path {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.mtile-lb {
+  font-size: var(--fs-l);
+  text-shadow: var(--stroke-thin);
+}
+
+.mtile-badge {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  padding: 2px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 700 var(--fs-xs) / 1.2 var(--body);
+}
+
+.mnote {
+  align-self: flex-start;
+  margin: 0;
+  padding: 3px 12px 4px;
+  border-radius: 999px;
+  background: rgba(29, 22, 64, 0.62);
+  color: #fff;
+  font: 600 var(--fs-s) / 1.3 var(--body);
+}
+
+/* ---- sound and music */
+
+.mround {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
   padding: 0;
   border-radius: 50%;
-  font-size: var(--fs-xl);
-  line-height: 1;
 }
 
-.menu-icon.off {
-  filter: grayscale(0.5);
+.mround svg {
+  width: 28px;
+  height: 28px;
 }
 
-.menu-solo {
-  margin: 0;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: rgba(29, 22, 64, 0.55);
-  color: #fff;
-  font: 600 var(--fs-s) var(--body);
+.mround svg * {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
 
-/* No keyboard on phones: PLAY's "Space" hint goes. */
-body.mobile .menu-btn.play .sub {
-  display: none;
+.mround svg .line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.mround.off {
+  --c: #e9e4f4;
+  --hi: #f6f3fb;
+  --lo: #cfc8e2;
+}
+
+/* ---- one entrance: the logo drops in, then the dock deals in from the left */
+
+.mdock > * {
+  animation: mdock-in 0.5s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.mdock > :nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+.mdock > :nth-child(2) {
+  animation-delay: 0.28s;
+}
+
+.mdock > :nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.mdock > :nth-child(4) {
+  animation-delay: 0.44s;
+}
+
+.mcorner {
+  animation: menu-in 0.5s ease-out 0.3s both;
+}
+
+@keyframes mlogo-in {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-12deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes mdock-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes mplay-sheen {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(380%) skewX(-18deg);
+  }
 }
 
 @keyframes menu-in {
@@ -4356,187 +4593,205 @@ body.mobile .menu-btn.play .sub {
   }
 }
 
-@keyframes menu-bob {
-  50% {
-    transform: translateY(-5px) rotate(-1deg);
-  }
-}
+/* ---- short screens (phones on their side, small laptop windows) */
 
-@keyframes menu-glow {
-  50% {
-    box-shadow:
-      0 6px 0 var(--ink),
-      inset 0 3px 0 rgba(255, 255, 255, 0.6),
-      0 0 0 6px rgba(160, 245, 173, 0.55);
+@media (max-height: 560px) {
+  .mhead {
+    top: max(16px, env(safe-area-inset-top));
   }
-}
 
-/* Short screens (phones on their side): everything smaller so the column fits. */
-@media (max-height: 520px) {
-  .menu-panel {
+  .mlogo-top {
+    font-size: clamp(20px, 5.6vh, 34px);
+  }
+
+  .mlogo-main {
+    font-size: clamp(42px, 13vh, 82px);
+  }
+
+  .mdock {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(320px, 42vw);
+    gap: 9px;
+  }
+
+  .mplate {
+    gap: 9px;
+    padding: 5px 10px 6px 5px;
+    border-radius: 18px;
+  }
+
+  .mplate-badge {
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+  }
+
+  .mplate-badge b {
+    font-size: var(--fs-l);
+  }
+
+  .mplate-badge small {
+    display: none;
+  }
+
+  .mplate-name {
+    font-size: var(--fs-l);
+  }
+
+  .mplate-stats {
+    display: none;
+  }
+
+  .mplate-bar {
+    height: 18px;
+  }
+
+  .mplate-bar span {
+    line-height: 12px;
+  }
+
+  .mplay {
+    gap: 12px;
+    padding: 7px 18px 7px 7px;
+    border-width: 4px;
+    border-radius: 22px;
+  }
+
+  .mplay-ic {
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+  }
+
+  .mplay-ic svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mplay-lb {
+    font-size: var(--fs-4xl);
+  }
+
+  .mplay-key {
+    margin-top: 3px;
+    font-size: var(--fs-xs);
+  }
+
+  .mtiles {
+    gap: 9px;
+  }
+
+  .mtile {
     gap: 8px;
-    padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
-  }
-
-  .menu-top,
-  .menu-bottom {
-    gap: 8px;
-  }
-
-  .menu-logo {
-    font-size: clamp(30px, 9vh, 48px);
-  }
-
-  .menu-player {
-    padding: 5px 10px;
-  }
-
-  .menu-who b {
-    font-size: var(--fs-m);
-  }
-
-  .menu-bar {
-    height: 8px;
-    margin: 3px 0;
-  }
-
-  .menu-buttons {
-    gap: 8px;
-    width: min(280px, 100%);
-  }
-
-  .menu-btn {
-    gap: 10px;
-    padding: 4px 14px 4px 6px;
+    padding: 5px 9px 5px 5px;
     border-width: 3px;
     border-radius: 16px;
   }
 
-  .menu-btn .ic {
-    width: 34px;
-    height: 34px;
+  .mtile-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
   }
 
-  .menu-btn .ic svg {
-    width: 18px;
-    height: 18px;
+  .mtile-ic svg {
+    width: 20px;
+    height: 20px;
   }
 
-  .menu-btn .lb {
-    font-size: var(--fs-l);
+  .mtile-lb {
+    font-size: var(--fs-m);
   }
 
-  .menu-btn.play {
-    padding: 6px 16px 6px 6px;
-  }
-
-  .menu-btn.play .ic {
-    width: 40px;
-    height: 40px;
-  }
-
-  .menu-btn.play .lb {
-    font-size: var(--fs-3xl);
-  }
-
-  .menu-icon {
-    width: 40px;
-    height: 40px;
-    font-size: var(--fs-l);
-  }
-
-  /* Sound and music go to the top-right corner, out of the column. */
-  .menu-icons {
-    position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    right: max(16px, env(safe-area-inset-right));
-  }
-
-  .menu-solo {
+  .mnote {
     display: none;
+  }
+
+  .mround {
+    width: 42px;
+    height: 42px;
+  }
+
+  .mround svg {
+    width: 22px;
+    height: 22px;
   }
 }
 
-@media (max-height: 400px) {
-  .menu-logo {
-    font-size: clamp(26px, 8vh, 40px);
-  }
-
-  .menu-meta {
-    display: none;
-  }
-}
-
-/* Poki's pill sits on the left edge of phones: the menu's column starts right of it. */
+/* Poki's pill sits on the left edge of phones: the logo and the dock start right of it. */
 @media (min-aspect-ratio: 3/4) {
-  body.poki.mobile .menu-panel {
-    left: max(76px, env(safe-area-inset-left));
+  body.poki.mobile .mhead,
+  body.poki.mobile .mdock {
+    left: max(78px, env(safe-area-inset-left));
   }
 }
 
-/* Tall screens (phones upright): logo and card on top, the buttons at the bottom, the player in between. */
+/* ---- tall screens (phones upright): logo on top, the dock at the bottom, the island in between */
+
 @media (max-aspect-ratio: 3/4) {
-  .menu-shade {
-    background:
-      linear-gradient(180deg, rgba(29, 22, 64, 0.35) 0%, rgba(29, 22, 64, 0) 26%),
-      linear-gradient(0deg, rgba(29, 22, 64, 0.55) 0%, rgba(29, 22, 64, 0) 42%);
+  /* Sound and music keep the top-right corner; the logo starts under them. */
+  .mhead {
+    top: calc(max(18px, env(safe-area-inset-top)) + 54px);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
   }
 
-  .menu-panel {
-    left: max(16px, env(safe-area-inset-left));
-    right: max(16px, env(safe-area-inset-right));
-    width: auto;
-  }
-
-  .menu-top,
-  .menu-bottom {
+  .mlogo {
     align-items: center;
-    text-align: center;
+    transform: rotate(-3deg);
+    transform-origin: 50% 50%;
   }
 
-  .menu-logo {
-    font-size: clamp(40px, 11vw, 64px);
+  .mlogo-top {
+    margin-left: 0;
+    font-size: clamp(24px, 7.6vw, 40px);
   }
 
-  .menu-player {
-    width: min(300px, 100%);
-    text-align: left;
+  .mlogo-main {
+    font-size: clamp(56px, 17.5vw, 100px);
   }
 
-  .menu-buttons {
-    gap: 10px;
-    width: min(320px, 100%);
+  .mdock {
+    left: 0;
+    right: 0;
+    width: min(380px, calc(100% - 32px));
+    margin: 0 auto;
+    gap: 11px;
   }
 
-  .menu-btn {
-    padding: 5px 16px 5px 8px;
+  .mdock > * {
+    animation-name: mdock-up;
   }
 
-  .menu-btn .lb {
-    font-size: var(--fs-2xl);
+  .mplay-lb {
+    font-size: var(--fs-5xl);
   }
 
-  .menu-btn.play {
-    padding: 8px 18px 8px 10px;
+  .mplay-ic {
+    width: 56px;
+    height: 56px;
   }
 
-  .menu-btn.play .lb {
-    font-size: var(--fs-4xl);
+  .mnote {
+    align-self: center;
   }
 
-  .menu-btn:hover,
-  .menu-btn:focus-visible {
-    transform: none;
-  }
+}
 
-  .menu-btn:active {
-    transform: translateY(3px);
+@keyframes mdock-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-logo,
-  .menu-btn.play {
+  .mlogo,
+  .mdock > *,
+  .mcorner,
+  .mplay::after {
     animation: none;
   }
 }

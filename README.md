@@ -404,17 +404,20 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   screen with RESUME, sound and music switches and the controls for the device. Esc first closes the shop or a
   popup if one is open. Not during the landing (that's already a break). The narrowest phones (under 360 px) drop
   the on-screen button to keep the corner on one row.
-- **Landing menu**: returning players open on a title screen, not the game. Its own little stage
-  (`menuScene.ts`, drawn instead of the town): their character, dressed as they are, waving on a grassy podium
-  by the cannon, their two best brainrots on pedestals either side, gems floating and clouds drifting, from a
-  fixed camera. Down the left: the logo, a card with their name, rebirth or best height, collection progress
-  and income, and big stacked buttons: PLAY (Space or Enter), COLLECTION (the book) and CUSTOMIZE (the
-  profile editor; the character on the stage changes as soon as it's saved), then sound and music. The stage is
-  framed into whatever room the menu leaves: right of the column on wide screens, between the title and the
-  buttons on phones upright; on short screens sound and music move to the top-right corner, and on Poki phones
+- **Landing menu**: returning players open on a title screen, not the game. Its stage (`menuScene.ts`, drawn
+  instead of the town) is a little island floating in the sky over a sea of clouds, with far islands in the haze:
+  their character, dressed as they are, stands on a gold-ringed launch pad with an arm up at the sky, the cannon
+  behind with gems circling its muzzle, their two best brainrots on pedestals either side, lit warm from the front
+  with a cool rim light behind, from a fixed camera. Top left, the game's logo (gradient letters on a thick ink
+  outline with an extruded edge and a gloss line, tilted, dropping in). Bottom left: a nameplate (rebirth badge,
+  name, best height, income, a collection bar), one hero PLAY button (Space or Enter; a light sweeps across it now
+  and then), and two tiles in the dock's style, Collection (the book) and Customize (the profile editor; the
+  character on the stage changes as soon as it's saved). Sound and music sit top right. The stage is framed into
+  whatever room the menu leaves: right of the column on wide screens; on phones upright the logo sits under sound
+  and music, the dock at the bottom and the island in between; short screens tighten everything; on Poki phones
   the column starts right of Poki's pill. New players never see it: they land straight in the tutorial at the
-  cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and
-  the portal's gameplay start fires on PLAY.
+  cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and the
+  portal's gameplay start fires on PLAY.
 - Session gifts: 20 gems at 2 minutes (two more pulls, to keep a new player going), then 30 gems and a
   minute of income at 5 minutes, 50 gems and 2 minutes at 10, 100 gems (a Super pull) and 2 minutes at
   20, and 200 gems and 4 minutes at 40.
@@ -648,8 +651,8 @@ All first-pass numbers live in `src/config.ts`.
 | `src/layout.ts` | The town: the lane, the eight plot slots, where the hub's things stand, and walking limits |
 | `src/net.ts` | The town's bots: bot players on the real economy, events, emotes, standings |
 | `src/remote.ts` | Draws other players (avatars, name tags, poses, parachutes) and their plots from server snapshots; anyone right at the camera steps out of the shot, and name tags within 5 m of it are left off |
-| `src/menu.ts` | The landing menu for returning players: logo, player card, PLAY / COLLECTION / CUSTOMIZE, sound and music |
-| `src/menuScene.ts` | The landing menu's stage: the player posed by the cannon with their best brainrots, framed into the menu's free room |
+| `src/menu.ts` | The landing menu for returning players: logo, nameplate, PLAY, the Collection and Customize tiles, sound and music |
+| `src/menuScene.ts` | The landing menu's stage: a floating sky island with the player, the cannon and their best brainrots, framed into the menu's free room |
 | `src/scenery.ts` | Sky dome, ground, hills, mountains, swaying trees, ground cover, windmill, pond, butterflies, the leaderboards |
 | `src/fx.ts` | Particle bursts and wind streaks |
 | `src/hud.ts` | HTML overlay: wallet and gems, altitude, run gems, meters, dock, shop, modals, level-up buttons, tuning panel |
