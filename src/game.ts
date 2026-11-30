@@ -3912,7 +3912,14 @@ export class Game {
     }
     this.hud.setBoosts(items);
     const offer =
-      atHome && this.state === 'home' && this.adsUnlocked() && s.heightFlights === 0 && !this.adBusy && !this.hud.modalOpen && this.heightBoostUseful();
+      atHome &&
+      this.state === 'home' &&
+      this.adsUnlocked() &&
+      platform.rewardedAvailable &&
+      s.heightFlights === 0 &&
+      !this.adBusy &&
+      !this.hud.modalOpen &&
+      this.heightBoostUseful();
     this.hud.showHeightOffer(offer ? `+${pct}% height` : null);
   }
 
@@ -3987,14 +3994,15 @@ export class Game {
     const machine = this.bestMachine();
     const pct = Math.round(AD_REWARDS.heightBoost * 100);
     const x = AD_REWARDS.freeMultiplier;
+    const ads = platform.rewardedAvailable;
     return [
       boost('lucky', BOOSTS.lucky.icon, BOOSTS.lucky.name, BOOSTS.lucky.detail),
       boost('gems', BOOSTS.gems.icon, BOOSTS.gems.name, BOOSTS.gems.detail),
       boost('coins', BOOSTS.coins.icon, BOOSTS.coins.name, BOOSTS.coins.detail),
       boost('height', BOOSTS.height.icon, `Height Boost +${pct}%`, BOOSTS.height.detail),
-      free('freeGems', 'gems', '💎', `${machine.cost} free gems`, `A pull's worth on the ${machine.short} machine, or ${machine.cost * x} with an ad`),
-      free('freeCoins', 'coins', '🪙', `${formatCoins(this.freeCoins())} free coins`, `${Math.round(AD_REWARDS.freeCoinSeconds / 60)} minutes of your income, or ×${x} with an ad`),
-      free('freePull', 'pull', '🎰', 'Free lucky pull', `On the ${machine.short} machine, rolled twice; ${x} pulls with an ad`),
+      free('freeGems', 'gems', '💎', `${machine.cost} free gems`, `A pull's worth on the ${machine.short} machine${ads ? `, or ${machine.cost * x} with an ad` : ''}`),
+      free('freeCoins', 'coins', '🪙', `${formatCoins(this.freeCoins())} free coins`, `${Math.round(AD_REWARDS.freeCoinSeconds / 60)} minutes of your income${ads ? `, or ×${x} with an ad` : ''}`),
+      free('freePull', 'pull', '🎰', 'Free lucky pull', `On the ${machine.short} machine, rolled twice${ads ? `; ${x} pulls with an ad` : ''}`),
     ];
   }
 
@@ -4035,8 +4043,11 @@ export class Game {
     };
     const body = el('div', 'rewards');
     const x = AD_REWARDS.freeMultiplier;
+    // While ads can't play (no connection, an ad blocker), only what's free shows; nothing to explain.
+    const ads = platform.rewardedAvailable;
     const all = this.rewardList();
     for (const group of ['free', 'boost'] as const) {
+      if (group === 'boost' && !ads) continue;
       const list = el('div', 'rewards-list');
       for (const r of all.filter((y) => y.group === group)) {
         const row = el('div', r.ready ? 'reward' : 'reward wait');
@@ -4048,7 +4059,7 @@ export class Game {
           actions.append(
             button('reward-btn free', r.cta, false, r.ready, r.ready ? `Claim ${r.name}` : `${r.name}: ${r.status}`, () => this.claimReward(r.id, false)),
           );
-          if (r.ready) actions.append(button('reward-btn ad', `×${x}`, true, true, `Watch an ad for ${x} times: ${r.name}`, () => this.claimReward(r.id, true)));
+          if (r.ready && ads) actions.append(button('reward-btn ad', `×${x}`, true, true, `Watch an ad for ${x} times: ${r.name}`, () => this.claimReward(r.id, true)));
         } else {
           actions.append(button('reward-btn ad', r.cta, true, r.ready, r.ready ? `Watch an ad: ${r.name}` : `${r.name}: ${r.status}`, () => this.claimReward(r.id, true)));
         }
@@ -4057,7 +4068,15 @@ export class Game {
       }
       body.append(
         el('h3', 'rewards-head', group === 'boost' ? 'Boosts' : 'Free stuff'),
-        el('p', 'rewards-note', group === 'boost' ? 'Watch a short ad for a boost. Boosts stack with events.' : `Free every ${Math.round(AD_REWARDS.freeCooldown / 60)} minutes, or ×${x} for watching an ad.`),
+        el(
+          'p',
+          'rewards-note',
+          group === 'boost'
+            ? 'Watch a short ad for a boost. Boosts stack with events.'
+            : ads
+              ? `Free every ${Math.round(AD_REWARDS.freeCooldown / 60)} minutes, or ×${x} for watching an ad.`
+              : `Free every ${Math.round(AD_REWARDS.freeCooldown / 60)} minutes.`,
+        ),
         list,
       );
     }
@@ -4252,9 +4271,11 @@ export class Game {
     for (const b of this.boosters) {
       b.rig.bubble.position.y = 2 + Math.sin(this.time * 2 + b.x) * 0.15;
     }
-    // Ones that can't be had any more (maxed by the panel meanwhile) go.
+    // Ones that can't be had any more (maxed by the panel meanwhile) go; while ads can't play, they all stand aside.
     for (const b of [...this.boosters]) if (!this.boostReady(b.id)) this.removeBooster(b);
-    if (!this.adsUnlocked()) return;
+    const ads = platform.rewardedAvailable;
+    for (const b of this.boosters) b.rig.group.visible = ads;
+    if (!this.adsUnlocked() || !ads) return;
     if (this.boosters.length < BOOSTERS.max) {
       this.boosterWait -= dt;
       if (this.boosterWait <= 0) {
