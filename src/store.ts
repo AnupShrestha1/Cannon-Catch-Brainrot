@@ -80,8 +80,10 @@ export interface Save {
   boosts: { lucky: number; gems: number; coins: number };
   /** Launches left on the ad height boost. */
   heightFlights: number;
-  /** Seconds of play until each free ad reward can be claimed again. */
-  adCooldowns: { gems: number; coins: number; pull: number };
+  /** The free gift: what it is, and seconds of play until it's ready (0: ready now). */
+  gift: { kind: 'gems' | 'coins' | 'pull'; wait: number };
+  /** The two boosts on offer (in the Free window and standing in town). */
+  boostOffers: ('lucky' | 'gems' | 'coins' | 'height')[];
 }
 
 const KEY = 'ccb-slice-v1';
@@ -129,7 +131,8 @@ export function defaultSave(): Save {
     profile: defaultProfile(),
     boosts: { lucky: 0, gems: 0, coins: 0 },
     heightFlights: 0,
-    adCooldowns: { gems: 0, coins: 0, pull: 0 },
+    gift: { kind: 'gems', wait: 0 },
+    boostOffers: [],
   };
 }
 
@@ -147,7 +150,8 @@ export function loadSave(): Save {
       Object.assign(save, old);
       // Saves from before ad rewards, or with only some of their fields.
       save.boosts = { ...defaultSave().boosts, ...old.boosts };
-      save.adCooldowns = { ...defaultSave().adCooldowns, ...old.adCooldowns };
+      save.gift = { ...defaultSave().gift, ...old.gift };
+      delete (save as Partial<Save> & { adCooldowns?: unknown }).adCooldowns;
       // Saves from before machines re-locked on rebirth: their machines stay as they were.
       if (old.bestSinceRebirth === undefined) save.bestSinceRebirth = save.best;
     }

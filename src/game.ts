@@ -39,6 +39,7 @@ import {
   BOOSTS,
   JETPACK,
   type BoostId,
+  type GiftKind,
   CHARGE,
   CHUTE,
   CRASH_DROP,
@@ -264,20 +265,6 @@ function segmentDistance(ax: number, ay: number, bx: number, by: number, cx: num
   const len2 = dx * dx + dy * dy;
   const t = len2 > 0 ? clamp(((cx - ax) * dx + (cy - ay) * dy) / len2, 0, 1) : 0;
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy);
-}
-
-/** A reward for watching an ad, as the Free rewards panel lists it. */
-interface Reward {
-  id: 'lucky' | 'gems' | 'coins' | 'height' | 'freeGems' | 'freeCoins' | 'freePull';
-  group: 'boost' | 'free';
-  icon: string;
-  name: string;
-  detail: string;
-  /** What's going on with it: how long it lasts, how long is left, or when it's back. */
-  status: string;
-  /** The button's text. */
-  cta: string;
-  ready: boolean;
 }
 
 export class Game {
@@ -726,7 +713,7 @@ export class Game {
     });
     onClick(hud.giftBtn, () => this.claimGift());
     onClick(hud.freeBtn, () => this.openRewards());
-    onClick(hud.heightOffer, () => this.claimReward('height'));
+    onClick(hud.heightOffer, () => this.claimBoost('height'));
     onClick(hud.bookBtn, () => this.openBook());
     onClick(hud.emoteBtn, () => this.wheel.toggle());
     hud.onEventPill(() => {
@@ -1101,12 +1088,13 @@ export class Game {
     const bonus = perfect ? CHARGE.perfectBonus : green ? CHARGE.greenBonus : 0;
 
     this.save.flightNo += 1;
-    // The ad height boost: this launch flies higher, and uses up one of its launches.
+    // The Jetpack boost: this launch fires the jetpack and flies higher, using up one of its launches.
     const boost = this.save.heightFlights > 0 ? AD_REWARDS.heightBoost : 0;
     if (boost) {
       this.save.heightFlights -= 1;
+      this.jetFlight = true;
       const left = this.save.heightFlights;
-      this.hud.toast(`🚀 Height boost +${Math.round(boost * 100)}%${left ? ` (${left} more)` : ''}`, 'good small');
+      this.hud.toast(`🚀 Jetpack +${Math.round(boost * 100)}%${left ? ` (${left} more)` : ''}`, 'good small');
     }
     writeSave(this.save);
 
@@ -3019,7 +3007,7 @@ export class Game {
     }
     this.sessionT += realDt;
     for (const k of ['lucky', 'gems', 'coins'] as const) this.save.boosts[k] = Math.max(0, this.save.boosts[k] - realDt);
-    for (const k of ['gems', 'coins', 'pull'] as const) this.save.adCooldowns[k] = Math.max(0, this.save.adCooldowns[k] - realDt);
+    this.save.gift.wait = Math.max(0, this.save.gift.wait - realDt);
     if (this.rewardsOpen) {
       if (!this.hud.modalOpen) this.rewardsOpen = false;
       else {
@@ -3871,44 +3859,82 @@ export class Game {
     return this.save.flightNo >= TUTORIAL.adsFromFlight;
   }
 
-  /** Whether the height boost would add anything: not when the cannon already reaches this zone's ceiling. */
+  /** Whether the jetpack boost would add anything: not when the cannon already reaches this zone's ceiling. */
   private heightBoostUseful(): boolean {
     return flightApex(this.save, 0, AD_REWARDS.heightBoost) > flightApex(this.save, 0) + 1;
   }
 
-  /** The best gacha machine open right now: the free gems and the free pull are sized to it. */
+  /** The best gacha machine open right now: the gift's gems and pull are sized to it. */
   private bestMachine(): (typeof GACHA)[number] {
     let best = GACHA[0];
     for (const tier of GACHA) if (tierUnlocked(this.save, tier)) best = tier;
     return best;
   }
 
-  private freeCoins(): number {
-    return Math.max(AD_REWARDS.freeCoinsMin, Math.round(incomePerSecond(this.save) * AD_REWARDS.freeCoinSeconds));
+  /** What the free gift gives, before the ad's ×3. */
+  private giftAmount(kind: GiftKind): number {
+    if (kind === 'gems') return Math.max(AD_REWARDS.giftGemsMin, Math.round(this.bestMachine().cost * AD_REWARDS.giftGemsShare));
+    if (kind === 'coins') return Math.max(AD_REWARDS.freeCoinsMin, Math.round(incomePerSecond(this.save) * AD_REWARDS.freeCoinSeconds));
+    return 1;
   }
 
-  /** The Rewards panel is open (it re-renders every second, for its timers). */
+  private giftLabel(kind: GiftKind, n: number): { icon: string; text: string } {
+    if (kind === 'gems') return { icon: '💎', text: `${formatCoins(n)} gems` };
+    if (kind === 'coins') return { icon: '🪙', text: `${formatCoins(n)} coins` };
+    return { icon: '🎰', text: n > 1 ? `${n} lucky pulls` : 'A lucky pull' };
+  }
+
+  /** The free gift is waiting: the Free tile shows a red dot. */
+  private freeReady(): boolean {
+    return this.save.gift.wait <= 0;
+  }
+
+  /** The Rewards window is open (it re-renders every second, for its timers). */
   private rewardsOpen = false;
   private rewardsTimer = 0;
   /** A rewarded ad is on its way or playing. */
   private adBusy = false;
 
-  /** Running boosts under the wallet, and the height offer beside LAUNCH while at home. */
+  /** A boost that can be had right now (not maxed; the jetpack only when it would add something). */
+  private boostReady(id: BoostId): boolean {
+    if (id === 'height') return this.save.heightFlights === 0 && this.heightBoostUseful();
+    return this.save.boosts[id] + AD_REWARDS.boostSeconds <= AD_REWARDS.boostCap;
+  }
+
+  /**
+   * The two boosts on offer (in the Free window and standing in town): ones that can't be had drop out, and the
+   * gaps fill with others at random, never the one just taken.
+   */
+  private refreshOffers(): void {
+    const s = this.save;
+    s.boostOffers = s.boostOffers.filter((id) => this.boostReady(id));
+    const pool = (Object.keys(BOOSTS) as BoostId[]).filter((id) => this.boostReady(id) && !s.boostOffers.includes(id) && id !== this.lastBoost);
+    while (s.boostOffers.length < AD_REWARDS.boostOffers && pool.length) {
+      s.boostOffers.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+  }
+
+  /** The boost taken last, kept out of the next offer so a new one comes up. */
+  private lastBoost: BoostId | null = null;
+
+  /** Running boosts under the wallet, and the jetpack offer beside LAUNCH while at home (when it's on offer). */
   private showBoosts(atHome: boolean): void {
     const s = this.save;
+    this.refreshOffers();
     const items: { icon: string; text: string; title: string; color: string; ending: boolean }[] = [];
-    const timed: { id: keyof Save['boosts']; icon: string; label: string; title: string; color: string }[] = [
-      { id: 'lucky', icon: '🍀', label: 'Lucky', title: 'Lucky Pulls: every pull rolls twice and keeps the better one', color: '#3ccf5a' },
-      { id: 'gems', icon: '💎', label: '×2', title: 'Double Gems: gems you grab count ×2', color: '#3fb6ff' },
-      { id: 'coins', icon: '🪙', label: '×2', title: 'Double Coins: your brainrots earn ×2', color: '#ffc21a' },
+    const timed: { id: keyof Save['boosts']; label: string; color: string }[] = [
+      { id: 'lucky', label: 'Lucky', color: '#3ccf5a' },
+      { id: 'gems', label: '×2', color: '#3fb6ff' },
+      { id: 'coins', label: '×2', color: '#ffc21a' },
     ];
     for (const b of timed) {
       const left = s.boosts[b.id];
-      if (left > 0) items.push({ icon: b.icon, text: `${b.label} ${clock(left)}`, title: b.title, color: b.color, ending: left < 10 });
+      const def = BOOSTS[b.id];
+      if (left > 0) items.push({ icon: def.icon, text: `${b.label} ${clock(left)}`, title: `${def.name}: ${def.detail}`, color: b.color, ending: left < 10 });
     }
     const pct = Math.round(AD_REWARDS.heightBoost * 100);
     if (s.heightFlights > 0) {
-      items.push({ icon: '🚀', text: `+${pct}% ×${s.heightFlights}`, title: `Height boost: the next ${s.heightFlights} launches fly ${pct}% higher`, color: '#ff7a2f', ending: false });
+      items.push({ icon: '🚀', text: `+${pct}% ×${s.heightFlights}`, title: `Jetpack: the next ${s.heightFlights} launches fly ${pct}% higher`, color: '#ff7a2f', ending: false });
     }
     this.hud.setBoosts(items);
     const offer =
@@ -3916,11 +3942,10 @@ export class Game {
       this.state === 'home' &&
       this.adsUnlocked() &&
       platform.rewardedAvailable &&
-      s.heightFlights === 0 &&
+      s.boostOffers.includes('height') &&
       !this.adBusy &&
-      !this.hud.modalOpen &&
-      this.heightBoostUseful();
-    this.hud.showHeightOffer(offer ? `+${pct}% height` : null);
+      !this.hud.modalOpen;
+    this.hud.showHeightOffer(offer ? `Jetpack +${pct}%` : null);
   }
 
   /**
@@ -3956,62 +3981,6 @@ export class Game {
       });
   }
 
-  /** What each reward is and gives, and whether it can be had right now. */
-  private rewardList(): Reward[] {
-    const s = this.save;
-    const mins = Math.round(AD_REWARDS.boostSeconds / 60);
-    const boost = (id: BoostId, icon: string, name: string, detail: string): Reward => {
-      if (id === 'height') {
-        const useful = this.heightBoostUseful();
-        return {
-          id,
-          group: 'boost',
-          icon,
-          name,
-          detail,
-          status: s.heightFlights > 0 ? `On: ${s.heightFlights} launches left` : useful ? `For ${AD_REWARDS.heightFlights} launches` : 'Your cannon already reaches the top of this zone',
-          cta: s.heightFlights > 0 ? 'On' : useful ? 'Watch' : 'Maxed',
-          ready: s.heightFlights === 0 && useful,
-        };
-      }
-      const left = s.boosts[id];
-      const full = left + AD_REWARDS.boostSeconds > AD_REWARDS.boostCap;
-      return {
-        id,
-        group: 'boost',
-        icon,
-        name,
-        detail,
-        status: left > 0 ? `On: ${clock(left)} left` : `For ${mins} minutes`,
-        cta: full ? 'Maxed' : left > 0 ? `+${mins} min` : 'Watch',
-        ready: !full,
-      };
-    };
-    const free = (id: 'freeGems' | 'freeCoins' | 'freePull', key: keyof Save['adCooldowns'], icon: string, name: string, detail: string): Reward => {
-      const wait = s.adCooldowns[key];
-      return { id, group: 'free', icon, name, detail, status: wait > 0 ? `Again in ${clock(wait)}` : 'Ready!', cta: wait > 0 ? clock(wait) : 'Claim', ready: wait <= 0 };
-    };
-    const machine = this.bestMachine();
-    const pct = Math.round(AD_REWARDS.heightBoost * 100);
-    const x = AD_REWARDS.freeMultiplier;
-    const ads = platform.rewardedAvailable;
-    return [
-      boost('lucky', BOOSTS.lucky.icon, BOOSTS.lucky.name, BOOSTS.lucky.detail),
-      boost('gems', BOOSTS.gems.icon, BOOSTS.gems.name, BOOSTS.gems.detail),
-      boost('coins', BOOSTS.coins.icon, BOOSTS.coins.name, BOOSTS.coins.detail),
-      boost('height', BOOSTS.height.icon, `Height Boost +${pct}%`, BOOSTS.height.detail),
-      free('freeGems', 'gems', '💎', `${machine.cost} free gems`, `A pull's worth on the ${machine.short} machine${ads ? `, or ${machine.cost * x} with an ad` : ''}`),
-      free('freeCoins', 'coins', '🪙', `${formatCoins(this.freeCoins())} free coins`, `${Math.round(AD_REWARDS.freeCoinSeconds / 60)} minutes of your income${ads ? `, or ×${x} with an ad` : ''}`),
-      free('freePull', 'pull', '🎰', 'Free lucky pull', `On the ${machine.short} machine, rolled twice${ads ? `; ${x} pulls with an ad` : ''}`),
-    ];
-  }
-
-  /** Whether a free reward is waiting: the Free tile shows a red dot. */
-  private freeReady(): boolean {
-    const c = this.save.adCooldowns;
-    return c.gems <= 0 || c.coins <= 0 || c.pull <= 0;
-  }
-
   private openRewards(): void {
     if (!this.adsUnlocked() || this.adBusy || this.breakPending) return;
     this.rewardsOpen = true;
@@ -4019,124 +3988,136 @@ export class Game {
     this.renderRewards();
   }
 
+  /**
+   * The Free window: the gift on top (a small "claim it" and a big, shiny "×3 for an ad"), and the two boosts on
+   * offer under it. While ads can't play, only the gift's plain claim shows.
+   */
   private renderRewards(): void {
     this.rewardsTimer = 1;
+    const s = this.save;
+    const ads = platform.rewardedAvailable;
+    const x = AD_REWARDS.freeMultiplier;
     const el = (tag: string, cls: string, text = '') => {
       const e = document.createElement(tag);
       e.className = cls;
       if (text) e.textContent = text;
       return e;
     };
-    const button = (cls: string, label: string, ad: boolean, enabled: boolean, aria: string, run: () => void) => {
-      const btn = el('button', cls) as HTMLButtonElement;
-      btn.type = 'button';
-      btn.disabled = !enabled;
-      if (ad && enabled) btn.append(el('span', 'ad-play', '▶'));
-      btn.append(label);
-      btn.setAttribute('aria-label', aria);
+    const act = (btn: HTMLElement, run: () => void) =>
       btn.addEventListener('click', () => {
         this.hud.closeModal();
         this.rewardsOpen = false;
         run();
       });
-      return btn;
-    };
     const body = el('div', 'rewards');
-    const x = AD_REWARDS.freeMultiplier;
-    // While ads can't play (no connection, an ad blocker), only what's free shows; nothing to explain.
-    const ads = platform.rewardedAvailable;
-    const all = this.rewardList();
-    for (const group of ['free', 'boost'] as const) {
-      if (group === 'boost' && !ads) continue;
+
+    // The gift.
+    const gift = el('div', s.gift.wait > 0 ? 'gift wait' : 'gift');
+    const kind = s.gift.kind;
+    const n = this.giftAmount(kind);
+    const base = this.giftLabel(kind, n);
+    const more = this.giftLabel(kind, n * x);
+    gift.append(el('div', 'gift-ic', s.gift.wait > 0 ? '🎁' : base.icon));
+    if (s.gift.wait > 0) {
+      gift.append(el('b', 'gift-name', 'Your next free gift'), el('span', 'gift-sub', `Ready in ${clock(s.gift.wait)}`));
+    } else {
+      gift.append(el('span', 'gift-sub', 'Your free gift'), el('b', 'gift-name', base.text));
+      if (ads) {
+        const big = el('button', 'gift-ad') as HTMLButtonElement;
+        big.type = 'button';
+        big.append(el('span', 'gift-ad-play', '▶'), el('span', 'gift-ad-tx', `Get ${more.text}`), el('span', 'gift-ad-x', `×${x}`));
+        big.setAttribute('aria-label', `Watch an ad to get ${more.text}`);
+        act(big, () => this.claimGift2(true));
+        const plain = el('button', 'gift-free', `No thanks, just claim ${base.text}`) as HTMLButtonElement;
+        plain.type = 'button';
+        act(plain, () => this.claimGift2(false));
+        gift.append(big, plain);
+      } else {
+        const plain = el('button', 'gift-claim', `Claim ${base.text}`) as HTMLButtonElement;
+        plain.type = 'button';
+        act(plain, () => this.claimGift2(false));
+        gift.append(plain);
+      }
+    }
+    body.append(gift);
+
+    // The two boosts on offer.
+    if (ads && s.boostOffers.length) {
+      body.append(el('h3', 'rewards-head', 'Boosts'), el('p', 'rewards-note', 'Watch a short ad for a boost. Boosts stack with events.'));
       const list = el('div', 'rewards-list');
-      for (const r of all.filter((y) => y.group === group)) {
-        const row = el('div', r.ready ? 'reward' : 'reward wait');
+      for (const id of s.boostOffers) {
+        const def = BOOSTS[id];
+        const row = el('div', 'reward');
         const text = el('div', 'reward-tx');
-        text.append(el('b', '', r.name), el('span', '', r.detail), el('small', '', r.status));
-        const actions = el('div', 'reward-actions');
-        if (group === 'free') {
-          // Free: claim it as it is, or watch an ad for x times as much.
-          actions.append(
-            button('reward-btn free', r.cta, false, r.ready, r.ready ? `Claim ${r.name}` : `${r.name}: ${r.status}`, () => this.claimReward(r.id, false)),
-          );
-          if (r.ready && ads) actions.append(button('reward-btn ad', `×${x}`, true, true, `Watch an ad for ${x} times: ${r.name}`, () => this.claimReward(r.id, true)));
-        } else {
-          actions.append(button('reward-btn ad', r.cta, true, r.ready, r.ready ? `Watch an ad: ${r.name}` : `${r.name}: ${r.status}`, () => this.claimReward(r.id, true)));
-        }
-        row.append(el('span', 'reward-ic', r.icon), text, actions);
+        const left = id === 'height' ? 0 : s.boosts[id];
+        const status = id === 'height' ? `For ${AD_REWARDS.heightFlights} launches` : left > 0 ? `On: ${clock(left)} left` : `For ${Math.round(AD_REWARDS.boostSeconds / 60)} minutes`;
+        text.append(el('b', '', def.name), el('span', '', def.detail), el('small', '', status));
+        const btn = el('button', 'reward-btn ad') as HTMLButtonElement;
+        btn.type = 'button';
+        btn.append(el('span', 'ad-play', '▶'), left > 0 ? `+${Math.round(AD_REWARDS.boostSeconds / 60)} min` : 'Watch');
+        btn.setAttribute('aria-label', `Watch an ad: ${def.name}`);
+        act(btn, () => this.claimBoost(id));
+        row.append(el('span', 'reward-ic', def.icon), text, btn);
         list.append(row);
       }
-      body.append(
-        el('h3', 'rewards-head', group === 'boost' ? 'Boosts' : 'Free stuff'),
-        el(
-          'p',
-          'rewards-note',
-          group === 'boost'
-            ? 'Watch a short ad for a boost. Boosts stack with events.'
-            : ads
-              ? `Free every ${Math.round(AD_REWARDS.freeCooldown / 60)} minutes, or ×${x} for watching an ad.`
-              : `Free every ${Math.round(AD_REWARDS.freeCooldown / 60)} minutes.`,
-        ),
-        list,
-      );
+      body.append(list);
     }
     document.getElementById('modalBody')?.replaceChildren(body);
   }
 
-  /** Gives a reward: boosts always through an ad; free stuff free, or `withAd` for x times as much. */
-  private claimReward(id: Reward['id'], withAd = true): void {
+  /** Takes the free gift, as it is or ×3 for an ad; the next one (a different kind, at random) comes later. */
+  private claimGift2(withAd: boolean): void {
     const s = this.save;
-    const r = this.rewardList().find((y) => y.id === id);
-    if (!r || !r.ready) return;
-    const x = AD_REWARDS.freeMultiplier;
-    switch (id) {
-      case 'lucky':
-      case 'gems':
-      case 'coins':
-        this.watchAd('medium', () => {
-          s.boosts[id] = Math.min(AD_REWARDS.boostCap, s.boosts[id] + AD_REWARDS.boostSeconds);
-          this.hud.toast(`${BOOSTS[id].icon} ${BOOSTS[id].name} for ${clock(s.boosts[id])}!`, 'gold');
-          this.sfx.ding();
-        });
-        return;
-      case 'height':
-        this.watchAd('medium', () => {
-          s.heightFlights = AD_REWARDS.heightFlights;
-          this.hud.toast(`🚀 Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher!`, 'gold');
-          this.sfx.ding();
-        });
-        return;
-      case 'freeGems': {
-        const give = (n: number) => () => {
-          s.gems += n;
-          s.adCooldowns.gems = AD_REWARDS.freeCooldown;
-          this.hud.toast(`+${n} gems!`, 'gold');
-          this.sfx.ding();
-          writeSave(s);
-        };
-        const gems = this.bestMachine().cost;
-        if (withAd) this.watchAd('small', give(gems * x));
-        else give(gems)();
-        return;
+    if (s.gift.wait > 0) return;
+    const kind = s.gift.kind;
+    const n = this.giftAmount(kind) * (withAd ? AD_REWARDS.freeMultiplier : 1);
+    const give = () => {
+      if (s.gift.wait > 0) return;
+      if (kind === 'gems') s.gems += n;
+      else if (kind === 'coins') s.coins += n;
+      else this.freePull(n);
+      if (kind !== 'pull') {
+        this.hud.toast(`+${this.giftLabel(kind, n).text}!`, 'gold');
+        this.sfx.ding();
       }
-      case 'freeCoins': {
-        const give = (n: number) => () => {
-          s.coins += n;
-          s.adCooldowns.coins = AD_REWARDS.freeCooldown;
-          this.hud.toast(`+${formatCoins(n)} coins!`, 'gold');
-          this.sfx.ding();
-          writeSave(s);
-        };
-        const coins = this.freeCoins();
-        if (withAd) this.watchAd('small', give(coins * x));
-        else give(coins)();
-        return;
-      }
-      case 'freePull':
-        if (withAd) this.watchAd('medium', () => this.freePull(x));
-        else this.freePull(1);
-        return;
+      s.gift = { kind: this.nextGiftKind(kind), wait: AD_REWARDS.freeCooldown };
+      writeSave(s);
+    };
+    if (withAd) this.watchAd(kind === 'pull' ? 'medium' : 'small', give);
+    else give();
+  }
+
+  /** The next gift's kind, by AD_REWARDS.giftWeights, and not the same as the last one. */
+  private nextGiftKind(last: GiftKind): GiftKind {
+    const kinds = (Object.keys(AD_REWARDS.giftWeights) as GiftKind[]).filter((k) => k !== last);
+    const total = kinds.reduce((a, k) => a + AD_REWARDS.giftWeights[k], 0);
+    let r = Math.random() * total;
+    for (const k of kinds) {
+      r -= AD_REWARDS.giftWeights[k];
+      if (r <= 0) return k;
     }
+    return kinds[0];
+  }
+
+  /** A boost, always for an ad. */
+  private claimBoost(id: BoostId): void {
+    const s = this.save;
+    if (!this.boostReady(id)) return;
+    this.watchAd('medium', () => {
+      if (id === 'height') {
+        s.heightFlights = AD_REWARDS.heightFlights;
+        this.hud.toast(`🚀 Jetpack on! Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher`, 'gold');
+      } else {
+        s.boosts[id] = Math.min(AD_REWARDS.boostCap, s.boosts[id] + AD_REWARDS.boostSeconds);
+        this.hud.toast(`${BOOSTS[id].icon} ${BOOSTS[id].name} for ${clock(s.boosts[id])}!`, 'gold');
+      }
+      this.sfx.ding();
+      // Taken: a different boost comes up in its place.
+      this.lastBoost = id;
+      s.boostOffers = s.boostOffers.filter((o) => o !== id);
+      this.refreshOffers();
+      this.lastBoost = null;
+    });
   }
 
   /** Free pulls: on the best open machine, each with an extra roll on top, straight to the card reveal. */
@@ -4154,7 +4135,6 @@ export class Game {
       got.push(one);
     }
     if (!got.length) return;
-    s.adCooldowns.pull = AD_REWARDS.freeCooldown;
     const isNew = got.map((o) => this.addToBook(o.name));
     this.autoDisplay();
     writeSave(s);
@@ -4172,13 +4152,16 @@ export class Game {
 
   // ---------------------------------------------------------------- the jetpack
 
-  /** The jetpack floating on this flight's way up, if one spawned, and the one strapped on once it's grabbed. */
+  /** The jetpack floating on this flight's way up, if one spawned. */
   private jetPickup: { group: THREE.Group; pack: JetpackRig; x: number; y: number } | null = null;
+  /** The jetpack on the player's back: worn while the Jetpack boost has launches left, and on a jetpack flight. */
   private jetWorn: JetpackRig | null = null;
+  /** This flight is jetpack-powered (the boost fired at launch, or one was grabbed in the sky): the flames burn. */
+  private jetFlight = false;
 
   /** Now and then (never in the tutorial) a jetpack floats somewhere along the way up. */
   private maybeSpawnJetpack(apex: number, floor: number, width: number): void {
-    if (this.save.flightNo < JETPACK.fromFlight || Math.random() >= JETPACK.chance) return;
+    if (this.jetFlight || this.save.flightNo < JETPACK.fromFlight || Math.random() >= JETPACK.chance) return;
     const low = Math.max(floor, 24);
     if (apex - low < 30) return;
     const y = lerp(low, apex, rand(JETPACK.at[0], JETPACK.at[1]));
@@ -4215,30 +4198,39 @@ export class Game {
       return;
     }
     this.vy = Math.sqrt(2 * this.gUp * (target - this.py));
+    this.jetFlight = true;
     this.hud.toast(`🚀 JETPACK! +${Math.round(target - apexNow)} m`, 'gold big');
     // Gems up the new stretch, so the extra climb pays too.
     const width = FLIGHT.spawnHalfWidth * (this.lane / FLIGHT.lane);
     for (let y = apexNow + FLIGHT.pickupMinGap; y < target - 3; y += FLIGHT.pickupMinGap * rand(1.2, 1.8)) {
       this.addGem(rand(-width, width), y, Math.random() < GEMS.bigChance * 1.5);
     }
-    // Strap it on.
-    const worn = makeJetpack();
-    worn.group.position.set(0, 0.05, 0.42);
-    worn.group.scale.setScalar(0.85);
-    this.player.body.add(worn.group);
-    this.jetWorn = worn;
   }
 
-  /** The floating jetpack turns and bobs; the worn one's flames roar while climbing and go out at the top. */
+  /**
+   * The floating jetpack turns and bobs. The worn one is on while the boost has launches left or on a jetpack
+   * flight; its flames roar while climbing and go out at the top.
+   */
   private updateJetpack(dt: number): void {
     const p = this.jetPickup;
     if (p) {
       p.pack.group.rotation.y += dt * 1.4;
       p.group.position.y = p.y + Math.sin(this.time * 2.4) * 0.3;
     }
+    const wear = this.save.heightFlights > 0 || this.jetFlight;
+    if (wear && !this.jetWorn) {
+      const worn = makeJetpack();
+      worn.group.position.set(0, 0.05, 0.42);
+      worn.group.scale.setScalar(0.85);
+      this.player.body.add(worn.group);
+      this.jetWorn = worn;
+    } else if (!wear && this.jetWorn) {
+      this.jetWorn.group.removeFromParent();
+      this.jetWorn = null;
+    }
     const w = this.jetWorn;
     if (!w) return;
-    const firing = this.state === 'ascent';
+    const firing = this.state === 'ascent' && this.jetFlight;
     for (const f of w.flames) {
       f.visible = firing;
       if (firing) f.scale.set(1, 0.8 + Math.random() * 0.7, 1);
@@ -4248,39 +4240,32 @@ export class Game {
     }
   }
 
+  /** The run is over: the sky jetpack goes; the worn one stays only while the boost has launches left. */
   private dropJetpack(): void {
     if (this.jetPickup) this.scene.remove(this.jetPickup.group);
     this.jetPickup = null;
-    if (this.jetWorn) this.jetWorn.group.removeFromParent();
-    this.jetWorn = null;
+    this.jetFlight = false;
   }
 
   // ---------------------------------------------------------------- boosters on the ground
 
-  /** Boosters standing around town: walk into one and it offers its boost for an ad. */
+  /** Boosters standing around town, one for each boost on offer: walk into one and it offers its boost for an ad. */
   private boosters: { id: BoostId; rig: BoosterRig; x: number; z: number; offered: boolean }[] = [];
   private boosterWait: number = BOOSTERS.first;
 
-  /** A boost that can be had right now (not maxed; the height boost only when it would add something). */
-  private boostReady(id: BoostId): boolean {
-    if (id === 'height') return this.save.heightFlights === 0 && this.heightBoostUseful();
-    return this.save.boosts[id] + AD_REWARDS.boostSeconds <= AD_REWARDS.boostCap;
-  }
-
   private updateBoosters(dt: number, blocked: boolean): void {
-    for (const b of this.boosters) {
-      b.rig.bubble.position.y = 2 + Math.sin(this.time * 2 + b.x) * 0.15;
-    }
-    // Ones that can't be had any more (maxed by the panel meanwhile) go; while ads can't play, they all stand aside.
-    for (const b of [...this.boosters]) if (!this.boostReady(b.id)) this.removeBooster(b);
+    for (const b of this.boosters) b.rig.bubble.position.y = 2 + Math.sin(this.time * 2 + b.x) * 0.15;
+    // Only the boosts on offer stand in town.
+    for (const b of [...this.boosters]) if (!this.save.boostOffers.includes(b.id)) this.removeBooster(b);
     const ads = platform.rewardedAvailable;
     for (const b of this.boosters) b.rig.group.visible = ads;
     if (!this.adsUnlocked() || !ads) return;
-    if (this.boosters.length < BOOSTERS.max) {
+    const missing = this.save.boostOffers.filter((id) => !this.boosters.some((b) => b.id === id));
+    if (missing.length) {
       this.boosterWait -= dt;
       if (this.boosterWait <= 0) {
         this.boosterWait = rand(BOOSTERS.respawn[0], BOOSTERS.respawn[1]);
-        this.spawnBooster();
+        this.spawnBooster(missing[0]);
       }
     }
     if (this.state !== 'home' || blocked || this.adBusy) return;
@@ -4295,11 +4280,9 @@ export class Game {
     }
   }
 
-  private spawnBooster(): void {
-    const ids = (Object.keys(BOOSTS) as BoostId[]).filter((id) => this.boostReady(id) && !this.boosters.some((b) => b.id === id));
+  private spawnBooster(id: BoostId): void {
     const spots = BOOSTER_SPOTS.filter(([x, z]) => Math.hypot(x - this.px, z - this.pz) > 6 && !this.boosters.some((b) => Math.hypot(b.x - x, b.z - z) < 4));
-    if (!ids.length || !spots.length) return;
-    const id = ids[Math.floor(Math.random() * ids.length)];
+    if (!spots.length) return;
     const [x, z] = spots[Math.floor(Math.random() * spots.length)];
     const rig = makeBooster(BOOSTS[id].icon, BOOSTS[id].color);
     rig.group.position.set(x, 0, z);
@@ -4316,20 +4299,13 @@ export class Game {
   private offerBooster(b: (typeof this.boosters)[number]): void {
     const def = BOOSTS[b.id];
     const p = document.createElement('p');
-    p.textContent = b.id === 'height' ? `Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher.` : `${def.detail}, for ${Math.round(AD_REWARDS.boostSeconds / 60)} minutes.`;
+    p.textContent = b.id === 'height' ? `${def.detail}.` : `${def.detail}, for ${Math.round(AD_REWARDS.boostSeconds / 60)} minutes.`;
     const q = document.createElement('p');
     q.className = 'rewards-note';
     q.textContent = 'Watch a short ad to get it.';
     this.input.reset();
     this.hud.showModal(`${def.icon} ${def.name}`, [p, q], [
-      {
-        label: '▶ Watch ad',
-        primary: true,
-        action: () => {
-          if (this.boosters.includes(b)) this.removeBooster(b);
-          this.claimReward(b.id, true);
-        },
-      },
+      { label: '▶ Watch ad', primary: true, action: () => this.claimBoost(b.id) },
       { label: 'Not now' },
     ]);
   }
