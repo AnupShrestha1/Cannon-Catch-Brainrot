@@ -465,6 +465,11 @@ export class Hud {
     );
   }
 
+  /** A red dot on the Free tile while something free is waiting. */
+  setFreeDot(on: boolean): void {
+    this.freeBtn.classList.toggle('dot', on);
+  }
+
   /** The height boost offer beside LAUNCH (null hides it). */
   showHeightOffer(text: string | null): void {
     const key = text ?? '';

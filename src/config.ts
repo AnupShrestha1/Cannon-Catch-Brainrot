@@ -382,8 +382,33 @@ export const AD_REWARDS = {
   boostCap: 900,
   heightBoost: 0.3,
   heightFlights: 3,
-  freeCooldown: 240,
+  /** Free stuff: free every freeCooldown seconds of play, or freeMultiplier times as much for an ad. */
+  freeCooldown: 300,
+  freeMultiplier: 3,
   /** Free coins: this many seconds of current income, and never less than freeCoinsMin. */
   freeCoinSeconds: 300,
   freeCoinsMin: 250,
 };
+
+export type BoostId = 'lucky' | 'gems' | 'coins' | 'height';
+
+/** The four ad boosts: how the panel, the pills and the boosters on the ground show them. */
+export const BOOSTS: Record<BoostId, { icon: string; name: string; detail: string; color: number }> = {
+  lucky: { icon: '🍀', name: 'Lucky Pulls', detail: 'Every pull rolls twice and keeps the better one', color: 0x3ccf5a },
+  gems: { icon: '💎', name: 'Double Gems', detail: 'Gems you grab in the sky count ×2', color: 0x3fb6ff },
+  coins: { icon: '🪙', name: 'Double Coins', detail: 'Your brainrots earn ×2 coins', color: 0xffc21a },
+  height: { icon: '🚀', name: 'Height Boost', detail: 'Your next launches fly higher', color: 0xff7a2f },
+};
+
+/**
+ * Boosters standing in town (walk into one to be offered its boost for an ad): at most `max` at once, the first
+ * `first` seconds into play, then a new one `respawn` seconds after one is taken. `radius`: how close is "in".
+ */
+export const BOOSTERS = { max: 2, first: 12, respawn: [50, 100] as [number, number], radius: 1.3 };
+
+/**
+ * The jetpack in the sky: on `chance` of flights from `fromFlight`, somewhere `at` of the way up. Grabbed, it adds
+ * `boost` of a normal launch's height to the climb; at the zone's ceiling it pays `ceilingGems` gems of the zone's
+ * value instead.
+ */
+export const JETPACK = { chance: 0.14, fromFlight: 4, at: [0.3, 0.6] as [number, number], boost: 0.35, ceilingGems: 12 };
