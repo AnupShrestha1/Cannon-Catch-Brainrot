@@ -92,9 +92,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Single-player, with bots** (`src/net.ts`, `src/remote.ts`): the other plots are played by bots that use
   the real rules (the same pull, merge, upgrade and level code and costs as you). The game says they're bots
   everywhere they appear: every bot name starts with 🤖 (name tags, base signs, the feed, the leaderboards,
-  "Visiting 🤖 Mia's base"), the counter top right reads "You + 5 🤖 bots", the landing menu says
-  "Single-player · your neighbours are 🤖 bots", a loading tip says so, and after your first flight a note
-  explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
+  "Visiting 🤖 Mia's base"), the counter top right reads "You + 5 🤖 bots", the pause screen's About says
+  so, a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
   - **They move like players.** They run with momentum, ease in and out, curve through corners (aiming
     a little ahead along their route), turn at a limited rate and weave slightly on long runs. Each has
     its own running speed. They jump a lot while running, look around when they stop, spin now and then,
@@ -401,7 +400,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - Collection book: every character as a silhouette until pulled, with a one-time reward per completed
   page (500, 5,000 and 50,000 coins). Drag it (or any panel) up and down to scroll, with a little glide.
 - **Pause**: Esc, P or the Pause button (top right) stops everything (flights, bots, income) under a pause
-  screen with RESUME, sound and music switches and the controls for the device. Esc first closes the shop or a
+  screen with RESUME, sound and music switches, the controls for the device, and an About note (single-player,
+  everyone else in town is a 🤖 bot; progress saves automatically). Esc first closes the shop or a
   popup if one is open. Not during the landing (that's already a break). The narrowest phones (under 360 px) drop
   the on-screen button to keep the corner on one row.
 - **Landing menu**: returning players open on a title screen, not the game. Its stage (`menuScene.ts`, drawn

@@ -79,7 +79,15 @@ export class PauseMenu {
     const controls = el('dl', 'pause-controls');
     for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
 
-    card.append(title, resume, toggles, controls);
+    // About the game: who the others in town are, and where progress lives.
+    const about = el('div', 'pause-about');
+    about.append(
+      el('b', '', 'About'),
+      el('span', '', 'Cannon Catch Brainrot is a single-player game: everyone else in town is a 🤖 bot.'),
+      el('span', '', 'Your progress saves automatically.'),
+    );
+
+    card.append(title, resume, toggles, controls, about);
     this.root.append(card);
     document.body.append(this.root);
     window.addEventListener('keydown', this.onKey, true);
