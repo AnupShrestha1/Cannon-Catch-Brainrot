@@ -94,6 +94,7 @@ import { Particles, Sparks, Streaks } from './fx';
 import { Hud, type PadButton, type RevealItem, type ShopItem, type ShopRow } from './hud';
 import { Input } from './input';
 import { Menu } from './menu';
+import { MenuScene } from './menuScene';
 import { PauseMenu } from './pause';
 import { BOOK_ZONES, DAILY, bookEntries, dailyCoins, dailyStatus, dayKey, OFFLINE, offlineCapHours, offlineEarnings, zoneComplete } from './meta';
 import { PORTAL, platform } from './platform';
@@ -442,6 +443,7 @@ export class Game {
     const mobile = platform.isMobile;
     // The device type (from CrazyGames' system info, not touch detection) picks the phone layout's key hints.
     document.body.classList.toggle('mobile', mobile);
+    document.body.classList.toggle('poki', PORTAL === 'poki');
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: !mobile || window.devicePixelRatio < 2,
@@ -540,22 +542,32 @@ export class Game {
   /** The landing menu over the live town; PLAY closes it and the welcome-back rewards follow. */
   private openMenu(): void {
     const s = this.save;
+    // The stage: the player posed by the cannon with their two best brainrots (different ones, rarest first).
+    const owned = [...s.pads.filter((p): p is PadSlot => p !== null), ...s.inventory].sort((a, b) => b.rarity - a.rarity);
+    const best = owned.filter((o, i) => owned.findIndex((x) => x.name === o.name) === i);
+    this.menuScene = new MenuScene(this.env.cannon, s.profile.outfit, best);
     this.menu = new Menu(
       {
         name: s.profile.name,
         best: `${Math.round(s.best)} m`,
         income: formatCoins(incomePerSecond(s)),
-        brainrots: s.pads.filter(Boolean).length + s.inventory.length,
         rebirths: s.rebirths,
+        collected: s.collected.length,
+        total: ROSTER.flat().length,
         sound: !s.muted,
         music: !s.musicOff,
       },
       {
         play: () => {
           this.menu = null;
+          this.menuScene?.dispose();
+          this.menuScene = null;
+          this.placePill(true);
           this.sfx.unlock();
           this.welcome();
         },
+        book: () => this.openBook(),
+        profile: () => this.openProfile(),
         sound: () => {
           this.toggleMute();
           return !this.save.muted;
@@ -566,6 +578,7 @@ export class Game {
         },
       },
     );
+    this.placePill(true);
   }
 
   /**
@@ -575,6 +588,7 @@ export class Game {
   async warmUp(): Promise<void> {
     try {
       await this.renderer.compileAsync(this.scene, this.camera);
+      if (this.menuScene) await this.renderer.compileAsync(this.menuScene.scene, this.menuScene.camera);
     } catch {
       // Older browsers without parallel shader compiling: the first frame compiles them instead.
     }
@@ -649,7 +663,15 @@ export class Game {
         }
       }
     }
-    this.renderer.render(this.scene, this.camera);
+    if (this.menuScene) {
+      // The landing menu draws its own stage, not the town.
+      this.menuScene.setOutfit(this.save.profile.outfit);
+      this.menuScene.update(dt);
+      const room = this.menu?.stageRoom(this.drawnW, this.drawnH) ?? { x: 0, y: 0, w: this.drawnW, h: this.drawnH };
+      this.menuScene.render(this.renderer, this.drawnW, this.drawnH, room);
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
     requestAnimationFrame(this.frame);
   };
 
@@ -841,8 +863,9 @@ export class Game {
     writeSave(this.save);
   }
 
-  /** The landing menu, while it's up (returning players only). */
+  /** The landing menu, while it's up (returning players only), and the little stage drawn behind it. */
   private menu: Menu | null = null;
+  private menuScene: MenuScene | null = null;
   /** Paused (the pause screen is up), and a break between flights or after a pause, when an ad may play. */
   private paused = false;
   private breakPending = false;
@@ -886,6 +909,12 @@ export class Game {
   private placePill(fresh: boolean): void {
     if (PORTAL !== 'poki') return;
     if (fresh) this.pillTop = 0;
+    // On the landing menu the pill keeps its own spot (the menu leaves room for it); placed for the game after PLAY.
+    if (this.menu) {
+      this.pillTop = 0;
+      platform.movePill(0, 24);
+      return;
+    }
     const stack = document.getElementById('topLeft');
     const alt = document.getElementById('alt');
     if (!stack) return;
@@ -4096,8 +4125,6 @@ export class Game {
           rate = 5;
           break;
         }
-        // Behind the landing menu the camera sways gently round behind the player, looking out over the town.
-        if (this.menu) this.camYaw = HOME_YAW + Math.sin(this.time * 0.18) * 0.45;
         // Third person: behind and above the player, swinging round behind them as they walk forward.
         const moving = this.walking || this.stepping;
         // The camera eases round behind the way the player walks, so there's less dragging to do. Not while

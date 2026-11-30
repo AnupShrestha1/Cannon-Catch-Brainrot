@@ -1661,7 +1661,6 @@ button.primary,
 /* Phones and tablets (the device type from CrazyGames' system info sets body.mobile): no key hints. */
 body.mobile #chuteBtn .key,
 body.mobile #launchBtn .key,
-body.mobile .menu-play .key,
 body.mobile .hint {
   display: none;
 }
@@ -4081,58 +4080,68 @@ body:has(#shop:not(.hidden)) #hand {
 
 /* ---------------------------------------------------------------- landing menu */
 
-/* Returning players: the logo over their live town (the camera circles behind), their stats, one PLAY. */
+/* Returning players: a title screen over its own little stage (the player posed by the cannon, drawn by
+   menuScene.ts). The logo and buttons stack down the left; on a tall phone, logo on top and buttons below. */
 body.menu-open #hud {
   visibility: hidden;
+}
+
+/* Collection and Customize open their panels over the menu. */
+body.menu-open #modal {
+  z-index: 70;
 }
 
 #menu {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   pointer-events: auto;
   animation: menu-in 0.5s ease-out;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.4s ease;
 }
 
 #menu.done {
   opacity: 0;
-  transform: scale(1.06);
   pointer-events: none;
 }
 
 .menu-shade {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(70% 60% at 50% 45%, rgba(29, 22, 64, 0) 0%, rgba(29, 22, 64, 0.35) 100%),
-    linear-gradient(180deg, rgba(47, 140, 255, 0.35) 0%, rgba(47, 140, 255, 0) 40%, rgba(29, 22, 64, 0.35) 100%);
+  background: linear-gradient(90deg, rgba(29, 22, 64, 0.5) 0%, rgba(29, 22, 64, 0.22) 34%, rgba(29, 22, 64, 0) 52%);
+  pointer-events: none;
 }
 
-.menu-card {
-  position: relative;
+.menu-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(28px, env(safe-area-inset-left));
+  width: min(420px, 46vw);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(24px, env(safe-area-inset-top)) 0 max(22px, env(safe-area-inset-bottom));
+}
+
+.menu-top,
+.menu-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 14px;
-  max-width: 100%;
-  text-align: center;
 }
 
 .menu-logo {
-  margin: 0 0 4px;
+  margin: 0;
   color: #fff;
-  font: 400 clamp(52px, 13vw, 92px) / 0.9 var(--display);
+  font: 400 clamp(46px, 6.2vw, 86px) / 0.9 var(--display);
   letter-spacing: 1px;
   text-shadow:
     4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
     -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 10px 0 var(--ink);
-  animation: menu-bob 2.6s ease-in-out infinite;
+  animation: menu-bob 2.8s ease-in-out infinite;
 }
 
 .menu-logo span {
@@ -4148,15 +4157,187 @@ body.menu-open #hud {
   color: var(--pink);
 }
 
-.menu-hello {
-  margin: 0;
+/* Who you are and your collection, like a level bar. */
+.menu-player {
+  width: min(330px, 100%);
+  padding: 9px 14px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: rgba(255, 253, 246, 0.94);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+}
+
+.menu-who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.menu-who b {
+  overflow: hidden;
+  font: var(--fs-xl) / 1.1 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-who span,
+.menu-meta {
+  font: 600 var(--fs-s) / 1.2 var(--body);
+  opacity: 0.75;
+}
+
+.menu-bar {
+  height: 12px;
+  margin: 6px 0 5px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #e6e2f2;
+}
+
+.menu-bar i {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  background: linear-gradient(180deg, #ffe680, var(--gold));
+}
+
+.menu-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* The big stacked buttons. */
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(340px, 100%);
+}
+
+.menu-btn {
+  --c: #ffffff;
+  --hi: #ffffff;
+  --lo: #dfe6f2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 18px 8px 10px;
+  border-width: 4px;
+  border-radius: 20px;
+  box-shadow:
+    0 6px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.6);
   color: #fff;
-  font: var(--fs-xl) var(--display);
+  text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.06s, filter 0.1s;
+}
+
+.menu-btn:hover,
+.menu-btn:focus-visible {
+  transform: translateX(6px);
+}
+
+.menu-btn:active {
+  transform: translate(6px, 3px);
+}
+
+.menu-btn:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+
+.menu-btn .ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.menu-btn .ic svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.menu-btn .tx {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.menu-btn .lb {
+  font-size: var(--fs-3xl);
   text-shadow: var(--stroke-thin);
 }
 
+.menu-btn .sub {
+  margin-top: 3px;
+  font: 700 var(--fs-xs) var(--body);
+  opacity: 0.9;
+}
+
+.menu-btn.play {
+  --c: #3ccf5a;
+  --hi: #a0f5ad;
+  --lo: #1fa33f;
+  padding: 12px 22px 12px 12px;
+  animation: menu-glow 1.6s ease-in-out infinite;
+}
+
+.menu-btn.play .ic {
+  width: 56px;
+  height: 56px;
+}
+
+.menu-btn.play .lb {
+  font-size: var(--fs-5xl);
+  text-shadow: var(--stroke);
+}
+
+.menu-btn.book {
+  --c: #2f8cff;
+  --hi: #8fc6ff;
+  --lo: #1f63c4;
+}
+
+.menu-btn.profile {
+  --c: #ff5fa2;
+  --hi: #ffb3d4;
+  --lo: #d63a7f;
+}
+
+.menu-icons {
+  display: flex;
+  gap: 10px;
+}
+
+.menu-icon {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+
+.menu-icon.off {
+  filter: grayscale(0.5);
+}
+
 .menu-solo {
-  margin: -8px 0 0;
+  margin: 0;
   padding: 3px 12px;
   border-radius: 999px;
   background: rgba(29, 22, 64, 0.55);
@@ -4164,92 +4345,9 @@ body.menu-open #hud {
   font: 600 var(--fs-s) var(--body);
 }
 
-.menu-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.menu-chip {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
-  column-gap: 8px;
-  align-items: center;
-  padding: 6px 14px 6px 10px;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  background: var(--paper);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  text-align: left;
-}
-
-.menu-chip .ic {
-  grid-row: 1 / 3;
-  font-size: var(--fs-2xl);
-}
-
-.menu-chip b {
-  font: var(--fs-l) / 1 var(--display);
-}
-
-.menu-chip small {
-  font: 600 var(--fs-xs) / 1.2 var(--body);
-  opacity: 0.7;
-}
-
-.menu-play {
-  --c: #3ccf5a;
-  --hi: #a0f5ad;
-  --lo: #1fa33f;
-  margin-top: 8px;
-  padding: 16px 64px 10px;
-  border-width: 4px;
-  border-radius: 26px;
-  box-shadow:
-    0 7px 0 var(--ink),
-    inset 0 3px 0 rgba(255, 255, 255, 0.6);
-  color: #fff;
-  font-size: var(--fs-6xl);
-  line-height: 1;
-  text-shadow: var(--stroke);
-  animation: pulse 0.9s ease-in-out infinite;
-}
-
-.menu-play:focus-visible {
-  outline: 4px solid #fff;
-  outline-offset: 4px;
-}
-
-.menu-play .key {
-  display: block;
-  margin-top: 4px;
-  font: 600 var(--fs-s) var(--body);
-  text-shadow: none;
-  opacity: 0.9;
-}
-
-.menu-corner {
-  position: absolute;
-  top: max(14px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  display: flex;
-  gap: 10px;
-}
-
-.menu-toggle {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: var(--fs-2xl);
-  line-height: 1;
-}
-
-.menu-toggle.off {
-  filter: grayscale(0.5);
+/* No keyboard on phones: PLAY's "Space" hint goes. */
+body.mobile .menu-btn.play .sub {
+  display: none;
 }
 
 @keyframes menu-in {
@@ -4260,38 +4358,185 @@ body.menu-open #hud {
 
 @keyframes menu-bob {
   50% {
-    transform: translateY(-6px) rotate(-1deg);
+    transform: translateY(-5px) rotate(-1deg);
   }
 }
 
+@keyframes menu-glow {
+  50% {
+    box-shadow:
+      0 6px 0 var(--ink),
+      inset 0 3px 0 rgba(255, 255, 255, 0.6),
+      0 0 0 6px rgba(160, 245, 173, 0.55);
+  }
+}
+
+/* Short screens (phones on their side): everything smaller so the column fits. */
 @media (max-height: 520px) {
-  .menu-card {
+  .menu-panel {
+    gap: 8px;
+    padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+  }
+
+  .menu-top,
+  .menu-bottom {
     gap: 8px;
   }
 
   .menu-logo {
-    font-size: clamp(34px, 11vh, 60px);
+    font-size: clamp(30px, 9vh, 48px);
   }
 
-  .menu-hello {
+  .menu-player {
+    padding: 5px 10px;
+  }
+
+  .menu-who b {
+    font-size: var(--fs-m);
+  }
+
+  .menu-bar {
+    height: 8px;
+    margin: 3px 0;
+  }
+
+  .menu-buttons {
+    gap: 8px;
+    width: min(280px, 100%);
+  }
+
+  .menu-btn {
+    gap: 10px;
+    padding: 4px 14px 4px 6px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+
+  .menu-btn .ic {
+    width: 34px;
+    height: 34px;
+  }
+
+  .menu-btn .ic svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .menu-btn .lb {
     font-size: var(--fs-l);
   }
 
-  .menu-play {
-    padding: 10px 48px 8px;
-    font-size: var(--fs-5xl);
+  .menu-btn.play {
+    padding: 6px 16px 6px 6px;
   }
 
-  .menu-toggle {
-    width: 44px;
-    height: 44px;
-    font-size: var(--fs-xl);
+  .menu-btn.play .ic {
+    width: 40px;
+    height: 40px;
+  }
+
+  .menu-btn.play .lb {
+    font-size: var(--fs-3xl);
+  }
+
+  .menu-icon {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-l);
+  }
+
+  /* Sound and music go to the top-right corner, out of the column. */
+  .menu-icons {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+  }
+
+  .menu-solo {
+    display: none;
+  }
+}
+
+@media (max-height: 400px) {
+  .menu-logo {
+    font-size: clamp(26px, 8vh, 40px);
+  }
+
+  .menu-meta {
+    display: none;
+  }
+}
+
+/* Poki's pill sits on the left edge of phones: the menu's column starts right of it. */
+@media (min-aspect-ratio: 3/4) {
+  body.poki.mobile .menu-panel {
+    left: max(76px, env(safe-area-inset-left));
+  }
+}
+
+/* Tall screens (phones upright): logo and card on top, the buttons at the bottom, the player in between. */
+@media (max-aspect-ratio: 3/4) {
+  .menu-shade {
+    background:
+      linear-gradient(180deg, rgba(29, 22, 64, 0.35) 0%, rgba(29, 22, 64, 0) 26%),
+      linear-gradient(0deg, rgba(29, 22, 64, 0.55) 0%, rgba(29, 22, 64, 0) 42%);
+  }
+
+  .menu-panel {
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    width: auto;
+  }
+
+  .menu-top,
+  .menu-bottom {
+    align-items: center;
+    text-align: center;
+  }
+
+  .menu-logo {
+    font-size: clamp(40px, 11vw, 64px);
+  }
+
+  .menu-player {
+    width: min(300px, 100%);
+    text-align: left;
+  }
+
+  .menu-buttons {
+    gap: 10px;
+    width: min(320px, 100%);
+  }
+
+  .menu-btn {
+    padding: 5px 16px 5px 8px;
+  }
+
+  .menu-btn .lb {
+    font-size: var(--fs-2xl);
+  }
+
+  .menu-btn.play {
+    padding: 8px 18px 8px 10px;
+  }
+
+  .menu-btn.play .lb {
+    font-size: var(--fs-4xl);
+  }
+
+  .menu-btn:hover,
+  .menu-btn:focus-visible {
+    transform: none;
+  }
+
+  .menu-btn:active {
+    transform: translateY(3px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .menu-logo,
-  .menu-play {
+  .menu-btn.play {
     animation: none;
   }
 }
