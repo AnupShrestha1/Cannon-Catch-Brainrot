@@ -4115,7 +4115,7 @@ body.menu-open #modal {
 
 .mhead {
   position: absolute;
-  top: max(30px, env(safe-area-inset-top));
+  top: max(64px, env(safe-area-inset-top));
   left: max(34px, env(safe-area-inset-left));
 }
 
@@ -4588,7 +4588,7 @@ body.mobile .mplay-key {
 
 @media (max-height: 560px) {
   .mhead {
-    top: max(18px, env(safe-area-inset-top));
+    top: max(34px, env(safe-area-inset-top));
   }
 
   .mlogo-top {
@@ -4718,7 +4718,7 @@ body.mobile .mplay-key {
 @media (max-aspect-ratio: 3/4) {
   /* Sound and music keep the top-right corner; the logo starts under them. */
   .mhead {
-    top: calc(max(18px, env(safe-area-inset-top)) + 54px);
+    top: calc(max(18px, env(safe-area-inset-top)) + 70px);
     left: 0;
     right: 0;
     display: flex;
