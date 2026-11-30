@@ -122,8 +122,6 @@ export class Menu {
     tile('book', ICON.book, 'Collection', '', () => this.actions.book());
     tile('profile', ICON.shirt, 'Customize', '', () => this.actions.profile());
 
-    const note = el('p', 'mnote', 'Single-player: everyone else in town is a 🤖 bot');
-
     // Sound and music, in the corner.
     const corner = el('div', 'mcorner');
     const toggle = (label: string, on: boolean, icons: [string, string], flip: () => boolean) => {
@@ -148,7 +146,7 @@ export class Menu {
     const head = el('div', 'mhead');
     head.append(logo);
     const dock = el('div', 'mdock');
-    dock.append(plate, play, tiles, note);
+    dock.append(plate, play, tiles);
     this.root.append(head, dock, corner);
     document.body.append(this.root);
     document.body.classList.add('menu-open');
