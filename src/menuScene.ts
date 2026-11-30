@@ -75,7 +75,7 @@ export class MenuScene {
   private muzzle = new THREE.Vector3(2.0, 2.8, -2.1);
   private t = 0;
 
-  /** `cannon` is the town's cannon, copied; `best` are the brainrots shown beside the player (rarest first). */
+  /** `cannon` is the town's cannon, copied; `best` are the brainrots shown beside the player (most valuable first). */
   constructor(cannon: THREE.Group, outfit: Outfit, best: { name: string; rarity: number }[]) {
     const s = this.scene;
     s.background = skyTexture();
@@ -141,9 +141,10 @@ export class MenuScene {
     s.add(this.player.group);
     this.outfitKey = JSON.stringify(outfit);
 
-    // Their best brainrots, one either side of the player, each on a ring of its rarity's colour.
+    // Their most valuable brainrot right at the player's side, the next one across by the cannon, each on a ring of
+    // its rarity's colour.
     const spots: [number, number, number][] = [
-      [-2.3, 1.6, 0.5],
+      [-1.85, 1.55, 0.45],
       [2.55, 1.7, -0.5],
     ];
     best.slice(0, spots.length).forEach((b, i) => {
