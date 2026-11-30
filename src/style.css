@@ -4115,7 +4115,7 @@ body.menu-open #modal {
 
 .mhead {
   position: absolute;
-  top: max(18px, env(safe-area-inset-top));
+  top: max(30px, env(safe-area-inset-top));
   left: max(34px, env(safe-area-inset-left));
 }
 
@@ -4123,7 +4123,7 @@ body.menu-open #modal {
   position: absolute;
   left: max(34px, env(safe-area-inset-left));
   bottom: max(22px, env(safe-area-inset-bottom));
-  width: min(390px, 42vw);
+  width: min(440px, 38vw);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -4184,13 +4184,13 @@ body.menu-open #modal {
 .mlogo-top {
   --face: linear-gradient(180deg, #ffffff 0%, #fff7d6 44%, #ffd45a 46%, #ffb000 100%);
   margin-left: 0.12em;
-  font-size: clamp(30px, 3.5vw, 50px);
+  font-size: clamp(38px, 5vw, 76px);
 }
 
 .mlogo-main {
   --face: linear-gradient(180deg, #ffe0ee 0%, #ff9ccb 42%, #ff5fa2 44%, #d9327a 100%);
   margin-top: 0.02em;
-  font-size: clamp(66px, 8.4vw, 128px);
+  font-size: clamp(84px, 12.5vw, 196px);
 }
 
 /* ---- the nameplate */
@@ -4588,15 +4588,15 @@ body.mobile .mplay-key {
 
 @media (max-height: 560px) {
   .mhead {
-    top: max(16px, env(safe-area-inset-top));
+    top: max(18px, env(safe-area-inset-top));
   }
 
   .mlogo-top {
-    font-size: clamp(20px, 5.6vh, 34px);
+    font-size: clamp(24px, 7vh, 42px);
   }
 
   .mlogo-main {
-    font-size: clamp(42px, 13vh, 82px);
+    font-size: clamp(52px, 17vh, 100px);
   }
 
   .mdock {
@@ -4733,11 +4733,11 @@ body.mobile .mplay-key {
 
   .mlogo-top {
     margin-left: 0;
-    font-size: clamp(24px, 7.6vw, 40px);
+    font-size: clamp(28px, 8.8vw, 48px);
   }
 
   .mlogo-main {
-    font-size: clamp(56px, 17.5vw, 100px);
+    font-size: clamp(64px, 20vw, 124px);
   }
 
   .mdock {

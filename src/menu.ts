@@ -171,7 +171,8 @@ export class Menu {
       const y = head.bottom + 4;
       return { x: 0, y, w, h: Math.max(80, dock.top - y - 4) };
     }
-    const x = Math.max(head.right, dock.right) + 12;
+    // The logo is above the figures' heads, so only the controls bound the stage on the left.
+    const x = dock.right + 12;
     return { x, y: h * 0.04, w: Math.max(80, w - x - 12), h: h * 0.92 };
   }
 
