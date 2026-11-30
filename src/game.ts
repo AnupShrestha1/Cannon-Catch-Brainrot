@@ -557,8 +557,10 @@ export class Game {
   /** The landing menu over the live town; PLAY closes it and the welcome-back rewards follow. */
   private openMenu(): void {
     const s = this.save;
-    // The stage: the player posed by the cannon with their two best brainrots (different ones, rarest first).
-    const owned = [...s.pads.filter((p): p is PadSlot => p !== null), ...s.inventory].sort((a, b) => b.rarity - a.rarity);
+    // The stage: the player posed by the cannon with their two most valuable brainrots (different ones, by what
+    // they earn: rarity, then the level of the slot they're on), the best at the player's side.
+    const worth = (o: Owned | PadSlot) => padIncome(s, { rarity: o.rarity, level: 'level' in o ? o.level : 1 });
+    const owned = [...s.pads.filter((p): p is PadSlot => p !== null), ...s.inventory].sort((a, b) => worth(b) - worth(a));
     const best = owned.filter((o, i) => owned.findIndex((x) => x.name === o.name) === i);
     this.menuScene = new MenuScene(this.env.cannon, s.profile.outfit, best);
     this.menu = new Menu(
