@@ -41,6 +41,21 @@ const TOUCH: [string, string][] = [
   ['Parachute', 'The PARACHUTE button'],
 ];
 
+/**
+ * About the game, shared by the pause screen and the title screen's settings: who the others in town are, where
+ * progress lives, and credit for the open-source parts (full licence texts ship beside the game in licenses.txt).
+ */
+export function aboutBlock(): HTMLDivElement {
+  const about = el('div', 'pause-about');
+  about.append(
+    el('b', '', 'About'),
+    el('span', '', 'Cannon Catch Brainrot is a single-player game: everyone else in town is a 🤖 bot.'),
+    el('span', '', 'Your progress saves automatically.'),
+    el('small', 'pause-credits', 'Made with three.js (MIT). Fonts: Lilita One and Fredoka (SIL Open Font License).'),
+  );
+  return about;
+}
+
 export class PauseMenu {
   private root = el('div');
   private closed = false;
@@ -79,15 +94,7 @@ export class PauseMenu {
     const controls = el('dl', 'pause-controls');
     for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
 
-    // About the game: who the others in town are, and where progress lives.
-    const about = el('div', 'pause-about');
-    about.append(
-      el('b', '', 'About'),
-      el('span', '', 'Cannon Catch Brainrot is a single-player game: everyone else in town is a 🤖 bot.'),
-      el('span', '', 'Your progress saves automatically.'),
-    );
-
-    card.append(title, resume, toggles, controls, about);
+    card.append(title, resume, toggles, controls, aboutBlock());
     this.root.append(card);
     document.body.append(this.root);
     window.addEventListener('keydown', this.onKey, true);

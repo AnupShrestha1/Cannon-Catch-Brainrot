@@ -72,7 +72,7 @@ export class MenuScene {
   private gems: { rig: GemRig; angle: number; radius: number; y: number; speed: number }[] = [];
   private clouds: { group: THREE.Group; speed: number; span: number }[] = [];
   private far: THREE.Group[] = [];
-  private muzzle = new THREE.Vector3(2.35, 2.7, -2.5);
+  private muzzle = new THREE.Vector3(2.0, 2.8, -2.1);
   private t = 0;
 
   /** `cannon` is the town's cannon, copied; `best` are the brainrots shown beside the player (rarest first). */
@@ -94,27 +94,26 @@ export class MenuScene {
     s.add(key, rim);
 
     // The island and its launch pad.
-    s.add(makeIsland(5.2));
+    s.add(makeIsland(4.4));
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.14, 40), lambert(0xf1e4c4));
-    pad.position.set(-0.1, 0.07, 0.7);
+    pad.position.set(-0.1, 0.07, 1.1);
     pad.receiveShadow = true;
     const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.07, 8, 48), lambert(0xffc21a, { emissive: 0x6a4a00, emissiveIntensity: 0.4 }));
     padRing.rotation.x = Math.PI / 2;
-    padRing.position.set(-0.1, 0.15, 0.7);
+    padRing.position.set(-0.1, 0.15, 1.1);
     s.add(pad, padRing);
     const treeL = makeTree(1.15);
-    treeL.position.set(-3.7, 0, -2.4);
-    const treeR = makeTree(0.9);
-    treeR.position.set(4.3, 0, -1.4);
+    treeL.position.set(-3.1, 0, -2.0);
+    const treeR = makeTree(0.8);
+    treeR.position.set(3.4, 0, -2.6);
     s.add(treeL, treeR);
     // A few bushes, so the grass isn't one flat field.
     const bushGeo = new THREE.IcosahedronGeometry(0.45, 1);
     const bushMat = lambert(0x4cbf52, { flatShading: true });
     for (const [x, z, k] of [
-      [-4.3, 1.2, 1],
-      [-1.2, -3.9, 1.2],
-      [0.9, 3.9, 0.8],
-      [4.4, 2.2, 0.9],
+      [-3.7, 0.2, 0.85],
+      [-1.0, -3.4, 1.0],
+      [3.9, 0.4, 0.75],
     ] as const) {
       const bush = new THREE.Mesh(bushGeo, bushMat);
       bush.scale.set(k * 1.3, k, k * 1.3);
@@ -125,8 +124,8 @@ export class MenuScene {
 
     // The cannon behind the player on the right, aimed at the sky.
     const gun = cannon.clone(true);
-    gun.scale.setScalar(0.72);
-    gun.position.set(2.2, 0, -2.0);
+    gun.scale.setScalar(0.78);
+    gun.position.set(1.8, 0, -1.6);
     gun.rotation.y = -0.55;
     gun.traverse((o) => (o.castShadow = true));
     s.add(gun);
@@ -135,33 +134,33 @@ export class MenuScene {
     this.player = makePlayer(outfit);
     this.player.helmet.visible = false;
     this.player.cap.visible = true;
-    this.player.group.position.set(-0.1, 0.14, 0.7);
+    this.player.group.position.set(-0.1, 0.14, 1.1);
     this.player.group.rotation.y = Math.PI + 0.28;
     this.player.group.scale.setScalar(1.3);
     this.player.group.traverse((o) => (o.castShadow = true));
     s.add(this.player.group);
     this.outfitKey = JSON.stringify(outfit);
 
-    // Their best brainrots: one at the player's side, one on the island's front edge.
+    // Their best brainrots, one either side of the player, each on a ring of its rarity's colour.
     const spots: [number, number, number][] = [
-      [-2.35, 0.3, 0.55],
-      [3.05, 1.7, -0.6],
+      [-2.3, 1.6, 0.5],
+      [2.55, 1.7, -0.5],
     ];
     best.slice(0, spots.length).forEach((b, i) => {
       const [x, z, turn] = spots[i];
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.8, 0.3, 32), lambert(0xfdf7ea));
-      base.position.set(x, 0.15, z);
-      base.castShadow = base.receiveShadow = true;
       const color = RARITIES[b.rarity].color;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.07, 8, 40), lambert(color, { emissive: color, emissiveIntensity: 0.45 }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.07, 8, 40), lambert(color));
       ring.rotation.x = Math.PI / 2;
-      ring.position.set(x, 0.31, z);
+      ring.position.set(x, 0.03, z);
       const pet = makeCharacter(b.rarity, b.name);
       pet.cloud.visible = false;
-      pet.group.position.set(x, 0.3, z);
+      // The halo is for the town, where it marks a brainrot from afar; here it only smudges the sky behind it.
+      pet.halo.visible = false;
+      pet.group.position.set(x, 0, z);
+      pet.group.scale.multiplyScalar(1.2);
       pet.group.rotation.y = turn;
       pet.group.traverse((o) => (o.castShadow = true));
-      s.add(base, ring, pet.group);
+      s.add(ring, pet.group);
       this.pets.push(pet);
     });
 
@@ -183,9 +182,9 @@ export class MenuScene {
       this.clouds.push({ group: cloud, speed: 0.12 + Math.random() * 0.18, span });
     }
     for (const [x, y, z, k] of [
-      [-12, 13, -48, 2.4],
-      [18, 15, -54, 2.8],
-      [2, 19, -70, 2.2],
+      [-14, 9, -48, 2.4],
+      [20, 11, -54, 2.8],
+      [4, 13, -70, 2.2],
     ] as const) {
       const cloud = makeCloud(k, 5);
       cloud.position.set(x, y, z);
@@ -193,9 +192,9 @@ export class MenuScene {
       this.clouds.push({ group: cloud, speed: 0.2 + Math.random() * 0.15, span: 90 });
     }
     for (const [x, y, z, r] of [
-      [16, 2.5, -30, 2.2],
-      [30, 7.5, -48, 2.8],
-      [-6, 9, -62, 2.6],
+      [15, 1.5, -32, 2.2],
+      [28, 5, -50, 2.8],
+      [-16, 4, -58, 2.6],
     ] as const) {
       const far = makeIsland(r);
       const tree = makeTree(r * 0.35);
@@ -255,16 +254,16 @@ export class MenuScene {
    */
   render(renderer: THREE.WebGLRenderer, w: number, h: number, room: { x: number; y: number; w: number; h: number }): void {
     const cam = this.camera;
-    const DIST = 12;
-    /** The group of figures (player, cannon, pets) with a little air (world units), and its middle. */
-    const SUBJECT = 6.7;
-    const MID = 0.95;
-    const want = Math.max(40, Math.min(room.h * 0.82, room.w * 1.0));
+    const DIST = 16;
+    /** The island and its figures with a little air (world units), and their middle. */
+    const SUBJECT = 7.4;
+    const MID = 0.6;
+    const want = Math.max(40, Math.min(room.h * 0.9, room.w * 0.95));
     const fov = 2 * Math.atan((SUBJECT * h) / (2 * DIST * want));
     cam.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(fov), 14, 70);
     cam.aspect = w / h;
     // A touch above, looking slightly down onto the island.
-    cam.position.set(0.5, MID + 2.6, DIST);
+    cam.position.set(0.5, MID + 2.4, DIST);
     cam.lookAt(0.5, MID, 0);
     cam.setViewOffset(w, h, w / 2 - (room.x + room.w / 2), h / 2 - (room.y + room.h / 2), w, h);
     cam.updateProjectionMatrix();

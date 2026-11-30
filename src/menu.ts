@@ -1,8 +1,11 @@
 // The landing menu for returning players: a title screen over its own stage (menuScene.ts). The game's logo, big
 // and tilted; a nameplate with the player's rebirths, best height, income and collection; one hero PLAY button and
-// two tiles under it (the collection book and the character editor); sound and music in the corner. One click (or
+// two tiles under it (the collection book and the character editor); a settings gear in the corner (sound, music,
+// About). One click (or
 // Space / Enter) on PLAY and you're in: CrazyGames allows at most one click before gameplay, and new players skip
 // the menu altogether and land straight in the tutorial.
+
+import { aboutBlock } from './pause';
 
 export interface MenuInfo {
   name: string;
@@ -38,21 +41,18 @@ const ICON = {
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1 6-1 8.5 1v13c-2.5-2-5.5-2-8.5-1z"/><path d="M21 5.5c-3-1-6-1-8.5 1v13c2.5-2 5.5-2 8.5-1z"/></svg>',
   shirt:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5l2 4.2 2.3-1V20.5h9.4V9.7l2.3 1 2-4.2-5.5-3c-.6 1.7-1.9 2.6-3.5 2.6S9.1 5.2 8.5 3.5z"/></svg>',
-  soundOn:
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path class="line" d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.6a8 8 0 0 1 0 10.8"/></svg>',
-  soundOff:
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path class="line" d="m16 9.5 5 5m0-5-5 5"/></svg>',
-  musicOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg>',
-  musicOff:
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/><path class="line" d="m3.5 3.5 17 17"/></svg>',
   trophy:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path class="line" d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3M17 6h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10.5 13h3v3.5h-3zM8 17h8v3H8z"/></svg>',
+  gear:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.6 1.7.9 2.4-1.2 2.4 2.4-1.2 2.4.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.2 2.4-2.4 2.4-2.4-1.2-1.7.9-.5 2.6h-3.4l-.5-2.6-1.8-.9-2.4 1.2-2.4-2.4 1.2-2.4-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.2-2.4 2.4-2.4 2.4 1.2 1.8-.9z"/><circle cx="12" cy="12" r="3.4"/></svg>',
   coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="line" d="M12 7.5v9"/></svg>',
 };
 
 export class Menu {
   private root = el('div');
   private closed = false;
+  private gear!: HTMLButtonElement;
+  private panel!: HTMLDivElement;
 
   constructor(info: MenuInfo, private actions: MenuActions) {
     this.root.id = 'menu';
@@ -122,26 +122,43 @@ export class Menu {
     tile('book', ICON.book, 'Collection', '', () => this.actions.book());
     tile('profile', ICON.shirt, 'Customize', '', () => this.actions.profile());
 
-    // Sound and music, in the corner.
+    // Settings, in the corner: one gear that opens a small panel with sound, music and About.
     const corner = el('div', 'mcorner');
-    const toggle = (label: string, on: boolean, icons: [string, string], flip: () => boolean) => {
-      const b = el('button', 'mround');
+    const gear = el('button', 'mround mgear');
+    gear.type = 'button';
+    gear.innerHTML = ICON.gear;
+    gear.setAttribute('aria-label', 'Settings');
+    gear.setAttribute('aria-expanded', 'false');
+    gear.title = 'Settings';
+    const panel = el('div', 'msettings hidden');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Settings');
+    const toggles = el('div', 'msettings-rows');
+    const toggle = (label: string, on: boolean, flip: () => boolean) => {
+      const b = el('button', 'mswitch');
       b.type = 'button';
+      b.setAttribute('role', 'switch');
+      b.append(el('span', 'mswitch-lb', label), el('span', 'mswitch-knob'));
       const paint = (state: boolean) => {
-        b.innerHTML = state ? icons[0] : icons[1];
-        b.setAttribute('aria-label', `${label} ${state ? 'on' : 'off'}`);
-        b.title = `${label} ${state ? 'on' : 'off'}`;
+        b.setAttribute('aria-checked', String(state));
         b.classList.toggle('off', !state);
       };
       paint(on);
-      b.addEventListener('click', () => {
-        paint(flip());
-        b.blur();
-      });
-      corner.append(b);
+      b.addEventListener('click', () => paint(flip()));
+      toggles.append(b);
     };
-    toggle('Sound', info.sound, [ICON.soundOn, ICON.soundOff], () => this.actions.sound());
-    toggle('Music', info.music, [ICON.musicOn, ICON.musicOff], () => this.actions.music());
+    toggle('Sound', info.sound, () => this.actions.sound());
+    toggle('Music', info.music, () => this.actions.music());
+    panel.append(el('h2', 'msettings-title', 'Settings'), toggles, aboutBlock());
+    gear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.setSettings(panel.classList.contains('hidden'));
+    });
+    panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.root.addEventListener('pointerdown', () => this.setSettings(false));
+    corner.append(gear, panel);
+    this.gear = gear;
+    this.panel = panel;
 
     const head = el('div', 'mhead');
     head.append(logo);
@@ -179,6 +196,15 @@ export class Menu {
   /** While the menu is up the game gets no keys; Space or Enter plays (unless a panel from the menu is open). */
   private onKey = (e: KeyboardEvent) => {
     if (this.closed) return;
+    if (!this.panel.classList.contains('hidden')) {
+      // The settings panel takes the keys: Esc closes it, Space and Enter work its switches.
+      e.stopImmediatePropagation();
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        this.setSettings(false);
+      }
+      return;
+    }
     const panelOpen = !document.getElementById('modal')?.classList.contains('hidden');
     if (panelOpen || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     e.stopImmediatePropagation();
@@ -187,6 +213,15 @@ export class Menu {
       if (!e.repeat) this.play();
     }
   };
+
+  private setSettings(open: boolean): void {
+    if (open === !this.panel.classList.contains('hidden')) return;
+    this.panel.classList.toggle('hidden', !open);
+    this.gear.classList.toggle('on', open);
+    this.gear.setAttribute('aria-expanded', String(open));
+    if (open) (this.panel.querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+    else if (document.activeElement && this.panel.contains(document.activeElement)) this.gear.focus({ preventScroll: true });
+  }
 
   private play(): void {
     if (this.closed) return;
