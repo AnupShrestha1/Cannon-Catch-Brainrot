@@ -42,14 +42,13 @@ const TOUCH: [string, string][] = [
 ];
 
 /**
- * About the game, shared by the pause screen and the title screen's settings: who the others in town are, where
+ * About the game, shared by the pause screen and the title screen's settings: where
  * progress lives, and credit for the open-source parts (full licence texts ship beside the game in licenses.txt).
  */
 export function aboutBlock(): HTMLDivElement {
   const about = el('div', 'pause-about');
   about.append(
     el('b', '', 'About'),
-    el('span', '', 'Cannon Catch Brainrot is a single-player game: everyone else in town is a 🤖 bot.'),
     el('span', '', 'Your progress saves automatically.'),
     el('small', 'pause-credits', 'Made with three.js (MIT). Fonts: Lilita One and Fredoka (SIL Open Font License).'),
   );
