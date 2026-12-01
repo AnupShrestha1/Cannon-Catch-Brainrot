@@ -130,7 +130,8 @@ import {
 } from './world';
 
 /** The floating flight joystick (touch): pixels of drag for full tilt, and the dead zone around the centre. */
-const FLIGHT_STICK = { radius: 60, dead: 6 };
+// A wider radius means a longer thumb travel for full tilt, so steering on a phone is calmer.
+const FLIGHT_STICK = { radius: 90, dead: 8 };
 
 type State = 'aim' | 'charging' | 'ascent' | 'fall' | 'landed' | 'reveal' | 'home' | 'boarding';
 type Chute = 'closed' | 'open' | 'tangled';
@@ -215,6 +216,8 @@ const PLAYER_RADIUS = 0.45;
 const BUTTON_RANGE = 11;
 /** Radians the base camera turns per pixel dragged. */
 const ORBIT_SPEED = 0.006;
+/** Touch screens: the share of ORBIT_SPEED a finger drag gets. */
+const TOUCH_ORBIT = 0.5;
 /** How far the base camera can tilt down and up from its usual view (radians). Up is enough to watch flights. */
 const PITCH_MIN = -0.35;
 const PITCH_MAX = 1.16;
@@ -2433,9 +2436,12 @@ export class Game {
     }
     const orbitDx = this.input.consumeOrbitDx();
     if (orbitDx) this.lastOrbitAt = this.time;
-    this.camYaw -= orbitDx * ORBIT_SPEED;
+    // A finger turns the camera at half the mouse's rate: phone screens are small, so the same drag in pixels
+    // is a much bigger swipe.
+    const orbit = ORBIT_SPEED * (this.input.isTouch ? TOUCH_ORBIT : 1);
+    this.camYaw -= orbitDx * orbit;
     // Dragging up looks up (into the sky, to watch people fly), down looks down a little.
-    this.camPitch = clamp(this.camPitch - this.input.consumeOrbitDy() * ORBIT_SPEED, PITCH_MIN, PITCH_MAX);
+    this.camPitch = clamp(this.camPitch - this.input.consumeOrbitDy() * orbit, PITCH_MIN, PITCH_MAX);
     const stick = this.input.stick;
     const right = this.input.axis + (stick.active ? stick.x : 0);
     const forward = this.input.axisY + (stick.active ? stick.y : 0);
@@ -3026,7 +3032,7 @@ export class Game {
         this.aim = clamp((this.input.mouseX * 2 - 1) * 1.3, -1, 1);
         break;
       case 'touch':
-        this.aim = clamp(this.aim + this.input.consumeTouchDx() * (2.4 / window.innerWidth), -1, 1);
+        this.aim = clamp(this.aim + this.input.consumeTouchDx() * (1.5 / window.innerWidth), -1, 1);
         break;
       case 'keys':
         this.aim = clamp(this.aim + this.input.axis * dt * 2.2, -1, 1);
