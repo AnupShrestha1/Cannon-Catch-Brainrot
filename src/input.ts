@@ -229,6 +229,11 @@ export class Input {
     return v;
   }
 
+  /** The on-screen JUMP button on touch screens: the same as pressing Space. */
+  pressJump(): void {
+    this.spacePressed = true;
+  }
+
   /** Like consumePressed, but only for Space, so a tap on the base isn't read as a launch. */
   consumeSpace(): boolean {
     const v = this.spacePressed;
