@@ -155,7 +155,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
     80%, Mythic 20%.
   - Mythics are very rare: only Cosmic and Galaxy give them, or merging 8 Legendaries.
   - Every machine shows its odds on a little board beside it: each rarity it can give, in that rarity's
-    colour, with its chance. (The pity guarantees stay hidden.)
+    colour, with its chance. (The pity guarantees stay hidden.) The board fades in as you walk up to the
+    machine and away as you leave, and of the locked machines only the next one shows its sign, so the row
+    isn't a wall of text.
   - Each tier is worth more per gem than the one below (`npm run sim`, merged-up value in Legendaries per
     1,000 gems): Basic 0.20, Lucky 0.59, Super 0.76, Ultra 0.98, Cosmic 1.50, Galaxy 1.59. To keep the pace
     with the lower machines capped, gems are worth more higher up and Ultra unlocks at 230 m: the first
