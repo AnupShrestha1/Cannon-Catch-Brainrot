@@ -1540,6 +1540,123 @@ button.primary,
   animation: none;
 }
 
+/* Caught brainrots open their page when tapped. */
+.book-grid .card.tap {
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.book-grid .card.tap:hover,
+.book-grid .card.tap:focus-visible {
+  transform: translateY(-3px) rotate(-1.5deg);
+  outline: none;
+}
+
+.book-grid .card.tap:active {
+  transform: translateY(1px);
+}
+
+.book-tip {
+  margin: 0;
+  opacity: 0.75;
+  font-size: var(--fs-s);
+}
+
+/* A brainrot's page: its big card beside four stats, and its story underneath. */
+.rot-page {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+
+.rot-page .card.big {
+  width: 150px;
+  animation: none;
+}
+
+.rot-page .card.big .swatch {
+  width: 118px;
+  height: 118px;
+}
+
+.rot-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rot-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 10px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.rot-stat b {
+  font: 400 var(--fs-l) / 1.1 var(--display);
+}
+
+.rot-stat span {
+  opacity: 0.7;
+  font-size: var(--fs-xs);
+}
+
+.rot-story {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border: 3px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 16px;
+  background: #fffaf0;
+  line-height: 1.4;
+}
+
+.rot-story p {
+  margin: 0;
+}
+
+.rot-story .rot-likes {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+/* Phones: a smaller card, still beside the stats, so the story shows without scrolling. */
+@media (max-width: 480px) {
+  .rot-page {
+    gap: 10px;
+  }
+
+  .rot-page .card.big {
+    width: 100px;
+  }
+
+  .rot-page .card.big .swatch {
+    width: 76px;
+    height: 76px;
+  }
+
+  .rot-page .card.big .name {
+    font-size: var(--fs-xs);
+  }
+
+  .rot-stats {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .rot-stat {
+    padding: 4px 8px 3px;
+  }
+
+  .rot-stat b {
+    font-size: var(--fs-m);
+  }
+}
+
 /* The old landing result's gem art, still used by nothing but kept tidy. */
 .run-gems {
   display: flex;

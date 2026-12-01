@@ -104,6 +104,7 @@ import { MenuScene } from './menuScene';
 import { PauseMenu } from './pause';
 import { BOOK_ZONES, DAILY, bookEntries, dailyCoins, dailyStatus, dayKey, OFFLINE, offlineCapHours, offlineEarnings, zoneComplete } from './meta';
 import { PORTAL, platform } from './platform';
+import { LORE } from './lore';
 import { clearSave, loadSave, writeSave, type Owned, type PadSlot, type Save } from './store';
 import {
   BARREL_Y,
@@ -2990,7 +2991,9 @@ export class Game {
       if (!slot) continue;
       if (ticks > 0) {
         const income = padIncome(this.save, slot) * this.coinMult();
+        const before = slot.cash;
         slot.cash = Math.min(income * ECONOMY.padCapSeconds, slot.cash + income * ticks);
+        if (slot.cash > before) this.save.earned[slot.name] = (this.save.earned[slot.name] ?? 0) + slot.cash - before;
       }
       if (gainXp(slot, realDt)) this.hud.toast(`${slot.name} can level up!`, 'good small');
     }
@@ -3368,6 +3371,10 @@ export class Game {
       return;
     }
     this.save.coins += away.coins;
+    // The book credits each brainrot on display with its share of what was earned away.
+    const shares = this.save.pads.filter((p): p is PadSlot => !!p).map((p) => ({ name: p.name, rate: padIncome(this.save, p) }));
+    const totalRate = shares.reduce((n, p) => n + p.rate, 0);
+    if (totalRate > 0) for (const p of shares) this.save.earned[p.name] = (this.save.earned[p.name] ?? 0) + (away.coins * p.rate) / totalRate;
     writeSave(this.save);
     const minutes = Math.round(away.seconds / 60);
     const text = document.createElement('p');
@@ -3428,7 +3435,9 @@ export class Game {
     writeSave(s);
   }
 
+  /** Counts a catch for the book's stats; true when it's the first of its kind. */
   private addToBook(name: string): boolean {
+    this.save.caught[name] = (this.save.caught[name] ?? 0) + 1;
     if (this.save.collected.includes(name)) return false;
     this.save.collected.push(name);
     return true;
@@ -3469,12 +3478,73 @@ export class Game {
       }
       const grid = document.createElement('div');
       grid.className = 'book-grid';
-      grid.append(...entries.map((e) => this.hud.characterCard(e.name, e.rarity, !s.collected.includes(e.name))));
+      grid.append(
+        ...entries.map((e) => {
+          const known = s.collected.includes(e.name);
+          const card = this.hud.characterCard(e.name, e.rarity, !known);
+          if (known) {
+            // Caught ones open their page: stats and a little lore.
+            card.classList.add('tap');
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', `${e.name}: stats and story`);
+            const open = () => this.openBrainrot(e.name, e.rarity);
+            card.addEventListener('click', open);
+            card.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                open();
+              }
+            });
+          }
+          return card;
+        }),
+      );
       page.append(head, grid);
       return page;
     });
     const total = BOOK_ZONES.reduce((n, zone) => n + bookEntries(zone).length, 0);
-    this.hud.showModal(`Collection book · ${s.collected.length}/${total}`, pages, [{ label: 'Close' }]);
+    const tip = document.createElement('p');
+    tip.className = 'book-tip';
+    tip.textContent = "Tap a brainrot you've caught to see its stats and story.";
+    this.hud.showModal(`Collection book · ${s.collected.length}/${total}`, [tip, ...pages], [{ label: 'Close' }]);
+  }
+
+  /** A caught brainrot's page in the book: its card, how many you've caught and own, what it's earned, its story. */
+  private openBrainrot(name: string, rarity: number): void {
+    const s = this.save;
+    const el = (tag: string, cls: string, text = '') => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const onDisplay = s.pads.filter((p): p is PadSlot => !!p && p.name === name);
+    const own = onDisplay.length + s.inventory.filter((o) => o.name === name).length;
+    const rate = onDisplay.reduce((n, p) => n + padIncome(s, p), 0) * this.coinMult();
+    const page = el('div', 'rot-page');
+    const card = this.hud.characterCard(name, rarity);
+    card.classList.add('big');
+    const stats = el('div', 'rot-stats');
+    const stat = (value: string, label: string) => {
+      const box = el('div', 'rot-stat');
+      box.append(el('b', '', value), el('span', '', label));
+      return box;
+    };
+    stats.append(
+      stat(`×${formatCoins(s.caught[name] ?? 1)}`, 'Caught'),
+      stat(`${own}`, 'Owned now'),
+      stat(`🪙 ${formatCoins(Math.floor(s.earned[name] ?? 0))}`, 'Earned'),
+      stat(rate > 0 ? `🪙 ${formatCoins(Math.round(rate))}/s` : 'Resting', onDisplay.length ? 'Earning now' : 'Not on display'),
+    );
+    const lore = LORE[name];
+    const story = el('div', 'rot-story');
+    if (lore) story.append(el('p', '', lore.story), el('p', 'rot-likes', `Likes: ${lore.likes}`));
+    page.append(card, stats, story);
+    this.hud.showModal(name, [page], [
+      { label: 'Back to book', primary: true, action: () => this.openBook() },
+      { label: 'Close' },
+    ]);
   }
 
   // ---------------------------------------------------------------- entities

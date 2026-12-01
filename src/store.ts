@@ -71,6 +71,9 @@ export interface Save {
   collected: string[];
   /** Book pages whose completion reward was claimed. */
   bookClaimed: number[];
+  /** Per brainrot name: how many have been caught (pulled, merged, given), and the coins they've earned. */
+  caught: Record<string, number>;
+  earned: Record<string, number>;
   /** Active play time in game seconds (sped-up time counts as game time), and in real seconds. */
   playTime: number;
   playReal: number;
@@ -126,6 +129,8 @@ export function defaultSave(): Save {
     lastDaily: '',
     collected: [],
     bookClaimed: [],
+    caught: {},
+    earned: {},
     playTime: 0,
     playReal: 0,
     profile: defaultProfile(),
@@ -152,6 +157,10 @@ export function loadSave(): Save {
       save.boosts = { ...defaultSave().boosts, ...old.boosts };
       save.gift = { ...defaultSave().gift, ...old.gift };
       delete (save as Partial<Save> & { adCooldowns?: unknown }).adCooldowns;
+      // Saves from before per-brainrot stats: each one already in the book was caught at least once.
+      save.caught = { ...old.caught };
+      save.earned = { ...old.earned };
+      for (const name of save.collected) save.caught[name] = Math.max(1, save.caught[name] ?? 0);
       // Saves from before machines re-locked on rebirth: their machines stay as they were.
       if (old.bestSinceRebirth === undefined) save.bestSinceRebirth = save.best;
     }
