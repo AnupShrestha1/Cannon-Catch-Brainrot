@@ -266,6 +266,18 @@ function segmentDistance(ax: number, ay: number, bx: number, by: number, cx: num
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy);
 }
 
+/**
+ * On a phone, with the game opened directly (not inside a portal's player, which has its own full-screen view),
+ * goes full screen so the browser's address bar stops taking up the screen. Needs a tap; does nothing where the
+ * browser can't (iPhone Safari only allows it for videos).
+ */
+function fullscreenOnPhone(): void {
+  const root = document.documentElement;
+  if (!document.body.classList.contains('mobile') || window.top !== window) return;
+  if (document.fullscreenElement || typeof root.requestFullscreen !== 'function') return;
+  root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -450,6 +462,8 @@ export class Game {
     // The device type (from CrazyGames' system info, not touch detection) picks the phone layout's key hints.
     document.body.classList.toggle('mobile', mobile);
     document.body.classList.toggle('poki', PORTAL === 'poki');
+    // Phones opened straight in the browser go full screen on the first tap, hiding the address bar.
+    window.addEventListener('pointerup', () => fullscreenOnPhone(), { once: true });
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: !mobile || window.devicePixelRatio < 2,
@@ -567,6 +581,7 @@ export class Game {
       },
       {
         play: () => {
+          fullscreenOnPhone();
           this.menu = null;
           this.menuScene?.dispose();
           this.menuScene = null;
