@@ -962,15 +962,16 @@ export class Hud {
   }
 
   /** One modal at a time: a title, any content, and buttons that each close it and run their action. */
-  showModal(title: string, body: Node[], buttons: { label: string; primary?: boolean; action?: () => void }[]): void {
+  showModal(title: string, body: Node[], buttons: { label: string; primary?: boolean; ad?: boolean; action?: () => void }[]): void {
     this.modalTitle.textContent = title;
     this.modalBody.replaceChildren(...body);
     this.modalButtons.replaceChildren(
-      ...buttons.map(({ label, primary, action }) => {
+      ...buttons.map(({ label, primary, ad, action }) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
         if (primary) button.className = 'primary';
+        if (ad) button.className = 'ad-btn';
         button.addEventListener('click', () => {
           this.closeModal();
           action?.();

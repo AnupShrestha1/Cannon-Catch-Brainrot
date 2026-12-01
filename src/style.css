@@ -5319,7 +5319,7 @@ body.mobile .mplay-key {
   --lo: #1fa33f;
 }
 
-/* Every button that plays an ad says so: a small "▶ AD" tag. */
+/* Every button that plays an ad says so: a small "🎬 AD" tag (Poki asks for the video icon on rewarded buttons). */
 .ad-badge {
   padding: 2px 6px 1px;
   border: 2px solid var(--ink);
@@ -5514,6 +5514,16 @@ body.mobile .mplay-key {
   gap: 6px;
 }
 
+/* Ad buttons are gold, never green (Poki's rule for rewarded buttons). */
+.reward-btn.ad,
+#modalButtons .ad-btn {
+  --c: #ffb000;
+  --hi: #ffe98a;
+  --lo: #e07a00;
+  color: #fff;
+  text-shadow: var(--stroke-thin);
+}
+
 .reward-btn.free {
   --c: #2f8cff;
   --hi: #95c8ff;
@@ -5597,10 +5607,10 @@ body.mobile .mplay-key {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: min(360px, 100%);
   margin-top: 8px;
-  padding: 14px 22px 12px;
+  padding: 12px 18px 10px;
   overflow: visible;
   border-width: 4px;
   border-radius: 20px;
@@ -5609,7 +5619,7 @@ body.mobile .mplay-key {
     0 0 18px 4px rgba(255, 190, 40, 0.65),
     inset 0 4px 0 rgba(255, 255, 255, 0.7);
   color: #fff;
-  font: 400 var(--fs-2xl) / 1 var(--display);
+  font: 400 var(--fs-xl) / 1 var(--display);
   text-shadow: var(--stroke);
   animation: gift-pulse 1.1s ease-in-out infinite;
   isolation: isolate;
@@ -5633,9 +5643,9 @@ body.mobile .mplay-key {
   height: 34px;
   border: 3px solid var(--ink);
   border-radius: 50%;
+  flex: none;
   background: #fff;
-  color: #ff8a00;
-  font-size: 16px;
+  font-size: 17px;
   text-shadow: none;
 }
 
@@ -5655,24 +5665,29 @@ body.mobile .mplay-key {
   animation: gift-x 1.1s ease-in-out infinite;
 }
 
-.gift-free,
-.gift-claim {
-  margin-top: 6px;
-  padding: 6px 10px;
-  border: none;
-  background: none;
-  box-shadow: none;
-  color: var(--ink);
-  font: 700 var(--fs-s) / 1.2 var(--body);
-  text-decoration: underline;
-  opacity: 0.7;
+/* Claim it free, or watch an ad for ×3: two buttons the same size, the free one first (left, or on top when
+   they wrap on a narrow screen), as Poki requires. */
+.gift-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(440px, 100%);
+  margin-top: 12px;
+}
+
+.gift-choice > button {
+  flex: 1 1 0;
+  min-width: 150px;
+  min-height: 60px;
+  margin: 0;
 }
 
 .gift-claim {
   --c: #2f8cff;
   --hi: #95c8ff;
   --lo: #1863d6;
-  padding: 12px 22px 10px;
+  margin-top: 8px;
+  padding: 12px 18px 10px;
   border: 4px solid var(--ink);
   border-radius: 18px;
   box-shadow: 0 4px 0 var(--ink);
@@ -5683,9 +5698,13 @@ body.mobile .mplay-key {
   opacity: 1;
 }
 
+/* The ad button draws the eye with a glow, not by growing: it must never look bigger than the free claim. */
 @keyframes gift-pulse {
   50% {
-    transform: scale(1.04);
+    box-shadow:
+      0 4px 0 var(--ink),
+      0 0 26px 8px rgba(255, 190, 40, 0.8),
+      inset 0 4px 0 rgba(255, 255, 255, 0.7);
   }
 }
 

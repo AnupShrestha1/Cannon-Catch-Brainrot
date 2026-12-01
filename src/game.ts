@@ -683,7 +683,8 @@ export class Game {
     if (this.lastUpdate && now - this.lastUpdate > 250) this.catchUp(now);
     else {
       this.lastUpdate = now;
-      if (!this.frozen) {
+      // The title screen is its own scene: the town stands still behind it (no bots, income or events) until PLAY.
+      if (!this.frozen && !this.menu) {
         // Sped up for playtests: several normal-sized steps per frame.
         let left = dt * this.timeScale;
         while (left > 1e-6) {
@@ -1717,17 +1718,15 @@ export class Game {
     }
     this.save.gems += this.runGems;
     writeSave(this.save);
-    // Banked before the break, so nothing is lost if the player leaves during an ad.
+    // No ad here: Poki asks for commercial breaks only when leaving the pause screen for play.
     const gems = this.runGems;
-    this.naturalBreak(() => {
-      if (gems > 0) {
-        this.hud.toast(`+${formatCoins(gems)} gems`, 'gold big');
-        this.sfx.coin();
-      } else {
-        this.hud.toast('No gems this run', 'small');
-      }
-      this.goHome();
-    });
+    if (gems > 0) {
+      this.hud.toast(`+${formatCoins(gems)} gems`, 'gold big');
+      this.sfx.coin();
+    } else {
+      this.hud.toast('No gems this run', 'small');
+    }
+    this.goHome();
   }
 
   private clearRun(): void {
@@ -2815,7 +2814,9 @@ export class Game {
 
   /** "All 4 starting pads fill, which prompts the first base expansion." */
   private wantsExpandHint(): boolean {
-    return !this.hasHint('expand') && this.save.pads.every(Boolean) && expansionCost(this.save) !== null;
+    // Only once it's affordable: sending a player to a button they can't pay for just stalls the tutorial.
+    const cost = expansionCost(this.save);
+    return !this.hasHint('expand') && this.save.pads.every(Boolean) && cost !== null && this.save.coins >= cost;
   }
 
   /** After the first upgrade: once a level-up is affordable, show how to buy one. */
@@ -4153,15 +4154,19 @@ export class Game {
     } else {
       gift.append(el('span', 'gift-sub', 'Your free gift'), el('b', 'gift-name', base.text));
       if (ads) {
-        const big = el('button', 'gift-ad') as HTMLButtonElement;
-        big.type = 'button';
-        big.append(el('span', 'gift-ad-play', '▶'), el('span', 'gift-ad-tx', `Get ${more.text}`), el('span', 'gift-ad-x', `×${x}`));
-        big.setAttribute('aria-label', `Watch an ad to get ${more.text}`);
-        act(big, () => this.claimGift2(true));
-        const plain = el('button', 'gift-free', `No thanks, just claim ${base.text}`) as HTMLButtonElement;
+        // Poki's rules: the plain claim is at least as big as the ad button and comes first (beside it, or above
+        // it on a narrow screen); the ad button carries the 🎬 video icon and is never green.
+        const row = el('div', 'gift-choice');
+        const plain = el('button', 'gift-claim', `Claim ${base.text}`) as HTMLButtonElement;
         plain.type = 'button';
         act(plain, () => this.claimGift2(false));
-        gift.append(big, plain);
+        const big = el('button', 'gift-ad') as HTMLButtonElement;
+        big.type = 'button';
+        big.append(el('span', 'gift-ad-play', '🎬'), el('span', 'gift-ad-tx', `Get ${more.text}`), el('span', 'gift-ad-x', `×${x}`));
+        big.setAttribute('aria-label', `Watch an ad to get ${more.text}`);
+        act(big, () => this.claimGift2(true));
+        row.append(plain, big);
+        gift.append(row);
       } else {
         const plain = el('button', 'gift-claim', `Claim ${base.text}`) as HTMLButtonElement;
         plain.type = 'button';
@@ -4184,7 +4189,7 @@ export class Game {
         text.append(el('b', '', def.name), el('span', '', def.detail), el('small', '', status));
         const btn = el('button', 'reward-btn ad') as HTMLButtonElement;
         btn.type = 'button';
-        btn.append(el('span', 'ad-play', '▶'), left > 0 ? `+${Math.round(AD_REWARDS.boostSeconds / 60)} min` : 'Watch');
+        btn.append(el('span', 'ad-play', '🎬'), left > 0 ? `+${Math.round(AD_REWARDS.boostSeconds / 60)} min` : 'Watch');
         btn.setAttribute('aria-label', `Watch an ad: ${def.name}`);
         act(btn, () => this.claimBoost(id));
         row.append(el('span', 'reward-ic', def.icon), text, btn);
@@ -4439,8 +4444,9 @@ export class Game {
     q.textContent = 'Watch a short ad to get it.';
     this.input.reset();
     this.hud.showModal(`${def.icon} ${def.name}`, [p, q], [
-      { label: '▶ Watch ad', primary: true, action: () => this.claimBoost(b.id) },
+      // The plain choice first and the ad button no bigger, with the 🎬 icon and not green (Poki's rules).
       { label: 'Not now' },
+      { label: '🎬 Watch ad', ad: true, action: () => this.claimBoost(b.id) },
     ]);
   }
 
