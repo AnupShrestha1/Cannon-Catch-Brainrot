@@ -824,6 +824,35 @@ button.primary,
   display: block;
 }
 
+/* Touch screens: a round JUMP button above LAUNCH, at its right edge so it stays clear of the action button. */
+#jumpBtn {
+  --c: #4dabff;
+  --hi: #a9d8ff;
+  --lo: #1f7fd0;
+  display: none;
+  align-self: flex-end;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border-width: 4px;
+  border-radius: 50%;
+  touch-action: none;
+}
+
+#jumpBtn.on {
+  display: grid;
+  place-items: center;
+}
+
+#jumpBtn svg {
+  width: 32px;
+  height: 32px;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
 #launchBtn.pulse {
   animation: pulse 0.8s ease-in-out infinite;
 }
@@ -3849,7 +3878,7 @@ body:has(#shop:not(.hidden)) #hand {
     right: auto;
     bottom: calc(max(14px, env(safe-area-inset-bottom)) + max(var(--dock-h, 62px), 62px) + 14px);
     transform: translateX(-50%);
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - 2 * (12px + 62px + 10px));
     padding: 8px 14px;
     font-size: var(--fs-m);
     line-height: 1.15;

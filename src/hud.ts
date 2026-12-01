@@ -91,6 +91,8 @@ export class Hud {
   /** A portrait image for a brainrot, or '' to fall back to the plain rarity swatch. */
   iconFor: (name: string, rarity: number) => string = () => '';
   readonly launchBtn = byId<HTMLButtonElement>('launchBtn');
+  /** Touch screens: jump at the base (Space on a keyboard). */
+  readonly jumpBtn = byId<HTMLButtonElement>('jumpBtn');
   readonly exitBtn = byId<HTMLButtonElement>('exitBtn');
   readonly tunePanel = byId('tune');
   onBuy: (item: ShopItem) => void = () => {};
@@ -164,15 +166,19 @@ export class Hud {
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
     // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
+    // LAUNCH (at the base) and EXIT (in the cannon) take turns in the bottom-right corner; the dock leaves room
+    // for whichever is showing.
     const dock = byId('dock');
     const launchCol = byId('launchCol');
+    const exit = byId('exitBtn');
     const measure = () => {
       document.documentElement.style.setProperty('--dock-h', `${dock.offsetHeight}px`);
-      document.documentElement.style.setProperty('--launch-w', `${launchCol.offsetWidth}px`);
+      document.documentElement.style.setProperty('--launch-w', `${Math.max(launchCol.offsetWidth, exit.offsetWidth)}px`);
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(dock);
     sizes.observe(launchCol);
+    sizes.observe(exit);
     // Modals answer the keyboard and the backdrop too, so there's always a way out. Capture phase and
     // stopImmediatePropagation keep the key from also reaching the game (Space would launch).
     window.addEventListener(
@@ -450,6 +456,7 @@ export class Hud {
     }
     this.launchBtn.classList.toggle('on', launch);
     this.launchBtn.classList.toggle('pulse', launch && pulse.launch);
+    this.jumpBtn.classList.toggle('on', launch && this.isTouchLike);
   }
 
   /** The boosts running from ads, under the wallet: an icon and the time (or launches) left, blinking near the end. */

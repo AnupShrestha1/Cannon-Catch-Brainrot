@@ -723,6 +723,11 @@ export class Game {
       if (this.state === 'home') this.startBoarding();
     });
     onClick(hud.freeBtn, () => this.openRewards());
+    // Jump on press, not release, so it feels instant.
+    hud.jumpBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.input.pressJump();
+    });
     onClick(hud.heightOffer, () => this.claimBoost('height'));
     onClick(hud.bookBtn, () => this.openBook());
     onClick(hud.emoteBtn, () => this.wheel.toggle());

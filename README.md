@@ -37,7 +37,7 @@ SDK logs every call to the console there.
 | Steer | Mouse position, or A/D or the arrow keys | Drag left and right |
 | Parachute | Space or click | PARACHUTE button |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
-| At the base: jump | Space | |
+| At the base: jump | Space | The round ↑ button above LAUNCH |
 | At the base: turn and tilt the camera (drag up to look up at people flying) | Drag with the mouse | Drag on the right half |
 | Pull a gacha machine | Stand on its ×1 or ×10 pad, press E | Stand on a pad, tap the action button |
 | Merge station, shop | Step on the cauldron's platform or the shop's rug, press E | Same, tap the action button |
