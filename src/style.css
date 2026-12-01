@@ -4074,17 +4074,27 @@ body:has(#shop:not(.hidden)) #hand {
   }
 }
 
+/* Phones upright: compact, and high, just under the corner buttons, so it stays above the falling player (it
+   may cover the height panel for its four seconds; the player matters more). */
 @media (max-width: 640px) {
   .goal-card {
-    top: calc(max(12px, env(safe-area-inset-top)) + 160px);
+    top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    z-index: 2;
+    width: max-content;
+    max-width: min(250px, 70vw);
+    padding: 6px 12px 7px;
+    border-width: 3px;
+    border-radius: 14px;
   }
 
   .goal-title {
-    font-size: var(--fs-xl);
+    font-size: var(--fs-l);
+    line-height: 1.05;
   }
 
   .goal-sub {
-    font-size: var(--fs-s);
+    font-size: var(--fs-xs);
+    line-height: 1.2;
   }
 }
 
