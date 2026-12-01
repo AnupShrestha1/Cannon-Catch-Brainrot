@@ -308,31 +308,6 @@ button.primary,
   font-size: var(--fs-s);
 }
 
-#giftBtn {
-  --c: #ffd23f;
-  --hi: #fff1a8;
-  --lo: #e0a400;
-  padding: 6px 12px;
-  font-size: var(--fs-s);
-}
-
-#giftBtn:disabled {
-  --c: #ffffff;
-  --hi: #ffffff;
-  --lo: #dfe6f2;
-  filter: none;
-  opacity: 0.9;
-}
-
-#giftBtn.ready {
-  font-size: var(--fs-ml);
-  animation: pulse 0.8s ease-in-out infinite;
-}
-
-#giftBtn:empty {
-  display: none;
-}
-
 /* ---------------------------------------------------------------- prompt, toasts, floating text */
 
 #prompt {
