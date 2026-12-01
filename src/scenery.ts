@@ -1,9 +1,11 @@
 // Scenery around the town: a gradient sky with a sun, patchy grass with rolling hills and snowy mountains
 // further out, trees that sway in the wind, a little ground cover, a pond with lily pads and a dock, a windmill,
-// a few butterflies, and the two leaderboards in the hub. The town itself (paving, plots, hub) is drawn by
+// a few butterflies, and the two leaderboards in the hub. The farmland, roads, river and lake beyond are in
+// countryside.ts. The town itself (paving, plots, hub) is drawn by
 // hub.ts and base.ts. Kept deliberately sparse so the town reads clearly. Seeded, so the world looks the same
 // every load; repeated props are instanced to stay cheap.
 import * as THREE from 'three';
+import { addCountryside, carve, groveSpots, occupied, waterDist } from './countryside';
 import { BOARDS, TOWN } from './layout';
 
 const lambert = (color: number, extra: THREE.MeshLambertMaterialParameters = {}) =>
@@ -28,7 +30,8 @@ function groundHeight(x: number, z: number): number {
   const d = Math.hypot(dx, dz);
   if (d < 25) return 0;
   const ramp = Math.min(1, (d - 25) / 60);
-  return ramp * (5 + Math.sin(x * 0.03) * Math.cos(z * 0.025) * 4 + Math.sin(x * 0.011 + z * 0.017) * 6);
+  // The river and the lake are dug in (countryside.ts).
+  return carve(x, z, ramp * (5 + Math.sin(x * 0.03) * Math.cos(z * 0.025) * 4 + Math.sin(x * 0.011 + z * 0.017) * 6));
 }
 
 // Two landmarks frame the town from outside: the windmill behind the hub, seen past the cannon from the launch
@@ -47,7 +50,7 @@ function keepClear(x: number, z: number): boolean {
   if (x > TOWN.minX - 4 && x < TOWN.maxX + 4 && z > TOWN.minZ - 4 && z < TOWN.maxZ + 4) return true;
   if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 2) return true;
   if (Math.hypot(x - WINDMILL.x, z - WINDMILL.z) < 8) return true;
-  return false;
+  return occupied(x, z);
 }
 
 /** Shared clock for the wind shader. */
@@ -128,7 +131,7 @@ export function addScenery(scene: THREE.Scene): Scenery {
   };
 
   // Ground: soft patches of greens and a warmer yellow-green, flat near the play area.
-  const ground = new THREE.PlaneGeometry(1000, 1000, 140, 140);
+  const ground = new THREE.PlaneGeometry(1000, 1000, 180, 180);
   ground.rotateX(-Math.PI / 2);
   const pos = ground.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -136,6 +139,7 @@ export function addScenery(scene: THREE.Scene): Scenery {
   const mid = new THREE.Color(0x6cc070);
   const dark = new THREE.Color(0x4f9e58);
   const warm = new THREE.Color(0xc3d96a);
+  const sand = new THREE.Color(0xd9c48c);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
@@ -145,6 +149,8 @@ export function addScenery(scene: THREE.Scene): Scenery {
     else c.copy(mid).lerp(dark, Math.min(1, (0.2 - n) * 1.5));
     const w = Math.sin(x * 0.021 + 2) * Math.sin(z * 0.027 - 1);
     if (w > 0.55) c.lerp(warm, Math.min(1, (w - 0.55) * 2.2));
+    // Sandy banks along the river and round the lake.
+    if (waterDist(x, z) < 4) c.lerp(sand, 0.85);
     c.toArray(colors, i * 3);
   }
   ground.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -155,6 +161,8 @@ export function addScenery(scene: THREE.Scene): Scenery {
   );
   groundMesh.receiveShadow = true;
   scene.add(groundMesh);
+  // Fields, roads, the river, the lake and the farms, so the land below reads on the way down.
+  addCountryside(scene, groundHeight);
 
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -353,6 +361,17 @@ export function addScenery(scene: THREE.Scene): Scenery {
       const x = cx + range(-4, 4);
       const z = cz + range(-4, 4);
       if (!keepClear(x, z)) (k % 2 ? pines : rounds).push([x, z, range(0.9, 1.5)]);
+    }
+  }
+  // Little woods between the fields: dense clumps that read from the air.
+  for (const [gx, gz] of groveSpots(14)) {
+    const count = 10 + Math.floor(rand() * 10);
+    for (let k = 0; k < count; k++) {
+      const a = rand() * Math.PI * 2;
+      const r = Math.sqrt(rand()) * 13;
+      const x = gx + Math.cos(a) * r;
+      const z = gz + Math.sin(a) * r;
+      if (!keepClear(x, z)) (rand() < 0.6 ? pines : rounds).push([x, z, range(1.1, 2.1)]);
     }
   }
   const trunks = new THREE.InstancedMesh(trunkGeo, lambert(0x7a4f2c), pines.length + rounds.length);
