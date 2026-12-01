@@ -92,7 +92,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Single-player, with bots** (`src/net.ts`, `src/remote.ts`): the other plots are played by bots that use
   the real rules (the same pull, merge, upgrade and level code and costs as you). The game says they're bots
   everywhere they appear: every bot name starts with 🤖 (name tags, base signs, the feed, the leaderboards,
-  "Visiting 🤖 Mia's base"), the counter top right reads "You + 5 🤖 bots", a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
+  "Visiting 🤖 Mia's base"), a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
   - **They move like players.** They run with momentum, ease in and out, curve through corners (aiming
     a little ahead along their route), turn at a limited rate and weave slightly on long runs. Each has
     its own running speed. They jump a lot while running, look around when they stop, spin now and then,
@@ -264,7 +264,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
   never covers the banner: when the button sits right under it, the hand taps the button's end instead.
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
-  cannon, the wallet and the sound, music and pause buttons; Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
+  cannon, the wallet and the Pause button (sound and music switches live in Pause, to keep the corner clear); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
   gift and boosts) and Upgrades and Emote on flight 3 (or as soon as the coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
   brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
   BRAINROT!" banner. No ad breaks during the first seven flights.
