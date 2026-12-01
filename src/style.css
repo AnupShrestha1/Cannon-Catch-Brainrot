@@ -4535,8 +4535,9 @@ body.menu-open #modal {
 
 .mplay-key {
   margin-top: 6px;
-  font: 700 var(--fs-s) / 1 var(--body);
-  opacity: 0.95;
+  font: 400 var(--fs-l) / 1 var(--display);
+  letter-spacing: 0.03em;
+  text-shadow: var(--stroke-thin);
 }
 
 body.mobile .mplay-key {
@@ -4923,7 +4924,7 @@ body.mobile .mplay-key {
 
   .mplay-key {
     margin-top: 3px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-ml);
   }
 
   .mtiles {
