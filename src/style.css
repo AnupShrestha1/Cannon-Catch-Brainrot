@@ -814,10 +814,19 @@ button.primary,
   line-height: 1;
 }
 
-#launchBtn {
+/* LAUNCH and the jetpack offer above it share one column, centred on each other. */
+#launchCol {
   position: absolute;
   right: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+#launchBtn {
   display: none;
   padding: 14px 34px 10px;
   border-width: 4px;
@@ -3651,7 +3660,7 @@ body:has(#shop:not(.hidden)) #hand {
   #topLeft,
   #corner,
   #dock,
-  #launchBtn,
+  #launchCol,
   #actionBtn,
   #exitBtn,
   #chuteBtn,
@@ -3674,7 +3683,7 @@ body:has(#shop:not(.hidden)) #hand {
   #topLeft,
   #corner,
   #dock,
-  #launchBtn,
+  #launchCol,
   #actionBtn,
   #exitBtn,
   #chuteBtn,
@@ -3698,7 +3707,7 @@ body:has(#shop:not(.hidden)) #hand {
   #topLeft,
   #corner,
   #dock,
-  #launchBtn,
+  #launchCol,
   #actionBtn,
   #exitBtn,
   #chuteBtn,
@@ -3719,9 +3728,12 @@ body:has(#shop:not(.hidden)) #hand {
 /* Four rows, bottom up, so nothing shares space: (1) the action button beside LAUNCH, (2) the dock, (3) the
    coach banner and prompt, (4) the feed. */
 @media (max-width: 640px) {
-  #launchBtn {
+  #launchCol {
     right: max(12px, env(safe-area-inset-right));
     bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  #launchBtn {
     padding: 10px 18px 6px;
     font-size: var(--fs-2xl);
   }
@@ -5240,11 +5252,8 @@ body.mobile .mplay-key {
   animation: event-blink 0.5s steps(2, start) infinite;
 }
 
-/* The height boost offer, just above LAUNCH. */
+/* The jetpack offer, centred just above LAUNCH (in #launchCol). */
 #heightOffer {
-  position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 104px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -5393,24 +5402,6 @@ body.mobile .mplay-key {
 
 .ad-play {
   font-size: 0.8em;
-}
-
-@media (max-height: 500px) {
-  #heightOffer {
-    zoom: 0.68;
-  }
-}
-
-@media (max-height: 380px) {
-  #heightOffer {
-    zoom: 0.6;
-  }
-}
-
-@media (min-width: 1700px) and (min-height: 950px) {
-  #heightOffer {
-    zoom: 1.18;
-  }
 }
 
 /* Phones upright: the dock fills the row above LAUNCH, so the offer stays in the Free panel. */
