@@ -399,6 +399,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - Daily rewards: a 7-day login streak (coins, a Rare on day 3, an Epic on day 7, both to the backpack).
 - Collection book: every character as a silhouette until pulled, with a one-time reward per completed
   page (500, 5,000 and 50,000 coins). Drag it (or any panel) up and down to scroll, with a little glide.
+  Tap a caught brainrot for its page: how many you've caught and own now, the coins it has earned (counted
+  from this version on, offline earnings included), what it earns right now on display, and a short silly
+  story with what it likes (`src/lore.ts`).
 - **Pause**: Esc, P or the Pause button (top right) stops everything (flights, bots, income) under a pause
   screen with RESUME, sound and music switches, the controls for the device, and an About note (single-player,
   everyone else in town is a 🤖 bot; progress saves automatically). Esc first closes the shop or a
@@ -666,6 +669,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/game.ts` | The state machine: run, landing, base, gacha, merging, backpack, level-up buttons, shop, tutorial arrows, camera |
 | `src/economy.ts` | Upgrade costs, income, slots, pulls with hidden pity, merging and selling |
 | `src/meta.ts` | Offline earnings, the daily streak, and collection book pages |
+| `src/lore.ts` | A short story and a "likes" line for every brainrot, shown in the book |
 | `src/pickups.ts` | The jetpack (in the sky, and worn) and the boosters standing in town, and where boosters can stand |
 | `src/platform.ts` | The portal SDK wrapper: CrazyGames or Poki by build mode, events, ad breaks, the pill |
 | `src/pause.ts` | The pause screen: RESUME, sound and music, the controls |
