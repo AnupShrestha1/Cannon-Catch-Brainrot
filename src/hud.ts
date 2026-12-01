@@ -76,8 +76,6 @@ const ZONE_INK = ['#1f7fd0', '#c4620f', '#7a4cc9', '#3046c9', '#c2309a'];
 export class Hud {
   readonly chuteBtn = byId<HTMLButtonElement>('chuteBtn');
   readonly againBtn = byId<HTMLButtonElement>('againBtn');
-  readonly soundBtn = byId<HTMLButtonElement>('soundBtn');
-  readonly musicBtn = byId<HTMLButtonElement>('musicBtn');
   readonly tuneBtn = byId<HTMLButtonElement>('tuneBtn');
   readonly pauseBtn = byId<HTMLButtonElement>('pauseBtn');
   readonly profileBtn = byId<HTMLButtonElement>('profileBtn');
@@ -148,8 +146,6 @@ export class Hud {
   private handEl = byId('hand');
   private coachKey = '';
   private feedEl = byId('feed');
-  private onlineEl = byId('online');
-  private onlineKey = '';
   private revealEl = byId('cardReveal');
   private revealHead = byId('revealHead');
   private revealRow = this.revealEl.querySelector<HTMLElement>('.tcards')!;
@@ -481,15 +477,6 @@ export class Hud {
     this.flight.textContent = n > 0 ? `Flight ${n}` : '';
   }
 
-  setSound(on: boolean): void {
-    this.soundBtn.innerHTML = `<span class="ic">${on ? '🔊' : '🔇'}</span><span class="lb">${on ? 'Sound on' : 'Sound off'}</span>`;
-    this.soundBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
-  }
-
-  setMusic(on: boolean): void {
-    this.musicBtn.innerHTML = `<span class="ic">${on ? '🎵' : '🔕'}</span><span class="lb">${on ? 'Music on' : 'Music off'}</span>`;
-    this.musicBtn.setAttribute('aria-label', on ? 'Music on' : 'Music off');
-  }
 
   /** After landing: the gems this run brought home, and the new total. */
   showRunResult(gems: number, total: number, summary: string): void {
@@ -777,15 +764,6 @@ export class Hud {
       fn();
       this.eventPill.blur();
     });
-  }
-
-  /** Who's in town: the player and how many bots (single-player, so it never suggests anyone's online). */
-  setOnline(bots: number): void {
-    const key = String(bots);
-    if (key === this.onlineKey) return;
-    this.onlineKey = key;
-    this.onlineEl.textContent = `You + ${bots} 🤖 ${bots === 1 ? 'bot' : 'bots'}`;
-    this.onlineEl.title = 'A single-player game: everyone else in town is a bot';
   }
 
   /** Places one level-up button per item, reusing them frame to frame, and hides the rest. */

@@ -697,8 +697,6 @@ export class Game {
     onClick(hud.againBtn, () => {
       if (this.state === 'reveal') this.goHome();
     });
-    onClick(hud.soundBtn, () => this.toggleMute());
-    onClick(hud.musicBtn, () => this.toggleMusic());
     // The Tune panel (cheats for playtesting: levels, coins, game speed, reset) only exists in development.
     if (import.meta.env.DEV) onClick(hud.tuneBtn, () => hud.tunePanel.classList.toggle('hidden'));
     else hud.removeTuning();
@@ -782,8 +780,6 @@ export class Game {
         location.reload();
       },
     });
-    hud.setSound(!this.save.muted);
-    hud.setMusic(!this.save.musicOff);
     this.sfx.setMusic(!this.save.musicOff);
   }
 
@@ -849,7 +845,6 @@ export class Game {
   private toggleMusic(): void {
     this.save.musicOff = !this.save.musicOff;
     this.sfx.setMusic(!this.save.musicOff);
-    this.hud.setMusic(!this.save.musicOff);
     writeSave(this.save);
   }
 
@@ -867,7 +862,6 @@ export class Game {
   private toggleMute(): void {
     this.save.muted = !this.save.muted;
     this.applyMute();
-    this.hud.setSound(!this.save.muted);
     writeSave(this.save);
   }
 
@@ -2408,7 +2402,6 @@ export class Game {
         this.fx.burst(this.tmp.set(...e.at), { count: 22, color: 0xffffff, speed: 4, life: 0.9, size: 1.1, grow: 1.6, up: 2 });
       }
     }
-    this.hud.setOnline(this.server.online - 1);
     this.boardTimer -= realDt;
     if (this.boardTimer <= 0) {
       this.boardTimer = 2;
@@ -3760,7 +3753,7 @@ export class Game {
         if (hud.actionBtn.classList.contains('on')) hand = { mode: 'point', el: hud.actionBtn };
         else if (/^Upgrade/.test(text)) hand = { mode: 'point', el: hud.upgradesBtn };
         else if (text.startsWith('Launch')) hand = { mode: 'point', el: hud.launchBtn };
-        else if (target) hand = { mode: 'walk', x: 0.3, y: 0.8 };
+        else if (target) hand = { mode: 'walk', x: 0.3, y: 0.62 }; // open ground, clear of the banner and the dock
         hud.coach(text, hand);
         return;
       }
