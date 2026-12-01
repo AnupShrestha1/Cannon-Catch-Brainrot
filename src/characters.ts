@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { RARITIES } from './config';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { makeCloud, softTexture } from './world';
+import { platform } from './platform';
 
 export interface CharacterRig {
   group: THREE.Group;
@@ -124,23 +125,44 @@ const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T 
   return o;
 };
 // Every shape is smooth and rounded: boxes have soft edges, balls and cylinders are finely divided, so the
-// cel shading reads as clean bands of light rather than facets.
+// cel shading reads as clean bands of light rather than facets. Small parts (eyes, pupils, studs) get fewer
+// divisions, since nobody sees the facets on a dot; phones get about half as many everywhere. A town full of
+// bots shows hundreds of these parts, so this is most of what a frame draws.
+let lowDetail: boolean | null = null;
+const low = () => (lowDetail ??= platform.isMobile);
+/** Divisions round a curve of radius r: up to `max`, fewer for small parts, about half on phones. */
+const around = (r: number, max: number, min: number) => {
+  const n = Math.min(max, Math.max(min, Math.round(r * 130)));
+  return low() ? Math.max(min, Math.round(n * 0.55)) : n;
+};
 const box = (w: number, h: number, d: number, m: THREE.Material) =>
   new THREE.Mesh(
-    cached(`box${w},${h},${d}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.24)),
+    cached(`box${w},${h},${d}`, () => new RoundedBoxGeometry(w, h, d, low() ? 2 : 3, Math.min(w, h, d) * 0.24)),
     m,
   );
 const ball = (r: number, m: THREE.Material, _detail = 1) =>
-  new THREE.Mesh(cached(`ball${r}`, () => new THREE.SphereGeometry(r, 28, 18)), m);
+  new THREE.Mesh(
+    cached(`ball${r}`, () => {
+      const w = around(r, 28, 8);
+      return new THREE.SphereGeometry(r, w, Math.max(6, Math.round(w * 0.64)));
+    }),
+    m,
+  );
 const cyl = (top: number, bottom: number, h: number, m: THREE.Material, seg = 10) =>
-  new THREE.Mesh(cached(`cyl${top},${bottom},${h},${seg}`, () => new THREE.CylinderGeometry(top, bottom, h, Math.max(20, seg * 2))), m);
+  new THREE.Mesh(
+    cached(`cyl${top},${bottom},${h},${seg}`, () => new THREE.CylinderGeometry(top, bottom, h, around(Math.max(top, bottom), Math.max(20, seg * 2), 8))),
+    m,
+  );
 const cone = (r: number, h: number, m: THREE.Material, seg = 8) =>
-  new THREE.Mesh(cached(`cone${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, Math.max(16, seg * 2))), m);
+  new THREE.Mesh(cached(`cone${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, around(r, Math.max(16, seg * 2), 8))), m);
 const ring = (r: number, tube: number, m: THREE.Material) =>
-  new THREE.Mesh(cached(`ring${r},${tube}`, () => new THREE.TorusGeometry(r, tube, 12, 32)), m);
+  new THREE.Mesh(cached(`ring${r},${tube}`, () => new THREE.TorusGeometry(r, tube, low() ? 8 : 12, around(r, 32, 12))), m);
 /** A capsule lying along x. */
 const pill = (r: number, len: number, m: THREE.Material) =>
-  new THREE.Mesh(cached(`pill${r},${len}`, () => new THREE.CapsuleGeometry(r, len, 8, 20).rotateZ(Math.PI / 2)), m);
+  new THREE.Mesh(
+    cached(`pill${r},${len}`, () => new THREE.CapsuleGeometry(r, len, low() ? 4 : 8, around(r, 20, 8)).rotateZ(Math.PI / 2)),
+    m,
+  );
 
 const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });

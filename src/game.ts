@@ -266,6 +266,9 @@ function segmentDistance(ax: number, ay: number, bx: number, by: number, cx: num
   return Math.hypot(ax + dx * t - cx, ay + dy * t - cy);
 }
 
+/** Phones: how near the player (metres) something must be to cast a shadow. */
+const SHADOW_NEAR = 30;
+
 /**
  * On a phone, with the game opened directly (not inside a portal's player, which has its own full-screen view),
  * goes full screen so the browser's address bar stops taking up the screen. Needs a tap; does nothing where the
@@ -325,6 +328,12 @@ export class Game {
   private state: State = 'aim';
   private time = 0;
   private lastFrame = 0;
+  /** Phones and tablets: drawn lighter, and kept smooth by the two helpers below (see keepSmooth). */
+  private readonly mobile = platform.isMobile;
+  /** Resolution that adapts to the phone's speed: the current pixel ratio, its ceiling, and the timing window. */
+  private res = { ratio: 1, max: 1, t: 0, frames: 0, good: 0 };
+  /** Seconds until the shadow casters are re-picked by distance (phones only). */
+  private shadowTimer = 0;
   /** When the game last advanced (frame or background tick), in performance.now() time. */
   private lastUpdate = 0;
 
@@ -469,7 +478,10 @@ export class Game {
       antialias: !mobile || window.devicePixelRatio < 2,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+    this.res.max = Math.min(window.devicePixelRatio, mobile ? 1.5 : 2);
+    // Phones start a notch lower and adapt from there.
+    this.res.ratio = mobile ? Math.min(this.res.max, 1.25) : this.res.max;
+    this.renderer.setPixelRatio(this.res.ratio);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     this.scene.background = this.sky;
@@ -693,10 +705,66 @@ export class Game {
       const room = this.menu?.stageRoom(this.drawnW, this.drawnH) ?? { x: 0, y: 0, w: this.drawnW, h: this.drawnH };
       this.menuScene.render(this.renderer, this.drawnW, this.drawnH, room);
     } else {
+      if (this.mobile) this.limitShadows(dt);
       this.renderer.render(this.scene, this.camera);
     }
+    if (this.mobile) this.keepSmooth(dt);
     requestAnimationFrame(this.frame);
   };
+
+  /**
+   * Phones: the resolution follows the frame rate. Over each 2-second window, slower than ~45 fps steps the
+   * pixel ratio down a notch (to 0.75 at the least); three windows in a row faster than ~60 fps step it back up.
+   */
+  private keepSmooth(dt: number): void {
+    const r = this.res;
+    r.t += dt;
+    r.frames++;
+    if (r.t < 2) return;
+    const ms = (r.t / r.frames) * 1000;
+    r.t = 0;
+    r.frames = 0;
+    let next = r.ratio;
+    if (ms > 22) {
+      r.good = 0;
+      next = Math.max(0.75, r.ratio - 0.25);
+    } else if (ms < 17.5 && ++r.good >= 3) {
+      r.good = 0;
+      next = Math.min(r.max, r.ratio + 0.25);
+    }
+    if (next === r.ratio) return;
+    r.ratio = next;
+    this.renderer.setPixelRatio(next);
+    this.resize();
+  }
+
+  /**
+   * Phones: only things within SHADOW_NEAR metres of the player cast shadows (the bots' bases alone have hundreds
+   * of parts), and the instanced scenery (trees, rocks, hedges) none. Re-picked a few times a second.
+   */
+  private limitShadows(dt: number): void {
+    this.shadowTimer -= dt;
+    if (this.shadowTimer > 0) return;
+    this.shadowTimer = 0.4;
+    const near2 = SHADOW_NEAR * SHADOW_NEAR;
+    const px = this.px;
+    const py = this.py;
+    const pz = this.pz;
+    this.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      // Remember what each part was made to do the first time it's seen.
+      if (o.userData.casts === undefined) o.userData.casts = o.castShadow && !(o instanceof THREE.InstancedMesh);
+      if (!o.userData.casts) {
+        o.castShadow = false;
+        return;
+      }
+      const e = o.matrixWorld.elements;
+      const dx = e[12] - px;
+      const dy = e[13] - py;
+      const dz = e[14] - pz;
+      o.castShadow = dx * dx + dy * dy + dz * dz < near2;
+    });
+  }
 
   private bindUi(): void {
     const hud = this.hud;
