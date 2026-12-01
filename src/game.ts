@@ -3854,9 +3854,9 @@ export class Game {
     return (this.eventOn('luckySpins') ? 1 : 0) + (this.save.boosts.lucky > 0 ? 1 : 0);
   }
 
-  /** Ads (and so ad rewards) only once the tutorial flights are done. */
+  /** Rewarded ads (the player's choice) once the tutorial flights are done; ad breaks wait longer (adsFromFlight). */
   private adsUnlocked(): boolean {
-    return this.save.flightNo >= TUTORIAL.adsFromFlight;
+    return this.save.flightNo >= TUTORIAL.rewardedFromFlight;
   }
 
   /** Whether the jetpack boost would add anything: not when the cannon already reaches this zone's ceiling. */

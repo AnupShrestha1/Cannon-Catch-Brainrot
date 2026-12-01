@@ -268,7 +268,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   Bag and Book with the first brainrot, Profile on flight 2, Upgrades and Emote on flight 3 (or as soon as the
   coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
   brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
-  BRAINROT!" banner. No ad breaks during the first two flights.
+  BRAINROT!" banner. No ad breaks during the first seven flights.
 - **New zones**: entering a zone on the way up shows its name and gem value; the first time ever, it's a
   big NEW ZONE banner with a sparkle and a moment of slow motion. The cannon's first levels climb fast
   (90 m at level 1, 155 m at level 6), so a good launch reaches Cloud Kingdom within the first few
@@ -540,7 +540,7 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   landing at the end of each flight. Never the same event twice in a row, and nothing at all while an ad plays.
 - **Ads.** `commercialBreak` only when heading back into play from a break, in Poki's order (gameplayStop →
   commercialBreak → gameplayStart): after each landing, before the player is back home, and when leaving the pause
-  screen, from the 3rd flight on (the first two are the tutorial). Poki's own timer decides whether an ad really plays; the game has no ad timer. While the break is pending
+  screen, only after the 7th flight, so the first minutes stay ad-free. Poki's own timer decides whether an ad really plays; the game has no ad timer. While the break is pending
   the game holds still and takes no keys; if an ad plays, all sound is muted until it ends. Gems from the flight
   are banked before the break. No purchases, no other ad systems.
 - **Rewarded ads** (`rewardedBreak`, CrazyGames' `requestAd('rewarded')`), only ever when the player taps a button
