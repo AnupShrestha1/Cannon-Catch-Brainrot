@@ -163,6 +163,16 @@ export class Hud {
 
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
+    // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
+    const dock = byId('dock');
+    const launchCol = byId('launchCol');
+    const measure = () => {
+      document.documentElement.style.setProperty('--dock-h', `${dock.offsetHeight}px`);
+      document.documentElement.style.setProperty('--launch-w', `${launchCol.offsetWidth}px`);
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(dock);
+    sizes.observe(launchCol);
     // Modals answer the keyboard and the backdrop too, so there's always a way out. Capture phase and
     // stopImmediatePropagation keep the key from also reaching the game (Space would launch).
     window.addEventListener(

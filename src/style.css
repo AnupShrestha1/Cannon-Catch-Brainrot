@@ -3700,8 +3700,9 @@ body:has(#shop:not(.hidden)) #hand {
 
 /* ---------------------------------------------------------------- phones upright: the bottom of the screen */
 
-/* Four rows, bottom up, so nothing shares space: (1) the action button beside LAUNCH, (2) the dock, (3) the
-   coach banner and prompt, (4) the feed. */
+/* Rows, bottom up, so nothing shares space: (1) the dock beside LAUNCH (wrapping upward onto a second row only
+   when it runs out of room), (2) the action button, centred, (3) the coach banner and prompt, (4) the feed.
+   --dock-h and --launch-w are measured by the HUD as they change. */
 @media (max-width: 640px) {
   #launchCol {
     right: max(12px, env(safe-area-inset-right));
@@ -3709,40 +3710,42 @@ body:has(#shop:not(.hidden)) #hand {
   }
 
   #launchBtn {
-    padding: 10px 18px 6px;
+    padding: 10px 12px 6px;
     font-size: var(--fs-2xl);
-  }
-
-  #actionBtn {
-    left: max(12px, env(safe-area-inset-left));
-    right: auto;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    transform: none;
-    max-width: calc(100vw - 196px);
-    padding: 8px 12px;
-    font-size: var(--fs-m);
-    line-height: 1.15;
-    white-space: normal;
-  }
-
-  #actionBtn:active {
-    transform: translateY(3px);
   }
 
   #dock {
     left: max(12px, env(safe-area-inset-left));
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px);
+    bottom: max(14px, env(safe-area-inset-bottom));
+    flex-wrap: wrap-reverse;
+    gap: 6px;
+    max-width: calc(100vw - 24px - var(--launch-w, 130px) - 10px);
+  }
+
+  #actionBtn {
+    left: 50%;
+    right: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + max(var(--dock-h, 62px), 62px) + 14px);
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    padding: 8px 14px;
+    font-size: var(--fs-m);
+    line-height: 1.15;
+  }
+
+  #actionBtn:active {
+    transform: translateX(-50%) translateY(3px);
   }
 
   #coach,
   #prompt {
     top: auto;
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px + 72px);
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + max(var(--dock-h, 62px), 62px) + 14px + 64px);
     max-width: calc(100vw - 24px);
   }
 
   #feed {
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px + 72px + 82px);
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + max(var(--dock-h, 62px), 62px) + 14px + 64px + 82px);
   }
 
   #exitBtn {
