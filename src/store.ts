@@ -174,9 +174,39 @@ export function loadSave(): Save {
   return save;
 }
 
+/**
+ * Two tabs of the game on one device share one save, and each would overwrite the other's progress. The tab in
+ * use wins: a tab claims the save when it opens, comes to the front or is touched, and any other open tab is then
+ * "stale": it never writes again, so an older copy left open can't overwrite newer progress.
+ */
+let staleTab = false;
+const tabId = Math.random().toString(36).slice(2);
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ccb-save') : null;
+let lastClaim = 0;
+
+/** This tab is the one being played: tells any other open tab of the game to stop saving. */
+export function claimSave(): void {
+  if (!channel || staleTab || ephemeral) return;
+  const now = Date.now();
+  if (now - lastClaim < 2000) return;
+  lastClaim = now;
+  channel.postMessage({ active: tabId, at: now });
+}
+
+/** Calls `onStale` (once) when another tab of the game claims the save. */
+export function watchOtherTabs(onStale: () => void): void {
+  channel?.addEventListener('message', (e: MessageEvent<{ active?: string; at?: number }>) => {
+    if (!e.data?.active || e.data.active === tabId || staleTab || ephemeral) return;
+    // Two tabs opening at once both claim: only the later claim counts.
+    if ((e.data.at ?? 0) < lastClaim) return;
+    staleTab = true;
+    onStale();
+  });
+}
+
 export function writeSave(save: Save): void {
   save.lastSeen = Date.now();
-  if (ephemeral) return;
+  if (ephemeral || staleTab) return;
   try {
     (backend ?? localStorage).setItem(KEY, JSON.stringify(save));
   } catch {

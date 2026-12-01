@@ -583,6 +583,11 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
 - **Ad blockers and incognito.** Without the SDK (blocked) or when its init fails, the game runs normally with no
   ad breaks and no messages. Both cases were played through (load, flight, landing, pause) with the SDK script
   blocked and with an SDK whose init fails. Saves are in localStorage behind try/catch (Poki syncs it for logged-in players).
+- **When progress saves:** every 3 seconds of play, straight away after anything that matters (a pull, a
+  purchase, a claim, a merge, a landing), and when the page is hidden or closed. Two tabs of the game on one
+  device share one save, so the tab in use claims it (on opening, coming to the front, or a touch) and any other
+  open tab stops saving and shows "Playing in another tab" with a Reload button, so an old copy left open can
+  never overwrite newer progress.
 - **No external requests** besides the SDK: fonts, models and sounds are all in the build. No chat, no external
   links, no login, no tracking. The tuning panel isn't in either build.
 - **Screens.** No overlaps or anything off-screen at Poki's 640×360, 836×470 and 1031×580, phones upright and on
