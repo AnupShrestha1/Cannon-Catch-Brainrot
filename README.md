@@ -501,7 +501,10 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
 - Brainrots are cel-shaded with a dark outline, round cartoon eyes with a shine, and a smile. On display
   they bounce gently, and land with a squash when placed.
 - The world around the base has a gradient sky with a sun, sun shadows, swaying trees, mountains, a
-  windmill, a cottage, a pond, lanterns, bunting and butterflies.
+  windmill, a cottage, a pond, lanterns, bunting and butterflies. Beyond it lies countryside made to read
+  from the air on the way down: patchwork crop fields with ploughed rows, hedges and hay bales, dirt roads
+  leading out of town, a winding river with a wooden bridge, a lake, little woods, and farms with a red barn,
+  a farmhouse and a silo (`src/countryside.ts`; seeded, and merged into a few meshes).
 
 ## CrazyGames
 
@@ -677,6 +680,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/menu.ts` | The landing menu for returning players: logo, nameplate, PLAY, the Collection and Customize tiles, sound and music |
 | `src/menuScene.ts` | The landing menu's stage: a floating sky island with the player, the cannon and their best brainrots, framed into the menu's free room |
 | `src/scenery.ts` | Sky dome, ground, hills, mountains, swaying trees, ground cover, windmill, pond, butterflies, the leaderboards |
+| `src/countryside.ts` | The land seen from the air: fields, hedges, hay, roads, the river and bridge, the lake, farms |
 | `src/fx.ts` | Particle bursts and wind streaks |
 | `src/hud.ts` | HTML overlay: wallet and gems, altitude, run gems, meters, dock, shop, modals, level-up buttons, tuning panel |
 | `src/icons.ts` | Brainrot portraits for cards, rendered from the 3D models |
