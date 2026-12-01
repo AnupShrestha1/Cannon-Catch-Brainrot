@@ -94,7 +94,6 @@ export class Hud {
   iconFor: (name: string, rarity: number) => string = () => '';
   readonly launchBtn = byId<HTMLButtonElement>('launchBtn');
   readonly exitBtn = byId<HTMLButtonElement>('exitBtn');
-  readonly giftBtn = byId<HTMLButtonElement>('giftBtn');
   readonly tunePanel = byId('tune');
   onBuy: (item: ShopItem) => void = () => {};
   onAction: () => void = () => {};
@@ -164,7 +163,7 @@ export class Hud {
   private modalTitle = byId('modalTitle');
   private modalBody = byId('modalBody');
   private modalButtons = byId('modalButtons');
-  private last = { alt: -1, zone: '', best: -1, stack: '', prompt: '', coins: '', income: -1, gems: '', pack: -1, gift: '', shop: '' };
+  private last = { alt: -1, zone: '', best: -1, stack: '', prompt: '', coins: '', income: -1, gems: '', pack: -1, shop: '' };
 
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
@@ -403,7 +402,7 @@ export class Hud {
    * New players see a button only once it's useful (Poki: reveal actions gradually, don't front-load them).
    * A button that appears mid-game pops in so it's noticed.
    */
-  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; gift: boolean; free: boolean }): void {
+  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; free: boolean }): void {
     const els: [HTMLElement, boolean][] = [
       [this.freeBtn, on.free],
       [this.backpackBtn, on.backpack],
@@ -411,7 +410,6 @@ export class Hud {
       [this.upgradesBtn, on.upgrades],
       [this.emoteBtn, on.emote],
       [this.profileBtn, on.profile],
-      [this.giftBtn, on.gift],
     ];
     for (const [el, show] of els) {
       const was = this.unlocked.get(el);
@@ -477,21 +475,6 @@ export class Hud {
     this.heightKey = key;
     this.heightOffer.classList.toggle('hidden', text === null);
     if (text !== null) (this.heightOffer.querySelector('.ho-tx') as HTMLElement).textContent = text;
-  }
-
-  /** secondsLeft: null hides the gift, 0 or less makes it claimable. */
-  setGift(secondsLeft: number | null): void {
-    let text = '';
-    if (secondsLeft !== null) {
-      const s = Math.max(0, Math.ceil(secondsLeft));
-      text = s === 0 ? 'Claim gift!' : `Gift in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    }
-    if (text === this.last.gift) return;
-    this.last.gift = text;
-    this.giftBtn.textContent = text;
-    const ready = text === 'Claim gift!';
-    this.giftBtn.disabled = !ready;
-    this.giftBtn.classList.toggle('ready', ready);
   }
 
   setFlight(n: number): void {

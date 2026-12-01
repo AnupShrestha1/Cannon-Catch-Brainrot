@@ -357,26 +357,6 @@ export const ECONOMY = {
  */
 export const LEVELS = { max: 10, incomeBonus: 0.25, xpFirstSeconds: 30, xpGrowth: 1.6, slotCost: 80, costGrowth: 2.1 };
 
-export interface Gift {
-  /** Seconds of play in this session before it can be claimed. */
-  at: number;
-  /** Gems it gives. */
-  gems: number;
-  /** Seconds of current income it pays in coins (0 for none), at least GIFT_COINS.min when it pays coins. */
-  incomeSeconds: number;
-}
-
-/** Session gifts, in order. */
-export const GIFTS: Gift[] = [
-  // At 2 minutes: two more pulls, to keep a new player going.
-  { at: 120, gems: 20, incomeSeconds: 0 },
-  { at: 300, gems: 30, incomeSeconds: 60 },
-  { at: 600, gems: 50, incomeSeconds: 120 },
-  { at: 1200, gems: 100, incomeSeconds: 120 },
-  { at: 2400, gems: 200, incomeSeconds: 240 },
-];
-export const GIFT_COINS = { min: 100 };
-
 /**
  * Rewards for watching an ad, always the player's choice (the Free tile). Timed boosts last `boostSeconds` of play
  * and watching again while one runs adds the same again, up to `boostCap`. The height boost lasts `heightFlights`

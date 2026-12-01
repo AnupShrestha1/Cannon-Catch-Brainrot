@@ -47,8 +47,6 @@ import {
   FLIGHT,
   GACHA,
   GEMS,
-  GIFTS,
-  GIFT_COINS,
   HAZARD_SPACING,
   LEVELS,
   MAX_ZONE,
@@ -415,7 +413,6 @@ export class Game {
   private bounces = 0;
   private spin = 0;
   private sessionT = 0;
-  private giftIndex = 0;
   private saveTimer = 3;
   private shopTimer = 0;
   /** Seconds toward the next once-a-second income tick. */
@@ -711,7 +708,6 @@ export class Game {
     onClick(hud.launchBtn, () => {
       if (this.state === 'home') this.startBoarding();
     });
-    onClick(hud.giftBtn, () => this.claimGift());
     onClick(hud.freeBtn, () => this.openRewards());
     onClick(hud.heightOffer, () => this.claimBoost('height'));
     onClick(hud.bookBtn, () => this.openBook());
@@ -3015,8 +3011,6 @@ export class Game {
         if (this.rewardsTimer <= 0) this.renderRewards();
       }
     }
-    const next = GIFTS[this.giftIndex]?.at;
-    this.hud.setGift(next === undefined ? null : next - this.sessionT);
     this.saveTimer -= realDt;
     if (this.saveTimer <= 0) {
       this.saveTimer = 3;
@@ -3027,20 +3021,6 @@ export class Game {
       this.shopTimer = 0.25;
       this.refreshShop();
     }
-  }
-
-  /** A session gift: gems, coins or both. */
-  private claimGift(): void {
-    const gift = GIFTS[this.giftIndex];
-    if (!gift || this.sessionT < gift.at) return;
-    this.giftIndex++;
-    const coins = gift.incomeSeconds > 0 ? Math.max(GIFT_COINS.min, Math.round(incomePerSecond(this.save) * gift.incomeSeconds)) : 0;
-    this.save.coins += coins;
-    this.save.gems += gift.gems;
-    const parts = [gift.gems ? `+${gift.gems} gems` : '', coins ? `+${formatCoins(coins)} coins` : ''].filter(Boolean);
-    this.hud.toast(`Gift! ${parts.join(' ')}`, 'gold');
-    this.sfx.ding();
-    writeSave(this.save);
   }
 
   private refreshShop(): void {
@@ -3680,7 +3660,6 @@ export class Game {
       upgrades: sv.flightNo >= 3 || sv.cannon > 1 || upgradeHint || this.hasHint('upgrade'),
       emote: sv.flightNo >= 3,
       profile: sv.flightNo >= 2,
-      gift: sv.flightNo >= 1,
       free: this.adsUnlocked(),
     });
     this.hud.setFreeDot(this.adsUnlocked() && this.freeReady());

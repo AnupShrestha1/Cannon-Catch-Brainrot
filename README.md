@@ -264,9 +264,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
   never covers the banner: when the button sits right under it, the hand taps the button's end instead.
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
-  cannon, the wallet and the sound, music and pause buttons. The gift timer appears after the first flight,
-  Bag and Book with the first brainrot, Profile on flight 2, Upgrades and Emote on flight 3 (or as soon as the
-  coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
+  cannon, the wallet and the sound, music and pause buttons; Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
+  gift and boosts) and Upgrades and Emote on flight 3 (or as soon as the coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
   brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
   BRAINROT!" banner. No ad breaks during the first seven flights.
 - **New zones**: entering a zone on the way up shows its name and gem value; the first time ever, it's a
@@ -417,9 +416,6 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   the column starts right of Poki's pill. New players never see it: they land straight in the tutorial at the
   cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and the
   portal's gameplay start fires on PLAY.
-- Session gifts: 20 gems at 2 minutes (two more pulls, to keep a new player going), then 30 gems and a
-  minute of income at 5 minutes, 50 gems and 2 minutes at 10, 100 gems (a Super pull) and 2 minutes at
-  20, and 200 gems and 4 minutes at 40.
 - **Voices**: when a Rare or better is revealed, it sings its name in a generated babble (like the
   gibberish voices in cosy games), built from the syllables of its name with its own pitch and rhythm;
   rarer ones sing lower and longer with an echo. Brainrots no longer call out from the base while idle.
