@@ -105,7 +105,7 @@ import { PauseMenu } from './pause';
 import { BOOK_ZONES, DAILY, bookEntries, dailyCoins, dailyStatus, dayKey, OFFLINE, offlineCapHours, offlineEarnings, zoneComplete } from './meta';
 import { PORTAL, platform } from './platform';
 import { LORE } from './lore';
-import { clearSave, loadSave, writeSave, type Owned, type PadSlot, type Save } from './store';
+import { claimSave, clearSave, loadSave, watchOtherTabs, writeSave, type Owned, type PadSlot, type Save } from './store';
 import {
   BARREL_Y,
   buildEnv,
@@ -568,6 +568,30 @@ export class Game {
     } else {
       this.boardCannon();
     }
+    // Two tabs of the game would overwrite each other's progress: the tab in use claims the save (on opening,
+    // coming to the front, or a touch), and any other one stops and offers to reload with the newer save.
+    claimSave();
+    window.addEventListener('focus', claimSave);
+    window.addEventListener('pointerdown', claimSave, true);
+    window.addEventListener('keydown', claimSave, true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') claimSave();
+    });
+    watchOtherTabs(() => {
+      this.otherTab = true;
+      this.hud.showModal('Playing in another tab', [document.createTextNode('Your game is open in another tab or window, and that one is saving your progress now. Reload here to carry on with it.')], [
+        { label: 'Reload here', primary: true, action: () => location.reload() },
+      ]);
+    });
+    // Progress also saves when the page is hidden or closed (switching apps, closing the tab), not just every
+    // few seconds.
+    const saveNow = () => {
+      if (!this.otherTab) writeSave(this.save);
+    };
+    window.addEventListener('pagehide', saveNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveNow();
+    });
     // Returning players get the landing menu first (one click to play); new players land straight in the
     // tutorial, as CrazyGames asks.
     if (this.save.flightNo > 0) this.openMenu();
@@ -969,8 +993,11 @@ export class Game {
 
   /** The game doesn't run: paused, in an ad break, or stopped by a test. Time doesn't catch up afterwards. */
   private get frozen(): boolean {
-    return this.debugPaused || this.paused || this.breakPending;
+    return this.debugPaused || this.paused || this.breakPending || this.otherTab;
   }
+
+  /** The game was saved from another tab: this one stops (and stops saving) until it's reloaded. */
+  private otherTab = false;
 
   /** What the flight joystick ring shows (it only moves sideways). */
   private flightStick = { active: true, originX: 0, originY: 0, x: 0, y: 0 };
