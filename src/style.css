@@ -1737,19 +1737,21 @@ body.mobile .hint {
   }
 }
 
+/* A highlighted tile glows and swells a touch in place: it doesn't hop, so it never rides into the row above. */
 @keyframes tile-pulse {
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: scale(1);
     box-shadow:
       0 4px 0 var(--ink),
       inset 0 3px 0 rgba(255, 255, 255, 0.55);
   }
   50% {
-    transform: translateY(-6px) scale(1.06);
+    transform: scale(1.05);
     box-shadow:
-      0 7px 0 var(--ink),
-      0 0 22px #fff,
+      0 4px 0 var(--ink),
+      0 0 0 3px #fff,
+      0 0 18px 4px #fff,
       inset 0 3px 0 rgba(255, 255, 255, 0.55);
   }
 }
