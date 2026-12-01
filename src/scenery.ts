@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { addCountryside, carve, groveSpots, occupied, waterDist } from './countryside';
 import { BOARDS, TOWN } from './layout';
+import { platform } from './platform';
 
 const lambert = (color: number, extra: THREE.MeshLambertMaterialParameters = {}) =>
   new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
@@ -131,7 +132,9 @@ export function addScenery(scene: THREE.Scene): Scenery {
   };
 
   // Ground: soft patches of greens and a warmer yellow-green, flat near the play area.
-  const ground = new THREE.PlaneGeometry(1000, 1000, 180, 180);
+  // Phones get a coarser ground (a third of the triangles); the far hills don't need the detail.
+  const segments = platform.isMobile ? 110 : 180;
+  const ground = new THREE.PlaneGeometry(1000, 1000, segments, segments);
   ground.rotateX(-Math.PI / 2);
   const pos = ground.attributes.position;
   const colors = new Float32Array(pos.count * 3);

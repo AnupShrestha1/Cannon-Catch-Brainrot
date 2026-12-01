@@ -296,6 +296,8 @@ export const platform = {
    * info for this rather than touch detection; elsewhere a coarse pointer (a finger) stands in.
    */
   get isMobile(): boolean {
+    // Dev only: ?phone forces the phone path (layout, lighter drawing) for testing on a desktop.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('phone')) return true;
     const type = crazy?.user?.systemInfo?.device?.type;
     if (type) return type !== 'desktop';
     return matchMedia('(pointer: coarse)').matches;
