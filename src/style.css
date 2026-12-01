@@ -3685,9 +3685,10 @@ body:has(#shop:not(.hidden)) #hand {
   }
 }
 
-@media (max-height: 480px) {
-  /* Phones on their side: five across, two rows. The heading and button shrink, and each card drops its
-     "In backpack" line so the picture keeps its room. */
+@media (max-height: 600px) {
+  /* Phones on their side (many are 500-560 px tall, not just under 480), and short windows: five across, two
+     rows. The heading and button shrink, and each card drops its "In backpack" line so the picture keeps its
+     room. */
   #cardReveal {
     gap: 8px;
     padding: 8px;
@@ -3739,7 +3740,7 @@ body:has(#shop:not(.hidden)) #hand {
   font-size: 0.9em;
 }
 
-@media (max-height: 480px) {
+@media (max-height: 600px) {
   .tc-top {
     flex-direction: column;
     align-items: stretch;
@@ -3749,7 +3750,7 @@ body:has(#shop:not(.hidden)) #hand {
 
 /* The tutorial hand is placed in code at a screen point, so it isn't zoomed with the HUD; on short screens it
    scales down around its fingertip (the element's own point) instead. */
-@media (max-height: 500px) {
+@media (max-height: 560px) {
   #hand {
     scale: 0.68;
   }
@@ -3782,7 +3783,7 @@ body:has(#shop:not(.hidden)) #hand {
    shrink together, so they keep their spacing instead of piling into each other. The play view stays full
    size. (Things placed in code at screen points, like the slot buttons and the tutorial hand, aren't
    zoomed.) */
-@media (max-height: 500px) {
+@media (max-height: 560px) {
   #topLeft,
   #corner,
   #dock,
@@ -4098,7 +4099,7 @@ body:has(#shop:not(.hidden)) #hand {
   }
 }
 
-@media (max-height: 500px) {
+@media (max-height: 560px) {
   .goal-card {
     zoom: 0.75;
   }
@@ -5212,7 +5213,7 @@ body.mobile .mplay-key {
   font: 400 var(--fs-m) / 1.2 var(--display);
 }
 
-@media (max-height: 520px) {
+@media (max-height: 560px) {
   /* Two columns on short screens: title, RESUME and the switches on the left, controls and About on the right. */
   .pause-card {
     display: grid;
@@ -5753,5 +5754,35 @@ body.mobile .mplay-key {
 @supports (height: 100dvh) {
   :root {
     --vh: 100dvh;
+  }
+}
+
+/* A brainrot's page on short, wide screens (phones on their side): card, stats and story side by side, so the
+   story shows without scrolling. */
+@media (max-height: 560px) and (min-width: 641px) {
+  #modal .panel:has(.rot-page) {
+    width: min(860px, 96vw);
+  }
+
+  .rot-page {
+    grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 1.3fr);
+  }
+
+  .rot-page .card.big {
+    width: 120px;
+  }
+
+  .rot-page .card.big .swatch {
+    width: 92px;
+    height: 92px;
+  }
+
+  .rot-story {
+    grid-column: auto;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: var(--fs-s);
   }
 }
