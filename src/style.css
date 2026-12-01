@@ -32,7 +32,7 @@
   /* The outline every bit of display text wears. */
   --stroke:
     3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 2px 2px 0 var(--ink),
-    -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 5px 0 var(--ink);
+    -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 4px 0 var(--ink);
   --stroke-thin:
     2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 1px 1px 0 var(--ink),
     -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink), 0 3px 0 var(--ink);
@@ -98,7 +98,7 @@ button {
   border: 3px solid var(--ink);
   border-radius: 14px;
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     inset 0 2px 0 rgba(255, 255, 255, 0.7);
   cursor: pointer;
   pointer-events: auto;
@@ -110,7 +110,7 @@ button:hover {
 }
 
 button:active {
-  transform: translateY(3px);
+  transform: translateY(2px);
   box-shadow:
     0 1px 0 var(--ink),
     inset 0 2px 0 rgba(255, 255, 255, 0.7);
@@ -204,7 +204,7 @@ button.primary,
   border: 4px solid var(--ink);
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
 }
 
@@ -322,7 +322,7 @@ button.primary,
   border: 3px solid var(--ink);
   border-radius: 999px;
   background: linear-gradient(180deg, #ffffff, #e9f6ff);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
   font-size: var(--fs-l);
   font-weight: 700;
@@ -437,7 +437,7 @@ button.primary,
   border: 4px solid var(--ink);
   border-radius: 18px;
   background: linear-gradient(90deg, rgba(29, 22, 64, 0.7), rgba(29, 22, 64, 0.45));
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 #charge .band {
@@ -647,7 +647,7 @@ button.primary,
   border-width: 5px;
   border-radius: 50%;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.6);
   color: #fff;
   font-size: var(--fs-xl);
@@ -703,7 +703,7 @@ button.primary,
   border-width: 4px;
   border-radius: 22px;
   box-shadow:
-    0 5px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.55);
   color: #fff;
   font-size: var(--fs-s);
@@ -807,7 +807,7 @@ button.primary,
   border-width: 4px;
   border-radius: 22px;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.6);
   --c: #3ccf5a;
   --hi: #a0f5ad;
@@ -847,7 +847,7 @@ button.primary,
   border-width: 4px;
   border-radius: 18px;
   box-shadow:
-    0 5px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.6);
   font-size: var(--fs-xl);
 }
@@ -968,7 +968,7 @@ button.primary,
     radial-gradient(circle at 12px 12px, rgba(63, 182, 255, 0.08) 2px, transparent 2.5px) 0 0 / 22px 22px,
     linear-gradient(180deg, #ffffff, #eaf6ff);
   box-shadow:
-    0 10px 0 var(--ink),
+    0 7px 0 var(--ink),
     0 24px 50px rgba(0, 0, 0, 0.3);
   color: var(--ink);
   text-align: center;
@@ -1101,14 +1101,14 @@ button.primary,
   border: 4px solid var(--ink);
   border-radius: 22px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #fff) 0%, #fff 72%);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
   animation: card-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
 }
 
 .card.rare {
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     0 0 22px var(--c);
 }
 
@@ -1199,7 +1199,7 @@ button.primary,
 .card.pulled {
   animation: pull-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     0 0 26px var(--c);
 }
 
@@ -1570,7 +1570,7 @@ button.primary,
   padding: 12px 14px;
   border: 4px solid var(--ink);
   border-radius: 22px;
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   background: var(--paper);
   color: var(--ink);
   font-size: var(--fs-s);
@@ -1742,13 +1742,13 @@ body.mobile .hint {
   100% {
     transform: translateY(0) scale(1);
     box-shadow:
-      0 5px 0 var(--ink),
+      0 4px 0 var(--ink),
       inset 0 3px 0 rgba(255, 255, 255, 0.55);
   }
   50% {
     transform: translateY(-6px) scale(1.06);
     box-shadow:
-      0 11px 0 var(--ink),
+      0 7px 0 var(--ink),
       0 0 22px #fff,
       inset 0 3px 0 rgba(255, 255, 255, 0.55);
   }
@@ -1758,7 +1758,7 @@ body.mobile .hint {
   50% {
     filter: brightness(1.15);
     box-shadow:
-      0 4px 0 var(--ink),
+      0 3px 0 var(--ink),
       0 0 16px #b9ffcb;
   }
 }
@@ -1952,7 +1952,7 @@ body.mobile .hint {
   overflow: hidden;
   border: 4px solid var(--ink);
   border-radius: 14px;
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -1997,7 +1997,7 @@ body.mobile .hint {
    the global .hint rule (small grey helper text) would make these cards 60% transparent. */
 .tcard.tease .tcard-back {
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 26px 6px var(--c);
   animation: wobble 1.4s ease-in-out 0.6s infinite;
 }
@@ -2135,7 +2135,7 @@ body.mobile .hint {
 /* A glow around the face, as a shadow rather than a filter on the card (a filter would flatten the 3D flip). */
 .tcard.holo .tcard-front {
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 22px 4px var(--c);
 }
 
@@ -2291,7 +2291,7 @@ body.mobile .hint {
   border-radius: 22px;
   background: linear-gradient(180deg, #fff6b8, #ffd23f 55%, #f5b400);
   box-shadow:
-    0 7px 0 var(--ink),
+    0 5px 0 var(--ink),
     0 0 0 6px rgba(255, 255, 255, 0.55),
     0 12px 30px rgba(0, 0, 0, 0.35);
   color: var(--ink);
@@ -2411,7 +2411,7 @@ body.mobile .hint {
   border: 4px solid var(--ink);
   border-radius: 10px;
   background: linear-gradient(180deg, #fff, #dfe6f2);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
   font-family: var(--display);
   font-size: var(--fs-l);
@@ -2575,7 +2575,7 @@ body.mobile .hint {
   70%,
   100% {
     transform: none;
-    box-shadow: 0 4px 0 var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
     background: linear-gradient(180deg, #fff, #dfe6f2);
   }
   15% {
@@ -2598,7 +2598,7 @@ body.mobile .hint {
 
 .tcard.charging .tcard-back {
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 40px 16px var(--c),
     0 0 90px 30px var(--c);
   filter: brightness(1.35);
@@ -2681,7 +2681,7 @@ body.mobile .hint {
   color: transparent;
   text-shadow: none;
   -webkit-text-stroke: 3px var(--ink);
-  filter: drop-shadow(0 5px 0 var(--ink)) drop-shadow(0 0 24px #ff3b3b);
+  filter: drop-shadow(0 4px 0 var(--ink)) drop-shadow(0 0 24px #ff3b3b);
   animation:
     banner 2.2s cubic-bezier(0.2, 1.6, 0.4, 1) forwards,
     rainbow 1s linear infinite;
@@ -2696,7 +2696,7 @@ body.mobile .hint {
   border-image: linear-gradient(135deg, #ff4d4d, #ffc21a, #3ccf5a, #2f7dff, #a64dff) 1;
   border-radius: 14px;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 28px 6px #ff3b3b;
 }
 
@@ -2844,7 +2844,7 @@ body.chute-alarm::after {
   /* Grows toward the middle of the screen, not off its corner. */
   transform-origin: 75% 75%;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 0 6px #fff,
     0 0 36px 14px rgba(255, 60, 90, 0.9);
   z-index: 5;
@@ -2958,7 +2958,7 @@ body.chute-alarm::after {
   background-clip: text;
   color: transparent;
   -webkit-text-stroke: 4px var(--ink);
-  filter: drop-shadow(0 8px 0 var(--ink)) drop-shadow(0 0 40px #ffb000);
+  filter: drop-shadow(0 5px 0 var(--ink)) drop-shadow(0 0 40px #ffb000);
   animation:
     grand-slam 0.9s cubic-bezier(0.2, 1.7, 0.4, 1) both,
     rainbow 1.2s linear infinite;
@@ -3119,7 +3119,7 @@ body.chute-alarm::after {
   border-width: 3px;
   border-radius: 18px;
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     inset 0 2px 0 rgba(255, 255, 255, 0.6);
   color: #fff;
   font-size: var(--fs-ml);
@@ -3348,7 +3348,7 @@ body.chute-alarm::after {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 6px 0 var(--ink));
+  filter: drop-shadow(0 4px 0 var(--ink));
 }
 
 .ew-wedge {
@@ -3884,7 +3884,7 @@ body:has(#shop:not(.hidden)) #hand {
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(29, 22, 64, 0.92), rgba(29, 22, 64, 0.82));
   box-shadow:
-    0 5px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 0 0 3px var(--gc);
   text-align: center;
   transform: translateX(-50%);
@@ -4190,7 +4190,7 @@ body.menu-open #modal {
   border: 4px solid var(--ink);
   border-radius: 22px;
   background: var(--paper);
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .mplate-badge {
@@ -4301,7 +4301,7 @@ body.menu-open #modal {
   border-width: 5px;
   border-radius: 28px;
   box-shadow:
-    0 7px 0 var(--ink),
+    0 5px 0 var(--ink),
     inset 0 4px 0 rgba(255, 255, 255, 0.55);
   color: #fff;
   text-align: left;
@@ -4327,7 +4327,7 @@ body.menu-open #modal {
 }
 
 .mplay:active {
-  transform: translateY(5px);
+  transform: translateY(3px);
   box-shadow:
     0 2px 0 var(--ink),
     inset 0 4px 0 rgba(255, 255, 255, 0.55);
@@ -4375,8 +4375,8 @@ body.menu-open #modal {
   font-size: var(--fs-6xl);
   letter-spacing: 0.02em;
   text-shadow:
-    4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
-    -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 7px 0 var(--ink);
+    4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
+    -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 5px 0 var(--ink);
 }
 
 .mplay-key {
@@ -4406,7 +4406,7 @@ body.mobile .mplay-key {
   border-width: 4px;
   border-radius: 20px;
   box-shadow:
-    0 5px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.55);
   color: #fff;
   text-align: left;
@@ -4418,7 +4418,7 @@ body.mobile .mplay-key {
 }
 
 .mtile:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow:
     0 1px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.55);
@@ -4501,7 +4501,7 @@ body.mobile .mplay-key {
   border: 4px solid var(--ink);
   border-radius: 22px;
   background: var(--paper);
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   transform-origin: calc(100% - 26px) 0;
   animation: msettings-in 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
@@ -4967,7 +4967,7 @@ body.mobile .mplay-key {
   border-width: 4px;
   border-radius: 22px;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.6);
   color: #fff;
   font-size: var(--fs-4xl);
@@ -5013,7 +5013,7 @@ body.mobile .mplay-key {
   border: 3px solid var(--ink);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
   font: 600 var(--fs-s) / 1.3 var(--body);
 }
@@ -5038,7 +5038,7 @@ body.mobile .mplay-key {
   border: 3px solid var(--ink);
   border-radius: 16px;
   background: rgba(255, 253, 246, 0.92);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
   font: 500 var(--fs-s) / 1.4 var(--body);
 }
@@ -5236,7 +5236,7 @@ body.mobile .mplay-key {
   border-width: 3px;
   border-radius: 16px;
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.55);
   --c: #ff7a2f;
   --hi: #ffc08f;
@@ -5346,7 +5346,7 @@ body.mobile .mplay-key {
   border-width: 3px;
   border-radius: 14px;
   box-shadow:
-    0 4px 0 var(--ink),
+    0 3px 0 var(--ink),
     inset 0 3px 0 rgba(255, 255, 255, 0.55);
   color: #fff;
   font: 400 var(--fs-m) / 1 var(--display);
@@ -5404,7 +5404,7 @@ body.mobile .mplay-key {
   background:
     radial-gradient(circle at 50% 0%, rgba(255, 233, 138, 0.9), rgba(255, 233, 138, 0) 60%),
     linear-gradient(180deg, #fff8e0, #ffffff);
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   text-align: center;
 }
 
@@ -5451,7 +5451,7 @@ body.mobile .mplay-key {
   border-width: 4px;
   border-radius: 20px;
   box-shadow:
-    0 6px 0 var(--ink),
+    0 4px 0 var(--ink),
     0 0 18px 4px rgba(255, 190, 40, 0.65),
     inset 0 4px 0 rgba(255, 255, 255, 0.7);
   color: #fff;
@@ -5521,7 +5521,7 @@ body.mobile .mplay-key {
   padding: 12px 22px 10px;
   border: 4px solid var(--ink);
   border-radius: 18px;
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   color: #fff;
   font: 400 var(--fs-xl) / 1 var(--display);
   text-decoration: none;
