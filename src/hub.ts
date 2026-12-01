@@ -102,6 +102,9 @@ function makeSign(): Sign {
   };
 }
 
+/** How near (metres) the player has to be for a machine's odds board to show. */
+const ODDS_NEAR = 6;
+
 /** A machine's odds: each rarity it can give and its chance, in that rarity's colour, on a dark board. */
 function makeOddsBoard(tier: GachaTier): THREE.Sprite {
   const lines = tier.odds;
@@ -273,6 +276,8 @@ interface Machine {
   lock: THREE.Group;
   sign: Sign;
   signKey: string;
+  /** The odds board beside it: shown only when the player is near, so the row of machines isn't a wall of text. */
+  odds: THREE.Sprite;
   pads: [PullPadView, PullPadView];
   locked: boolean | null;
   /** Seconds into the current pull, and how long it lasts; spinT < 0 when idle. */
@@ -402,7 +407,12 @@ export class Hub {
   }
 
   update(time: number, dt: number, best: number, gems: number, px: number, pz: number): void {
-    for (const m of this.machines) this.updateMachine(m, time, dt, best, gems, px, pz);
+    // Of the locked machines only the next one keeps its sign (the next goal); the rest just wear their padlock.
+    const next = this.machines.find((m) => best < m.tier.unlockBest);
+    for (const m of this.machines) {
+      m.sign.sprite.visible = best >= m.tier.unlockBest || m === next;
+      this.updateMachine(m, time, dt, best, gems, px, pz);
+    }
     this.animateCauldron(time, dt);
     this.animateKeeper(time, dt, px, pz);
     this.animateFountain(time);
@@ -942,6 +952,7 @@ export class Hub {
     // The odds, on a little board beside the machine.
     const odds = makeOddsBoard(tier);
     odds.position.set(-2.45, 2.3, 0.6);
+    odds.material.opacity = 0;
     group.add(odds);
     this.group.add(group);
     const color = new THREE.Color(tier.color).getHex();
@@ -959,6 +970,7 @@ export class Hub {
       lock,
       sign,
       signKey: '',
+      odds,
       pads,
       locked: null,
       spinT: -1,
@@ -1032,6 +1044,13 @@ export class Hub {
         m.sign.draw(tier.short, `${formatCoins(tier.cost)} gems a pull`, color, false);
       }
     }
+    // The odds board fades in as the player walks up (within ODDS_NEAR) and out again as they leave.
+    const d = Math.hypot(px - m.group.position.x, pz - m.group.position.z);
+    const want = d < ODDS_NEAR ? 1 : d > ODDS_NEAR + 3 ? 0 : 1 - (d - ODDS_NEAR) / 3;
+    const om = m.odds.material;
+    om.opacity += (want - om.opacity) * Math.min(1, dt * 8);
+    m.odds.visible = om.opacity > 0.02;
+
     // The padlock bobs on its chain, and on unlock shakes (anticipation), then flies up spinning and shrinks.
     if (m.unlockT >= 0) {
       m.unlockT += dt;
