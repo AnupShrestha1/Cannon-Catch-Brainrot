@@ -4118,10 +4118,9 @@ export class Game {
    */
   private watchAd(size: 'small' | 'medium' | 'large', grant: () => void): void {
     if (this.adBusy || this.breakPending) return;
-    if (!platform.rewardedAvailable) {
-      this.hud.toast("Ads aren't available right now. Try again later!", 'bad small');
-      return;
-    }
+    // Reward buttons only show while ads can play; if that changed in the meantime, nothing happens (Poki: no
+    // custom "ads unavailable" messages).
+    if (!platform.rewardedAvailable) return;
     this.adBusy = true;
     this.breakPending = true;
     this.input.reset();
