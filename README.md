@@ -359,6 +359,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   click, tap it, press 1-6, or let go of G. Wave, Dance, Clap, Flex, Cry and Laugh, each an animation with
   its emoji popping over your head. Moving ends it. Players standing near may join in (a wave back, a
   dance-off), and others emote now and then on their own or after a big pull.
+  The wheel is always a true circle that fits the screen, shrinking on short landscape phones (emojis scale with it).
 - **Likes**: 👍 Nice! on someone's brainrot pops a big thumbs up with gold sparkles over it.
 - **No chat**: there is no chat box, no speech bubbles and no bot chatter. The other players show what they
   feel with emotes only, so there's nothing to moderate and nothing to switch off.
