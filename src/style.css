@@ -5243,7 +5243,7 @@ body:has(#pause) #hud {
   }
 }
 
-/* MAIN MENU: orange, like its house icon, so it doesn't read as a second CLOSE. */
+/* MAIN MENU: orange, like its house icon, so it doesn't read as a second CONTINUE. */
 .pause-menu {
   --c: #ff9f1c;
   --hi: #ffd28a;
