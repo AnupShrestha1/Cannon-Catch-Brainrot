@@ -949,7 +949,10 @@ export class Game {
       { mobile: platform.isMobile, sound: !this.save.muted, music: !this.save.musicOff },
       {
         // Back into play: a natural break first, where Poki may show an ad.
-        resume: () => this.naturalBreak(() => (this.paused = false)),
+        resume: () => {
+          this.placePill(true);
+          this.naturalBreak(() => (this.paused = false));
+        },
         sound: () => {
           this.toggleMute();
           return !this.save.muted;
@@ -968,6 +971,8 @@ export class Game {
             : undefined,
       },
     );
+    // Poki's pill sits at the very top while paused, clear of the full-width RESUME and MAIN MENU buttons.
+    if (PORTAL === 'poki') this.sendPill(24);
   }
 
   /**
