@@ -1794,6 +1794,8 @@ button.primary,
 /* Phones and tablets (the device type from CrazyGames' system info sets body.mobile): no key hints. */
 body.mobile #chuteBtn .key,
 body.mobile #launchBtn .key,
+body.mobile #exitBtn .key,
+body.mobile .pause-resume .key,
 body.mobile .hint {
   display: none;
 }
@@ -3804,6 +3806,27 @@ body:has(#shop:not(.hidden)) #hand {
   .panel {
     zoom: 0.8;
   }
+
+  /* Panels use the whole height of a phone on its side: a slimmer ribbon and margin, and the content scrolls
+     inside whatever room the panel has instead of stopping at 60% of the screen. */
+  #modal,
+  #shop {
+    padding: 6px;
+  }
+
+  #modalTitle,
+  .shop-head {
+    margin-bottom: 8px;
+    padding: 8px 18px 7px;
+  }
+
+  #modalBody {
+    max-height: none;
+  }
+
+  .panel {
+    padding-bottom: 12px;
+  }
 }
 
 @media (max-height: 380px) {
@@ -5155,6 +5178,12 @@ body.mobile .mplay-key {
 /* ---------------------------------------------------------------- pause screen */
 
 /* Esc, P or the Pause button: the game holds still under a dimmed screen with RESUME, sound, music and controls. */
+/* The HUD (wallet, meters, coach hand, prompts) steps out of sight while paused, so nothing shows through the
+   pause screen or sits under its title. */
+body:has(#pause) #hud {
+  visibility: hidden;
+}
+
 #pause {
   position: fixed;
   inset: 0;
@@ -5838,8 +5867,39 @@ body.mobile .mplay-key {
 /* A brainrot's page on short, wide screens (phones on their side): card, stats and story side by side, so the
    story shows without scrolling. */
 @media (max-height: 560px) and (min-width: 641px) {
+  /* Phones on their side are wide and short: panels take more of the width, so more cards fit per row and less
+     has to scroll. */
+  #modal .panel {
+    width: min(760px, 100%);
+  }
+
   #modal .panel:has(.rot-page) {
     width: min(860px, 96vw);
+  }
+
+  /* Free rewards: the gift on the left, the boosts on the right, so both show at once. */
+  #modal .panel:has(.rewards) {
+    width: min(860px, 100%);
+  }
+
+  .rewards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 14px;
+    align-items: start;
+  }
+
+  .rewards > .gift {
+    grid-row: 1 / span 3;
+  }
+
+  .rewards > .rewards-head {
+    margin-top: 0;
+  }
+
+  .rewards-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rot-page {

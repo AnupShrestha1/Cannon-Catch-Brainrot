@@ -369,6 +369,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
   marker with one chip: the height, OPEN!, a pulsing pink NOW ×1.5, or CRASH!.
 - **Screen sizes**: short screens (phones on their side) shrink the HUD corners, dock and big buttons together;
+  on them, panels use the full height (a slim title ribbon, content scrolling inside the panel rather than
+  stopping at 60% of the screen) and are wider, the Free window puts the gift and the boosts side by side, and
+  the pause screen hides the HUD behind it. Phones get touch wording in hints from the start and no key labels;
   1080p and up enlarge them a little; tablets put the action button on its own row above the dock. Phones upright stack the bottom in rows:
   the action button beside LAUNCH, then the dock, then the banner, then
   the feed; in flight the feed steps aside for the PARACHUTE button and its gauge. Checked for

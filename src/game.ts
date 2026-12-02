@@ -1633,7 +1633,7 @@ export class Game {
       }
     }
     if (urgent && this.save.flightNo <= TUTORIAL.wideChuteFlights) {
-      this.hud.prompt(this.input.isTouch ? 'Tap PARACHUTE!' : 'Press Space or click to open your parachute!', true);
+      this.hud.prompt(this.touchHints ? 'Tap PARACHUTE!' : 'Press Space or click to open your parachute!', true);
     }
   }
 
@@ -2861,7 +2861,7 @@ export class Game {
   /** The current objective for new players: a prompt and, when it's a place, where the green arrow points. */
   private objective(): { text: string; target: THREE.Vector3 | null } {
     const s = this.save;
-    const press = this.input.isTouch ? 'tap the button' : 'press [E]';
+    const press = this.touchHints ? 'tap the button' : 'press [E]';
     const basic = GACHA[0];
     const empty = s.pads.findIndex((slot) => slot === null);
     const cashPad = s.pads.findIndex((slot) => slot !== null && slot.cash >= 1);
@@ -2901,7 +2901,7 @@ export class Game {
     if (this.wantsLevelHint()) {
       const ready = s.pads.findIndex((slot) => slot !== null && levelReady(slot));
       return {
-        text: this.input.isTouch ? 'Tap Level up under your brainrot' : 'Click Level up under your brainrot',
+        text: this.touchHints ? 'Tap Level up under your brainrot' : 'Click Level up under your brainrot',
         target: ready >= 0 ? this.padAt(ready, this.objTarget) : null,
       };
     }
@@ -3095,10 +3095,10 @@ export class Game {
     this.hud.showChute(false);
     this.hud.setFlight(this.save.flightNo);
     this.fx.burst(this.tmp.set(0, MUZZLE_Y + 1, 0), { count: 10, color: 0xd9dde3, speed: 4, life: 0.6, size: 1, grow: 1.5 });
-    const howTo = this.input.isTouch
+    const howTo = this.touchHints
       ? 'Hold to charge, release to fire'
       : 'Hold Space or the mouse to charge, release to fire';
-    const aimTip = this.input.isTouch ? 'Drag to aim, hold to charge' : 'Aim with the mouse, hold to charge';
+    const aimTip = this.touchHints ? 'Drag to aim, hold to charge' : 'Aim with the mouse, hold to charge';
     this.hud.prompt(this.save.flightNo < 2 ? howTo : aimTip, true);
   }
 
@@ -3123,7 +3123,8 @@ export class Game {
     for (const k of ['lucky', 'gems', 'coins'] as const) this.save.boosts[k] = Math.max(0, this.save.boosts[k] - realDt);
     this.save.gift.wait = Math.max(0, this.save.gift.wait - realDt);
     if (this.rewardsOpen) {
-      if (!this.hud.modalOpen) this.rewardsOpen = false;
+      // Closed, or another panel (Profile, say) took its place before this tick: stop refreshing it.
+      if (!this.hud.modalOpen || this.hud.modalSeq !== this.rewardsSeq) this.rewardsOpen = false;
       else {
         this.rewardsTimer -= realDt;
         if (this.rewardsTimer <= 0) this.renderRewards();
@@ -3911,10 +3912,16 @@ export class Game {
    * The tutorial coach for new players: a big banner saying what to do now, and a cartoon hand showing how
    * (holding to charge, swiping to steer, tapping the parachute, pointing at the next button, or the walk keys).
    */
+  /** Hints worded for touch: once a finger has touched the game, or on a phone or tablet from the start (so the
+   * first hints don't mention keys or a mouse). */
+  private get touchHints(): boolean {
+    return this.input.isTouch || document.body.classList.contains('mobile');
+  }
+
   private updateCoach(): void {
     const s = this.save;
     const hud = this.hud;
-    const touch = this.input.isTouch;
+    const touch = this.touchHints;
     const newbie = s.flightNo < 3;
     if (hud.modalOpen || hud.shopOpen) {
       hud.coach(null);
@@ -4055,6 +4062,8 @@ export class Game {
 
   /** The Rewards window is open (it re-renders every second, for its timers). */
   private rewardsOpen = false;
+  /** Which panel the Free window is (the HUD's count when it opened). */
+  private rewardsSeq = 0;
   private rewardsTimer = 0;
   /** A rewarded ad is on its way or playing. */
   private adBusy = false;
@@ -4148,6 +4157,7 @@ export class Game {
     if (!this.adsUnlocked() || this.adBusy || this.breakPending) return;
     this.rewardsOpen = true;
     this.hud.showModal('Free rewards', [], [{ label: 'Close' }]);
+    this.rewardsSeq = this.hud.modalSeq;
     this.renderRewards();
   }
 
