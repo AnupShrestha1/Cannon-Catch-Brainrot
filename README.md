@@ -115,8 +115,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   - Each bot joins with progress played out offline by the same loop as the economy simulator, launches
     from the shared cannon (dive, up, free fall, parachute), pulls, merges, buys upgrades, levels up and
     rebirths. Their helmets go on in the cannon, like yours.
-  - The feed (bottom left) shows joins and leaves, Epic and Legendary pulls and merges, new zones,
-    and rebirths ("🤖 Mia arrived in town", "🤖 Mia left town").
+  - The feed (bottom left) shows Epic and Legendary pulls and merges, new zones and rebirths; arrivals and
+    departures only show as a puff in town. It stays quiet during the tutorial (the first 3 flights), so the
+    coach's banner is the one thing to read.
   - You can visit too: walk into any bot's plot ("Visiting 🤖 Mia's base"). Walk up to one of their brainrots and
     press E to see its level and income and give it a 👍.
   - The game only reads what a real server would send (player snapshots and events) and sends what a
