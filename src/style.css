@@ -795,8 +795,8 @@ button.primary,
 /* LAUNCH and the jetpack offer above it share one column, centred on each other. */
 #launchCol {
   position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(30px, env(safe-area-inset-right));
+  bottom: max(30px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3891,8 +3891,8 @@ body:has(#shop:not(.hidden)) #hand {
    --dock-h and --launch-w are measured by the HUD as they change. */
 @media (max-width: 640px) {
   #launchCol {
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(14px, env(safe-area-inset-bottom));
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   #launchBtn {
@@ -3902,10 +3902,10 @@ body:has(#shop:not(.hidden)) #hand {
 
   #dock {
     left: max(12px, env(safe-area-inset-left));
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: max(20px, env(safe-area-inset-bottom));
     flex-wrap: wrap-reverse;
     gap: 6px;
-    max-width: calc(100vw - 24px - var(--launch-w, 130px) - 10px);
+    max-width: calc(100vw - 32px - var(--launch-w, 130px) - 10px);
   }
 
   #actionBtn {
