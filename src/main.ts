@@ -5,6 +5,7 @@ import '@fontsource/fredoka/latin-700.css';
 import '@fontsource/lilita-one/latin-400.css';
 import './style.css';
 import { Game } from './game';
+import { watchArtTokens } from './art';
 import { platform } from './platform';
 import { useStorage } from './store';
 
@@ -57,6 +58,8 @@ async function boot(): Promise<void> {
   step(45, 'Building the town…');
   await paint();
   const canvas = document.getElementById('game') as HTMLCanvasElement;
+  // Text anywhere on the page can carry {coin}-style icon tokens; they're drawn as the game's own icons.
+  watchArtTokens();
   const game = new Game(canvas);
   step(75, 'Painting the sky…');
   await paint();

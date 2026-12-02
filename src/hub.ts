@@ -9,6 +9,7 @@
 // Motion follows the classic principles where it can: anticipation (a machine squats before it spins, the lever
 // is pulled), squash and stretch, slow in and out on every spin, follow-through and overshoot as things settle,
 // and secondary action (the keeper waves, bulbs chase, capsules rattle, water arcs).
+import { drawArtText, measureArtText } from './art';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GACHA, RARITIES, type GachaTier } from './config';
@@ -76,12 +77,12 @@ function makeSign(): Sign {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = '900 66px system-ui, sans-serif';
-      g.font = `900 ${Math.floor(66 * Math.min(1, 460 / g.measureText(title).width))}px system-ui, sans-serif`;
-      g.lineWidth = 9;
+      const titleSize = Math.floor(66 * Math.min(1, 460 / measureArtText(g, title, 66)));
+      g.font = `900 ${titleSize}px system-ui, sans-serif`;
       g.strokeStyle = '#1d2340';
-      g.strokeText(title, 256, 66);
       g.fillStyle = locked ? '#c9ced6' : color;
-      g.fillText(title, 256, 66);
+      // The title can carry a drawn icon ({lock}).
+      drawArtText(g, title, 256, 66, titleSize, 'center', 9);
       g.font = '800 42px system-ui, sans-serif';
       const fit = Math.min(1, 460 / g.measureText(sub).width);
       g.font = `800 ${Math.floor(42 * fit)}px system-ui, sans-serif`;
@@ -355,7 +356,7 @@ export class Hub {
     if (key === this.rebirthKey) return;
     this.rebirthKey = key;
     this.rebirthReady = ready;
-    this.rebirthSign.draw(`${ready ? '' : '🔒 '}REBIRTH Lv ${level}`, sub, '#ffd84a', !ready, ready ? undefined : progress);
+    this.rebirthSign.draw(`${ready ? '' : '{lock} '}REBIRTH Lv ${level}`, sub, '#ffd84a', !ready, ready ? undefined : progress);
   }
 
   /** The station's big moment: the crystal rises and blazes, the rings whirl, a shockwave rolls out. */
@@ -1058,7 +1059,7 @@ export class Hub {
       m.signKey = key;
       const color = tier.color;
       if (locked) {
-        m.sign.draw(`🔒 ${tier.short}`, `Unlocks at ${tier.unlockBest} m · best ${Math.floor(best)} m`, color, true, Math.min(1, best / tier.unlockBest));
+        m.sign.draw(`{lock} ${tier.short}`, `Unlocks at ${tier.unlockBest} m · best ${Math.floor(best)} m`, color, true, Math.min(1, best / tier.unlockBest));
       } else {
         m.sign.draw(tier.short, `${formatCoins(tier.cost)} gems a pull`, color, false);
       }

@@ -1,27 +1,29 @@
-// Emotes: six short animations anyone can play at the base (picked from the emote wheel), each with an emoji
+// Emotes: six short animations anyone can play at the base (picked from the emote wheel), each with a drawn icon
 // that pops up over their head. The poses are written as targets for the rig's joints, so the same emote
 // plays on the local player and on everyone else.
 import * as THREE from 'three';
 import type { PlayerRig } from './world';
+import { drawArt, type ArtName } from './art';
 
 export type EmoteId = 'wave' | 'dance' | 'laugh' | 'clap' | 'flex' | 'cry';
 
 export interface Emote {
   id: EmoteId;
   name: string;
-  emoji: string;
+  /** Its drawn icon (the wheel, and the pop over the head). */
+  art: ArtName;
   /** Seconds it plays. */
   length: number;
 }
 
 /** In wheel order, clockwise from the top. */
 export const EMOTES: Emote[] = [
-  { id: 'wave', name: 'Wave', emoji: '👋', length: 2.2 },
-  { id: 'dance', name: 'Dance', emoji: '🕺', length: 4.4 },
-  { id: 'clap', name: 'Clap', emoji: '👏', length: 2.4 },
-  { id: 'flex', name: 'Flex', emoji: '💪', length: 2.4 },
-  { id: 'cry', name: 'Cry', emoji: '😭', length: 2.8 },
-  { id: 'laugh', name: 'Laugh', emoji: '😂', length: 2.6 },
+  { id: 'wave', name: 'Wave', art: 'wave', length: 2.2 },
+  { id: 'dance', name: 'Dance', art: 'dance', length: 4.4 },
+  { id: 'clap', name: 'Clap', art: 'clap', length: 2.4 },
+  { id: 'flex', name: 'Flex', art: 'flex', length: 2.4 },
+  { id: 'cry', name: 'Cry', art: 'cry', length: 2.8 },
+  { id: 'laugh', name: 'Laugh', art: 'laugh', length: 2.6 },
 ];
 
 export const emoteById = (id: string): Emote | undefined => EMOTES.find((e) => e.id === id);
@@ -129,26 +131,23 @@ export function applyEmote(rig: PlayerRig, emote: Emote, t: number, k: number): 
 
 // ---------------------------------------------------------------- emoji pops
 
-const emojiCache = new Map<string, THREE.Texture>();
+const artCache = new Map<ArtName, THREE.Texture>();
 
-function emojiTexture(emoji: string): THREE.Texture {
-  const hit = emojiCache.get(emoji);
+/** The icon on a soft white disc, so it reads against any background. */
+function artTexture(name: ArtName): THREE.Texture {
+  const hit = artCache.get(name);
   if (hit) return hit;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const g = canvas.getContext('2d')!;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  // A soft white disc behind, so it reads against any background.
   g.fillStyle = 'rgba(255,255,255,0.85)';
   g.beginPath();
   g.arc(64, 64, 60, 0, Math.PI * 2);
   g.fill();
-  g.fillText(emoji, 64, 70);
+  drawArt(g, name, 18, 18, 92);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  emojiCache.set(emoji, tex);
+  artCache.set(name, tex);
   return tex;
 }
 
@@ -162,15 +161,15 @@ interface Pop {
 }
 
 /**
- * Emoji that pop up somewhere (over a head, over a liked brainrot): they spring in bigger than life, settle,
+ * Icons that pop up somewhere (over a head, over a liked brainrot): they spring in bigger than life, settle,
  * float up a little and fade.
  */
 export class EmojiPops {
   private pops: Pop[] = [];
 
-  /** Pops `emoji` at `at` inside `parent` (the scene, or a rig's group so it follows them). */
-  spawn(parent: THREE.Object3D, emoji: string, at: THREE.Vector3, o: { size?: number; life?: number; rise?: number } = {}): void {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(emoji), transparent: true, depthWrite: false }));
+  /** Pops the icon `art` at `at` inside `parent` (the scene, or a rig's group so it follows them). */
+  spawn(parent: THREE.Object3D, art: ArtName, at: THREE.Vector3, o: { size?: number; life?: number; rise?: number } = {}): void {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: artTexture(art), transparent: true, depthWrite: false }));
     sprite.position.copy(at);
     sprite.renderOrder = 10;
     sprite.scale.setScalar(0.01);

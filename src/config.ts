@@ -384,10 +384,10 @@ export type BoostId = 'lucky' | 'gems' | 'coins' | 'height';
 
 /** The four ad boosts: how the panel, the pills and the boosters on the ground show them. */
 export const BOOSTS: Record<BoostId, { icon: string; name: string; detail: string; color: number }> = {
-  lucky: { icon: '🍀', name: 'Lucky Pulls', detail: 'Every pull rolls twice and keeps the better one', color: 0x3ccf5a },
-  gems: { icon: '💎', name: 'Double Gems', detail: 'Gems you grab in the sky count ×2', color: 0x3fb6ff },
-  coins: { icon: '🪙', name: 'Double Coins', detail: 'Your brainrots earn ×2 coins', color: 0xffc21a },
-  height: { icon: '🚀', name: 'Jetpack', detail: 'Wear a jetpack: your next 3 launches fly 30% higher', color: 0xff7a2f },
+  lucky: { icon: '{clover}', name: 'Lucky Pulls', detail: 'Every pull rolls twice and keeps the better one', color: 0x3ccf5a },
+  gems: { icon: '{gem}', name: 'Double Gems', detail: 'Gems you grab in the sky count ×2', color: 0x3fb6ff },
+  coins: { icon: '{coin}', name: 'Double Coins', detail: 'Your brainrots earn ×2 coins', color: 0xffc21a },
+  height: { icon: '{rocket}', name: 'Jetpack', detail: 'Wear a jetpack: your next 3 launches fly 30% higher', color: 0xff7a2f },
 };
 
 /**

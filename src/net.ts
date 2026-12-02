@@ -1,5 +1,5 @@
 // The town's bots. This is a single-player game: the other seven plots are played by bots, and the game says so
-// everywhere they appear (a 🤖 before every bot name, "You + 5 bots" in the corner). They use the real game rules
+// (a loading tip and a note after the first flight). They use the real game rules
 // (the same pull, merge, upgrade and level code and the same costs as the player) and move about like players:
 //
 // - They move like players: they run with momentum, curve through corners, turn at a limited rate, jump a lot
@@ -118,8 +118,6 @@ export interface LocalPlayer {
   best: number;
 }
 
-/** Every bot's name starts with this, so nobody mistakes them for real people. */
-export const BOT_MARK = '🤖';
 
 /** Players in one server, the local player included: one per plot. */
 export const CAPACITY = SLOTS.length;
@@ -487,7 +485,7 @@ export class FakeServer {
 
   private addBot(slot: PlotSlot, joining: boolean): void {
     const used = new Set(this.bots.map((b) => b.name));
-    const name = `${BOT_MARK} ${pick(NAMES.filter((n) => !used.has(`${BOT_MARK} ${n}`)))}`;
+    const name = pick(NAMES.filter((n) => !used.has(n)));
     // Everyone in the lobby looks different: their own shirt colour, and their own print, hat, head, face,
     // backpack and parachute, like players who've been to Customize.
     const worn = new Set(this.bots.map((b) => b.outfit.shirt));
@@ -1073,5 +1071,5 @@ export class FakeServer {
 export function describePad(pad: PadSlot, owner: RemotePlayer): string {
   const save = defaultSave();
   save.rebirths = owner.rebirths;
-  return `${owner.name}'s · Lv ${pad.level ?? 1} · 🪙 ${formatRate(padIncome(save, pad))}/s`;
+  return `${owner.name}'s · Lv ${pad.level ?? 1} · {coin} ${formatRate(padIncome(save, pad))}/s`;
 }
