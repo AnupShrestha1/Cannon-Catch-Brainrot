@@ -1180,6 +1180,8 @@ export class Game {
     // The joystick ring: the walking stick at the base, and the floating steering stick during a flight.
     const flying = this.state === 'ascent' || this.state === 'fall';
     this.hud.showSteer(flying && this.touchHints && !this.settingsOpen);
+    // In the air, the corner's Settings and Profile buttons step aside (nothing to change mid-flight).
+    document.body.classList.toggle('in-flight', flying);
     if (flying && this.input.mode === 'touch' && this.input.touchHeld) {
       this.flightStick.originX = this.input.touchOriginX;
       this.flightStick.originY = this.input.touchOriginY;

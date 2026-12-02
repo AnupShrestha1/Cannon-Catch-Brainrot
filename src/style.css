@@ -663,6 +663,12 @@ button.primary,
   display: block;
 }
 
+/* In the air: the corner's Settings and Profile buttons step aside. */
+body.in-flight #pauseBtn,
+body.in-flight #profileBtn {
+  display: none;
+}
+
 /* While PARACHUTE shows (bottom centre), the coach's line and prompts sit above it and the arrow pointing at it. */
 body:has(#chuteBtn.on) #coach,
 body:has(#chuteBtn.on) #prompt {
@@ -5410,19 +5416,24 @@ body:has(#pause) #hud {
   text-shadow: none;
 }
 
+/* Sound and Music: two equal halves, as wide together as the buttons above, each centred on its half. */
 .pause-toggles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .pause-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 8px 16px 8px 12px;
+  min-height: 48px;
+  padding: 8px 12px;
   font-size: var(--fs-m);
+  white-space: nowrap;
 }
 
 .pause-toggle .ui-icon {

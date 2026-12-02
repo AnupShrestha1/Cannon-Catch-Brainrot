@@ -56,9 +56,10 @@
         width: 22px; height: 22px; border-radius: 50%; background: #ff5fa2; border: 3px solid #1d1640;
         box-sizing: border-box; animation: ld-y 1.6s linear infinite;
       }
+      #loader .catch svg { display: block; }
       #loader .catch {
-        position: absolute; right: 6px; bottom: 6px; font-size: 30px; line-height: 1;
-        animation: ld-catch 1.6s ease-out infinite;
+        position: absolute; right: 4px; bottom: 6px; width: 36px; height: 36px;
+        filter: drop-shadow(0 3px 0 #1d1640); animation: ld-catch 1.6s ease-out infinite;
       }
       @keyframes ld-kick { 0% { transform: rotate(-32deg) translateX(-6px); } 12%, 100% { transform: rotate(-32deg); } }
       @keyframes ld-x { 0% { transform: translateX(0); opacity: 1; } 78% { transform: translateX(146px); opacity: 1; }
@@ -112,7 +113,15 @@
       <div class="scene" aria-hidden="true">
         <div class="barrel"></div><div class="wheel"></div>
         <div class="fly"><div class="ball"></div></div>
-        <div class="catch">💎</div>
+        <div class="catch">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <path d="M20 3 36 18 20 37 4 18z" fill="#3fc8ff" />
+            <path d="M20 3 4 18h16z" fill="#c9f3ff" />
+            <path d="M20 37 36 18H20z" fill="#1f6fd6" />
+            <path d="M20 3 36 18 20 37 4 18z" fill="none" stroke="#1d1640" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="14" cy="14" r="2" fill="#ffffff" />
+          </svg>
+        </div>
       </div>
       <div class="bar"><div class="fill" style="width: 5%"></div></div>
       <div class="status">Loading…</div>

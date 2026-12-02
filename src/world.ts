@@ -457,6 +457,8 @@ export interface Outfit {
   hat?: Hat;
   pattern?: Pattern;
   chute?: number;
+  /** The parachute backpack's colour (blue when not set). */
+  pack?: number;
 }
 
 export const DEFAULT_OUTFIT: Outfit = { skin: 0xf7c873, shirt: 0xff7a1a, pants: 0x2f5fc4, cap: 0xe63946 };
@@ -556,7 +558,8 @@ export function makePlayer(outfit: Outfit = DEFAULT_OUTFIT): PlayerRig {
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), faceMat);
   face.rotation.y = Math.PI;
   face.position.set(0, 0.66, -0.306);
-  const pack = new THREE.Mesh(rounded(0.6, 0.62, 0.24), new THREE.MeshLambertMaterial({ color: 0x2b6cb0 }));
+  const packMat = new THREE.MeshLambertMaterial({ color: 0x2b6cb0 });
+  const pack = new THREE.Mesh(rounded(0.6, 0.62, 0.24), packMat);
   pack.position.set(0, 0.04, 0.32);
 
   const arms: THREE.Group[] = [];
@@ -661,6 +664,7 @@ export function makePlayer(outfit: Outfit = DEFAULT_OUTFIT): PlayerRig {
       shirt.needsUpdate = true;
       shellMat.color.setHex(o.cap);
       canopyMat.color.setHex(o.chute ?? 0xff4d6d);
+      packMat.color.setHex(o.pack ?? 0x2b6cb0);
       faceMat.map = faceTexture(o.face ?? 'smile');
       faceMat.needsUpdate = true;
       // Head shape: the face and the hat sit on its front and top.
