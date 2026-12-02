@@ -76,6 +76,8 @@ const ZONE_INK = ['#1f7fd0', '#c4620f', '#7a4cc9', '#3046c9', '#c2309a'];
 
 export class Hud {
   readonly chuteBtn = byId<HTMLButtonElement>('chuteBtn');
+  readonly steerLeft = byId<HTMLButtonElement>('steerLeft');
+  readonly steerRight = byId<HTMLButtonElement>('steerRight');
   readonly againBtn = byId<HTMLButtonElement>('againBtn');
   readonly tuneBtn = byId<HTMLButtonElement>('tuneBtn');
   readonly pauseBtn = byId<HTMLButtonElement>('pauseBtn');
@@ -147,6 +149,7 @@ export class Hud {
   private coachEl = byId('coach');
   private coachText = this.coachEl.querySelector<HTMLElement>('.coach-text')!;
   private handEl = byId('hand');
+  private arrowEl = byId('coachArrow');
   private coachKey = '';
   private feedEl = byId('feed');
   private revealEl = byId('cardReveal');
@@ -398,6 +401,12 @@ export class Hud {
   showChute(on: boolean, pulse = false): void {
     this.chuteBtn.classList.toggle('on', on);
     this.chuteBtn.classList.toggle('pulse', on && pulse);
+  }
+
+  /** The ◀ ▶ steering buttons, on phones during a flight. */
+  showSteer(on: boolean): void {
+    this.steerLeft.classList.toggle('on', on);
+    this.steerRight.classList.toggle('on', on);
   }
 
   /** The small Exit button, shown while sitting in the cannon. */
@@ -666,39 +675,56 @@ export class Hud {
       this.coachEl.classList.toggle('on', !!text);
       if (text) {
         withKeys(this.coachText, text);
-        // Restart the bounce-in for each new step.
+        // Fade in once for each new step.
         this.coachEl.classList.remove('pop');
         void this.coachEl.offsetWidth;
         this.coachEl.classList.add('pop');
       }
       this.promptEl.classList.toggle('coached', !!text);
-      this.handEl.className = text && hand ? [hand.mode, 'on', this.isTouchLike ? 'touch' : ''].join(' ') : '';
+      // A button to press gets the big bouncing arrow; a gesture on the screen (hold, drag) gets the hand.
+      const gesture = !!text && !!hand && !hand.el;
+      this.handEl.className = gesture && hand ? [hand.mode, 'on', this.isTouchLike ? 'touch' : ''].join(' ') : '';
+      if (!(text && hand?.el)) this.arrowEl.className = '';
     }
     if (!text || !hand) return;
-    // Place the fingertip: over the button (pointing down at it), or at a spot on the screen.
-    let x = (hand.x ?? 0.5) * window.innerWidth;
-    let y = (hand.y ?? 0.6) * window.innerHeight;
     if (hand.el) {
-      const r = hand.el.getBoundingClientRect();
-      if (!r.width) {
-        this.handEl.className = '';
-        this.coachKey = '';
-        return;
-      }
-      // A pointing hand sits above the button; a tapping one taps its middle.
-      x = r.left + r.width / 2;
-      y = hand.mode === 'point' ? r.top - 6 : r.top + r.height / 2;
-      // Pointing down from above would cover the coach's banner when the button sits right under it: tap the
-      // button's end instead.
-      const banner = this.coachEl.getBoundingClientRect();
-      if (hand.mode === 'point' && banner.width && banner.bottom > r.top - 100 && banner.top < r.top && banner.right > x - 40 && banner.left < x + 60) {
-        x = r.right - 18;
-        y = r.top + r.height / 2;
-        this.handEl.className = ['tap', 'on', this.isTouchLike ? 'touch' : ''].join(' ');
-      }
+      this.pointArrowAt(hand.el);
+      return;
     }
-    this.handEl.style.left = Math.round(x) + 'px';
-    this.handEl.style.top = Math.round(y) + 'px';
+    // Place the fingertip at a spot on the screen.
+    this.handEl.style.left = Math.round((hand.x ?? 0.5) * window.innerWidth) + 'px';
+    this.handEl.style.top = Math.round((hand.y ?? 0.6) * window.innerHeight) + 'px';
+  }
+
+  /**
+   * The coach's arrow: big, gold and bouncing, pointing straight at the button to press. It sits above the button
+   * (pointing down), or beside or under it when the coach's line or the screen's edge is in the way.
+   */
+  private pointArrowAt(el: HTMLElement): void {
+    const r = el.getBoundingClientRect();
+    if (!r.width) {
+      this.arrowEl.className = '';
+      return;
+    }
+    const size = 64;
+    const gap = 6;
+    const banner = this.coachEl.getBoundingClientRect();
+    const overlaps = (x: number, y: number) =>
+      banner.width > 0 && x < banner.right && x + size > banner.left && y < banner.bottom && y + size > banner.top;
+    const cx = r.left + r.width / 2 - size / 2;
+    const cy = r.top + r.height / 2 - size / 2;
+    const spots: [string, number, number][] = [
+      ['down', cx, r.top - size - gap],
+      ['left', r.left - size - gap, cy],
+      ['right', r.right + gap, cy],
+      ['up', cx, r.bottom + gap],
+    ];
+    const fits = ([, x, y]: [string, number, number]) =>
+      x >= 4 && y >= 4 && x + size <= window.innerWidth - 4 && y + size <= window.innerHeight - 4 && !overlaps(x, y);
+    const [dir, x, y] = spots.find(fits) ?? spots[0];
+    this.arrowEl.className = `on ${dir}`;
+    this.arrowEl.style.left = Math.round(x) + 'px';
+    this.arrowEl.style.top = Math.round(y) + 'px';
   }
 
   /**

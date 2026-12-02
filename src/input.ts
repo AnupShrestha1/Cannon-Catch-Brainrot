@@ -182,6 +182,7 @@ export class Input {
     this.pressed = false;
     this.spacePressed = false;
     this.chute = false;
+    this.steerButtons.left = this.steerButtons.right = false;
   }
 
   /** Once a press moves past TAP_SLOP it becomes a drag: a joystick on the left half for touch, else the camera. */
@@ -208,6 +209,14 @@ export class Input {
     }
     g.lastX = x;
     g.lastY = y;
+  }
+
+  /** The on-screen ◀ ▶ buttons on phones (in flight): held like A and D. */
+  readonly steerButtons = { left: false, right: false };
+
+  /** -1 to 1 from the ◀ ▶ buttons, while one is held. */
+  get buttonAxis(): number {
+    return (this.steerButtons.right ? 1 : 0) - (this.steerButtons.left ? 1 : 0);
   }
 
   /** -1 to 1 from A/D or the arrow keys. */
