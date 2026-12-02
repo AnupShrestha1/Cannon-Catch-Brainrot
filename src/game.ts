@@ -198,6 +198,8 @@ const CAULDRON_SPOT = new THREE.Vector3(CAULDRON_FRONT.x, 0, CAULDRON_FRONT.z);
 const REBIRTH_SPOT = new THREE.Vector3(REBIRTH_FRONT.x, 0, REBIRTH_FRONT.z);
 /** Launching from further from the cannon than this teleports the player there. */
 const TELEPORT_RANGE = 14;
+/** The town feed (other players' pulls, merges, rebirths) starts after the tutorial's first flights. */
+const FEED_FROM_FLIGHT = 3;
 /** Hazards only appear where the ascent is slower than this (m/s), so they can be dodged. */
 const HAZARD_MAX_SPEED = 60;
 /** Seconds of the comic dive into the cannon. */
@@ -2526,7 +2528,10 @@ export class Game {
         this.onRemoteAct(e.act, e.tier ?? 0, e.count ?? 1);
         continue;
       }
-      this.hud.feed(e.name, e.text, e.kind, e.color);
+      // The feed carries news worth reading: arrivals and departures only show as a puff in town, and during the
+      // first flights (the tutorial) the feed stays quiet so the coach's banner is the one thing to read.
+      const news = e.kind !== 'join' && e.kind !== 'leave';
+      if (news && this.save.flightNo >= FEED_FROM_FLIGHT) this.hud.feed(e.name, e.text, e.kind, e.color);
       // Players appear and vanish in a puff.
       if (e.at && (e.kind === 'join' || e.kind === 'leave')) {
         this.fx.burst(this.tmp.set(...e.at), { count: 22, color: 0xffffff, speed: 4, life: 0.9, size: 1.1, grow: 1.6, up: 2 });
