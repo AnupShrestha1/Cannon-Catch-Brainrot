@@ -5313,8 +5313,50 @@ body:has(#pause) #hud {
   font: 500 var(--fs-s) / 1.4 var(--body);
 }
 
-.pause-about b {
+.pause-about summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font: 400 var(--fs-m) / 1.2 var(--display);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pause-about summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that points down when folded and up when open. */
+.pause-about summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 0;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.pause-about[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.pause-about summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.pause-about > span,
+.pause-about > small {
+  display: block;
+}
+
+.pause-about[open] summary {
+  margin-bottom: 2px;
 }
 
 @media (max-height: 560px) {
@@ -5370,7 +5412,7 @@ body:has(#pause) #hud {
     font-size: var(--fs-xs);
   }
 
-  .pause-about b {
+  .pause-about summary {
     font-size: var(--fs-m);
   }
 }

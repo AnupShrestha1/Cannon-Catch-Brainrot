@@ -423,8 +423,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   from this version on, offline earnings included), what it earns right now on display, and a short silly
   story with what it likes (`src/lore.ts`).
 - **Pause**: Esc, P or the Pause button (top right) stops everything (flights, bots, income) under a pause
-  screen with RESUME, sound and music switches, the controls for the device, and an About note (single-player,
-  everyone else in town is a 🤖 bot; progress saves automatically). Esc first closes the shop or a
+  screen with RESUME, sound and music switches, a Main menu button (at the base or in the cannon, after the first
+  flight; it saves and opens the landing menu), the controls for the device, and an About note folded to its
+  heading until clicked (also in the landing menu's settings; progress saves automatically, credits). Esc first closes the shop or a
   popup if one is open. Not during the landing (that's already a break). The narrowest phones (under 360 px) drop
   the on-screen button to keep the corner on one row.
 - **Landing menu**: returning players open on a title screen, not the game; the town stands still behind it (no
