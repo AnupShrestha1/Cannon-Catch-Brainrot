@@ -368,6 +368,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
   marker with one chip: the height, OPEN!, a pulsing pink NOW ×1.5, or CRASH!.
+- **Small touches**: income rates keep a decimal under 10 (🪙 1.3/s), so a level up always shows a change; the
+  merge station shows only Close when there's nothing to merge; the welcome-back time reads in hours and
+  minutes; the coach's hand points at the action button only when it's the step the banner asks for (otherwise
+  it shows walking); the loading bar is full when it says Ready.
 - **Panels on phones**: every panel's content scrolls inside the panel's own height (no 60% cap, upright or on
   its side), with inner padding so the scrollbar never sits on the content and the last row isn't clipped; the
   Free window's gift is compact upright so both boosts show.
@@ -694,7 +698,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/world.ts` | Sky pieces, cannon, player avatar, gems, hazards, guide arrows, labels |
 | `src/layout.ts` | The town: the lane, the eight plot slots, where the hub's things stand, and walking limits |
 | `src/net.ts` | The town's bots: bot players on the real economy, events, emotes, standings |
-| `src/remote.ts` | Draws other players (avatars, name tags, poses, parachutes) and their plots from server snapshots; anyone right at the camera steps out of the shot, and name tags within 5 m of it are left off |
+| `src/remote.ts` | Draws other players (avatars, name tags, poses, parachutes) and their plots from server snapshots; anyone right at the camera, or standing between the camera and the player, steps out of the shot, and name tags within 5 m of it are left off |
 | `src/menu.ts` | The landing menu for returning players: logo, nameplate, PLAY, the Collection and Customize tiles, sound and music |
 | `src/menuScene.ts` | The landing menu's stage: a floating sky island with the player, the cannon and their best brainrots, framed into the menu's free room |
 | `src/scenery.ts` | Sky dome, ground, hills, mountains, swaying trees, ground cover, windmill, pond, butterflies, the leaderboards |

@@ -30,6 +30,7 @@ import {
   padIncome,
   flightApex,
   formatMult,
+  formatRate,
   incomeMultiplier,
   pull,
   putOnPad,
@@ -1058,5 +1059,5 @@ export class FakeServer {
 export function describePad(pad: PadSlot, owner: RemotePlayer): string {
   const save = defaultSave();
   save.rebirths = owner.rebirths;
-  return `${owner.name}'s · Lv ${pad.level ?? 1} · ${Math.round(padIncome(save, pad))} coins/s`;
+  return `${owner.name}'s · Lv ${pad.level ?? 1} · 🪙 ${formatRate(padIncome(save, pad))}/s`;
 }

@@ -280,6 +280,13 @@ export function takeFromBackpack(save: Save, name: string): Owned | null {
   return i < 0 ? null : save.inventory.splice(i, 1)[0];
 }
 
+/** A per-second rate: like formatCoins, but small rates keep a decimal (1.3/s), so a level up always shows. */
+export function formatRate(n: number): string {
+  if (n < 10 && Math.abs(n - Math.round(n)) > 0.05) return (Math.round(n * 10) / 10).toFixed(1);
+  if (n < 10) return String(Math.round(n));
+  return formatCoins(n);
+}
+
 export function formatCoins(n: number): string {
   if (n < 10_000) return Math.floor(n).toLocaleString('en-US');
   if (n < 1_000_000) return `${(n / 1000).toFixed(n < 100_000 ? 1 : 0)}K`;

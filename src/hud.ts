@@ -1,6 +1,6 @@
 // HTML overlay on top of the 3D canvas.
 import { CHARGE, RARITIES, UPGRADES, ZONES, launchHeight, type Track } from './config';
-import { formatCoins } from './economy';
+import { formatCoins, formatRate } from './economy';
 import type { HazardMode, Save } from './store';
 import { clock, type EventPhase } from './events';
 import { uiIcon } from './uiIcons';
@@ -244,7 +244,7 @@ export class Hud {
     }
     if (income !== this.last.income) {
       this.last.income = income;
-      this.income.textContent = income > 0 ? `+${formatCoins(income)}/s` : '';
+      this.income.textContent = income > 0 ? `+${formatRate(income)}/s` : '';
     }
   }
 
