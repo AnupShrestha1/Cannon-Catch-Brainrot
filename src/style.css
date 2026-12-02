@@ -4173,7 +4173,21 @@ body:has(#shop:not(.hidden)) #hand {
 
 /* Corner buttons show an icon on desktop beside their label; on phones only the icon, as round buttons. */
 #corner button .ic {
-  margin-right: 4px;
+  display: inline-grid;
+  margin-right: 5px;
+}
+
+/* The drawn UI icons (uiIcons.ts): sized by the text around them unless a rule says otherwise. */
+.ui-icon {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+#corner button .ic .ui-icon {
+  width: 20px;
+  height: 20px;
 }
 
 #corner button {
@@ -4190,6 +4204,11 @@ body:has(#shop:not(.hidden)) #hand {
     margin: 0;
     font-size: 18px;
     line-height: 1;
+  }
+
+  #corner button .ic .ui-icon {
+    width: 22px;
+    height: 22px;
   }
 
   #corner .corner-row button {
@@ -4702,6 +4721,20 @@ body.mobile .mplay-key {
   font: 400 var(--fs-l) / 1 var(--display);
 }
 
+.mswitch-ic {
+  margin-right: 8px;
+}
+
+.mswitch-ic .ui-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.mswitch-lb {
+  flex-grow: 1;
+  text-align: left;
+}
+
 .mswitch-knob {
   position: relative;
   width: 52px;
@@ -5146,6 +5179,18 @@ body.mobile .mplay-key {
   outline-offset: 4px;
 }
 
+.pause-resume-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pause-resume-row .ui-icon {
+  width: 0.85em;
+  height: 0.85em;
+  filter: drop-shadow(0 2px 0 var(--ink));
+}
+
 .pause-resume .key {
   display: block;
   margin-top: 4px;
@@ -5161,12 +5206,16 @@ body.mobile .mplay-key {
 }
 
 .pause-toggle {
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
   font-size: var(--fs-m);
 }
 
-.pause-toggle.off {
-  filter: grayscale(0.5);
+.pause-toggle .ui-icon {
+  width: 24px;
+  height: 24px;
 }
 
 .pause-controls {

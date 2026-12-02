@@ -1,5 +1,6 @@
 // The pause screen: Esc, P or the Pause button stops the game (time, flights, bots, income) and shows this over
 // it, with sound and music switches and the controls. Esc, P, Space, Enter or RESUME carries on.
+import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
   mobile: boolean;
@@ -67,17 +68,22 @@ export class PauseMenu {
     const card = el('div', 'pause-card');
     const title = el('h2', 'pause-title', 'PAUSED');
 
-    const resume = el('button', 'pause-resume', 'RESUME');
+    const resume = el('button', 'pause-resume');
     resume.type = 'button';
+    const resumeRow = el('span', 'pause-resume-row');
+    resumeRow.innerHTML = uiIcon('play', '#ffffff');
+    resumeRow.append('RESUME');
+    resume.append(resumeRow);
     if (!options.mobile) resume.append(el('span', 'key', 'Esc or Space'));
     resume.addEventListener('click', () => this.close());
 
     const toggles = el('div', 'pause-toggles');
-    const toggle = (label: string, on: boolean, icons: [string, string], flip: () => boolean) => {
+    const toggle = (label: string, on: boolean, icons: [UiIcon, UiIcon], flip: () => boolean) => {
       const b = el('button', 'pause-toggle');
       b.type = 'button';
       const paint = (state: boolean) => {
-        b.textContent = `${state ? icons[0] : icons[1]} ${label} ${state ? 'on' : 'off'}`;
+        b.innerHTML = uiIcon(state ? icons[0] : icons[1]);
+        b.append(`${label} ${state ? 'on' : 'off'}`);
         b.classList.toggle('off', !state);
       };
       paint(on);
@@ -87,8 +93,8 @@ export class PauseMenu {
       });
       toggles.append(b);
     };
-    toggle('Sound', options.sound, ['🔊', '🔇'], () => this.actions.sound());
-    toggle('Music', options.music, ['🎵', '🔕'], () => this.actions.music());
+    toggle('Sound', options.sound, ['soundOn', 'soundOff'], () => this.actions.sound());
+    toggle('Music', options.music, ['musicOn', 'musicOff'], () => this.actions.music());
 
     const controls = el('dl', 'pause-controls');
     for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));

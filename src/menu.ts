@@ -6,6 +6,7 @@
 // the menu altogether and land straight in the tutorial.
 
 import { aboutBlock } from './pause';
+import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface MenuInfo {
   name: string;
@@ -134,21 +135,23 @@ export class Menu {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Settings');
     const toggles = el('div', 'msettings-rows');
-    const toggle = (label: string, on: boolean, flip: () => boolean) => {
+    const toggle = (label: string, on: boolean, flip: () => boolean, icons: [UiIcon, UiIcon]) => {
       const b = el('button', 'mswitch');
       b.type = 'button';
       b.setAttribute('role', 'switch');
-      b.append(el('span', 'mswitch-lb', label), el('span', 'mswitch-knob'));
+      const ic = el('span', 'mswitch-ic');
+      b.append(ic, el('span', 'mswitch-lb', label), el('span', 'mswitch-knob'));
       const paint = (state: boolean) => {
         b.setAttribute('aria-checked', String(state));
         b.classList.toggle('off', !state);
+        ic.innerHTML = uiIcon(state ? icons[0] : icons[1]);
       };
       paint(on);
       b.addEventListener('click', () => paint(flip()));
       toggles.append(b);
     };
-    toggle('Sound', info.sound, () => this.actions.sound());
-    toggle('Music', info.music, () => this.actions.music());
+    toggle('Sound', info.sound, () => this.actions.sound(), ['soundOn', 'soundOff']);
+    toggle('Music', info.music, () => this.actions.music(), ['musicOn', 'musicOff']);
     panel.append(el('h2', 'msettings-title', 'Settings'), toggles, aboutBlock());
     gear.addEventListener('click', (e) => {
       e.stopPropagation();
