@@ -34,7 +34,7 @@ SDK logs every call to the console there.
 | --- | --- | --- |
 | Aim the cannon (a slight swing) | Mouse position, or A/D or the arrow keys | Drag left and right |
 | Charge, then fire | Hold and release Space or the mouse | Hold and release anywhere |
-| Steer | Mouse position, or A/D or the arrow keys | Hold the ◀ ▶ buttons (bottom corners), or drag left and right |
+| Steer | Mouse position, or A/D or the arrow keys | Hold the left or right half of the screen (big see-through ‹ › mark them) |
 | Parachute | Space or click (or the PARACHUTE button, bottom centre) | PARACHUTE button, bottom centre |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
 | At the base: jump | Space | The round JUMP button above LAUNCH |
@@ -380,8 +380,11 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
   In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
 - **Flight buttons**: PARACHUTE sits at the bottom centre, right under the flyer (it used to hide in the
-  bottom-right corner). On phones, ◀ and ▶ take the bottom corners: hold them to steer, exactly like A and D
-  (they win over the drag-to-steer while held, and use touch events, which iOS Safari always delivers).
+  bottom-right corner). On phones, each half of the screen is a steering zone: hold the left half to steer
+  left, the right half to steer right, exactly like A and D. A big see-through chevron (‹ ›) marks each edge,
+  about a third of the width tall in portrait and a quarter of the height in landscape (at most 150 px); it
+  brightens, with a soft glow from that edge, while held. PARACHUTE sits on top of the zones; the gauge stands
+  just inside the ›. The zones use touch events, which iOS Safari always delivers.
 - **Parachute meter**: a fixed column on the right (above ▶ on phones), on a dark track with a white rim so
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
