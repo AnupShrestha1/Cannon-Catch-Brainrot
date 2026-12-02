@@ -3,7 +3,7 @@ import { CHARGE, RARITIES, UPGRADES, ZONES, launchHeight, type Track } from './c
 import { formatCoins, formatRate } from './economy';
 import type { HazardMode, Save } from './store';
 import { clock, type EventPhase } from './events';
-import { uiIcon } from './uiIcons';
+import { avatarIcon, uiIcon, type AvatarLook } from './uiIcons';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -832,6 +832,12 @@ export class Hud {
     this.stick.style.left = `${stick.originX}px`;
     this.stick.style.top = `${stick.originY}px`;
     this.stickKnob.style.transform = `translate(${stick.x * 44}px, ${-stick.y * 44}px)`;
+  }
+
+  /** Draws the player's own head (skin, face, hat) on the Profile button; called whenever the outfit changes. */
+  setAvatar(look: AvatarLook): void {
+    const ic = this.profileBtn.querySelector('.ic');
+    if (ic) ic.innerHTML = avatarIcon(look);
   }
 
   /** True while any panel or the card reveal covers the game. */

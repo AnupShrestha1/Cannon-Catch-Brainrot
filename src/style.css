@@ -4178,19 +4178,11 @@ body:has(#shop:not(.hidden)) #hand {
   text-shadow: var(--stroke-thin);
 }
 
-#profileBtn::before {
-  content: '';
-  width: 22px;
-  height: 22px;
-  flex: none;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 42%, var(--ink) 0 2px, transparent 2.5px),
-    radial-gradient(circle at 65% 42%, var(--ink) 0 2px, transparent 2.5px),
-    radial-gradient(ellipse 30% 14% at 50% 68%, var(--ink) 0 99%, transparent 100%),
-    #ffe0c2;
-  box-sizing: border-box;
+/* The player's own head (uiIcons.ts avatarIcon), filling most of the round button. */
+#corner #profileBtn .ic .avatar-icon {
+  width: 36px;
+  height: 36px;
+  margin-top: -2px;
 }
 
 /* ---------------------------------------------------------------- phones: compact top bar */
@@ -4243,9 +4235,8 @@ body:has(#shop:not(.hidden)) #hand {
   padding: 0;
 }
 
-#corner #profileBtn::before {
-  width: 28px;
-  height: 28px;
+#corner #profileBtn .ic {
+  overflow: hidden;
 }
 
 @media (max-width: 640px) {
@@ -4277,9 +4268,9 @@ body:has(#shop:not(.hidden)) #hand {
     padding-left: 0;
   }
 
-  #profileBtn::before {
-    width: 26px;
-    height: 26px;
+  #corner #profileBtn .ic .avatar-icon {
+    width: 32px;
+    height: 32px;
   }
 
   /* The wallet stacks its income under the coins, so it stays narrow and clear of the buttons. */
