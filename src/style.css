@@ -2445,16 +2445,17 @@ body.mobile .hint {
   width: fit-content;
   max-width: min(92vw, 720px);
   margin: 0 auto;
-  padding: 12px 26px 10px;
-  border: 5px solid var(--ink);
-  border-radius: 22px;
-  background: linear-gradient(180deg, #fff6b8, #ffd23f 55%, #f5b400);
-  box-shadow:
-    0 5px 0 var(--ink),
-    0 0 0 6px rgba(255, 255, 255, 0.55),
-    0 12px 30px rgba(0, 0, 0, 0.35);
-  color: var(--ink);
-  font-family: var(--display);
+  /* A caption, not a button: dark and see-through, flat (no outline, no 3D edge, no bobbing), white text, so
+     players read it and tap the real control it points at (the coach hand, the key, the button). */
+  padding: 10px 20px 9px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(29, 22, 64, 0.88);
+  box-shadow: none;
+  color: #fff;
+  font-family: var(--body);
+  font-weight: 700;
+  pointer-events: none;
   font-size: var(--fs-2xl);
   line-height: 1.15;
   text-align: center;
@@ -2463,13 +2464,11 @@ body.mobile .hint {
 
 #coach.on {
   display: block;
-  animation: coach-bob 1.6s ease-in-out infinite;
 }
 
+/* A new step fades up once; nothing moves after that. */
 #coach.on.pop {
-  animation:
-    coach-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1),
-    coach-bob 1.6s ease-in-out 0.45s infinite;
+  animation: coach-in 0.3s ease-out;
 }
 
 #hand {
@@ -2614,22 +2613,7 @@ body.mobile .hint {
   }
 }
 
-@keyframes coach-in {
-  from {
-    opacity: 0;
-    transform: translateY(-30px) scale(0.6) rotate(-4deg);
-  }
-}
 
-@keyframes coach-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(1deg);
-  }
-}
 
 @keyframes hand-hold {
   0%,
@@ -3054,7 +3038,7 @@ body.chute-alarm::after {
 @keyframes coach-in {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.6) rotate(-4deg);
+    transform: translateY(10px);
   }
 }
 

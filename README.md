@@ -264,7 +264,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) and a
   trail of gold chevrons on the ground flows from the player to the goal, with a green arrow bobbing
   over it. From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.
-  The coach keeps it short and visual (keys drawn as keycaps, like [E]), and while it leads you somewhere the
+  The coach keeps it short and visual (keys drawn as keycaps, like [E]). Its line is a flat, dark, see-through
+  caption with white text (no gold, no outline, no 3D edge, no bobbing), so nobody mistakes it for a button and
+  taps it instead of the real control. While it leads you somewhere the
   action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
   never covers the banner: when the button sits right under it, the hand taps the button's end instead.
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
@@ -336,7 +338,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Phones**: in flight, steering is a floating joystick. Wherever your finger first touches becomes its
   centre (a ring appears there), and dragging left or right of it steers that way: harder the further you
   drag, up to full tilt at 60 px, with a 6 px dead zone (`FLIGHT_STICK` in `game.ts`). Let go and the flyer
-  keeps its line. Phones and tablets
+  keeps its line. The game surface claims its touches (touchstart/touchmove prevented, the pointer captured), so
+  iOS Safari's long-press and scroll gestures can't cancel a held steering finger; sound also unlocks on the
+  finger lifting, as iOS wants. Phones and tablets
   also draw lighter: at most 1.5× resolution, no antialiasing on dense screens, and plain shadows from a
   1024 px shadow map (desktop keeps soft 2048 px shadows).
 - **Camera keeps out of the showcase**: aiming, in flight and on landing the camera sits well behind the player,
