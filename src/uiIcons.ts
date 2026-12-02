@@ -43,3 +43,75 @@ const SHAPES: Record<UiIcon, (fill: string) => string> = {
 export function uiIcon(name: UiIcon, fill = ICON_COLOR[name]): string {
   return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SHAPES[name](fill)}</svg>`;
 }
+
+// ---------------------------------------------------------------- the profile avatar
+
+/** What the avatar icon draws: the player's head shape, skin, face, hat and hat colour. */
+export interface AvatarLook {
+  skin: number;
+  cap: number;
+  head?: string;
+  face?: string;
+  hat?: string;
+}
+
+const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+
+/**
+ * The Profile button's icon: the player's own blocky head, in the game's chunky ink style, so the button reads
+ * as "you". Drawn in a 32×32 box; the head sits low so hats have room on top.
+ */
+export function avatarIcon(look: AvatarLook): string {
+  const skin = css(look.skin);
+  const hatC = css(look.cap);
+  const ink = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
+  // Head: its box (x, y, w, h), then the shape.
+  const head = look.head ?? 'block';
+  const [hx, hy, hw, hh] = head === 'tall' ? [9.5, 9.5, 13, 18] : [8.5, 12, 15, 15];
+  const cx = 16;
+  const shape =
+    head === 'round'
+      ? `<circle cx="${cx}" cy="${hy + hh / 2}" r="${hw / 2 + 0.4}" fill="${skin}" ${ink}/>`
+      : `<rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="2.6" fill="${skin}" ${ink}/>`;
+  const top = head === 'round' ? hy - 0.4 : hy;
+  // Face, centred a little below the middle of the head.
+  const ey = hy + hh * 0.5;
+  const my = hy + hh * 0.76;
+  const eye = (x: number) => `<rect x="${x - 0.9}" y="${ey - 1.3}" width="1.8" height="2.6" rx="0.9" fill="${INK}"/>`;
+  const line = (x1: number, y1: number, x2: number, y2: number, w = 1.4) =>
+    `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const smile = `<path d="M${cx - 2.8} ${my - 0.6}q2.8 2.2 5.6 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
+  const faces: Record<string, string> = {
+    smile: eye(cx - 3) + eye(cx + 3) + smile,
+    grin:
+      eye(cx - 3) +
+      eye(cx + 3) +
+      `<path d="M${cx - 3.2} ${my - 1.2}h6.4q-0.4 3.2-3.2 3.2t-3.2-3.2z" fill="#fff" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    cool:
+      `<path d="M${cx - 6} ${ey - 1.6}h12v1.2q-0.6 2.4-2.8 2.4t-2.6-2h-1.2q-0.4 2-2.6 2t-2.8-2.4z" fill="${INK}"/>` + smile,
+    wink: line(cx - 4, ey, cx - 2, ey) + eye(cx + 3) + smile,
+    wow: eye(cx - 3) + eye(cx + 3) + `<ellipse cx="${cx}" cy="${my}" rx="1.4" ry="1.8" fill="${INK}"/>`,
+    sleepy:
+      line(cx - 4, ey + 0.4, cx - 2, ey + 0.4) + line(cx + 2, ey + 0.4, cx + 4, ey + 0.4) + line(cx - 1.2, my, cx + 1.2, my),
+    cat:
+      eye(cx - 3) +
+      eye(cx + 3) +
+      `<path d="M${cx - 2.6} ${my - 0.8}q1.3 1.6 2.6 0q1.3 1.6 2.6 0" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+  const face = faces[look.face ?? 'smile'] ?? faces.smile;
+  // Hat, sitting on the top edge of the head.
+  const l = cx - hw / 2;
+  const y = top;
+  const hats: Record<string, string> = {
+    none: `<path d="M${l} ${y + 3.4}c0-3 2.6-4.8 ${hw / 2} -4.8s${hw / 2} 1.8 ${hw / 2} 4.8c-2-1.4-4-1.9-${hw / 2}-1.9s-${hw / 2 - 2} 0.5-${hw / 2} 1.9z" fill="#5a3a24" ${ink}/>`,
+    cap: `<path d="M${l - 0.4} ${y + 1.4}c0-5 3.4-7.4 ${hw / 2 + 0.4}-7.4s${hw / 2 + 0.4} 2.4 ${hw / 2 + 0.4} 7.4z" fill="${hatC}" ${ink}/><rect x="${l - 2.2}" y="${y}" width="${hw + 4.4}" height="3" rx="1.4" fill="${hatC}" ${ink}/>`,
+    beanie: `<path d="M${l - 0.4} ${y + 2.4}c0-5.6 3.4-8.2 ${hw / 2 + 0.4}-8.2s${hw / 2 + 0.4} 2.6 ${hw / 2 + 0.4} 8.2z" fill="${hatC}" ${ink}/><rect x="${l - 0.8}" y="${y}" width="${hw + 1.6}" height="3.4" rx="1.4" fill="${hatC}" ${ink}/><circle cx="${cx}" cy="${y - 6.4}" r="1.8" fill="#fff" ${ink}/>`,
+    tophat: `<rect x="${cx - 5}" y="${y - 9}" width="10" height="9.6" rx="1" fill="${hatC}" ${ink}/><rect x="${l - 2.4}" y="${y - 0.6}" width="${hw + 4.8}" height="2.6" rx="1.2" fill="${hatC}" ${ink}/>`,
+    cowboy: `<path d="M${cx - 5} ${y + 0.4}c0-4 1-6.6 2.6-6.6l2.4 1.4 2.4-1.4c1.6 0 2.6 2.6 2.6 6.6z" fill="${hatC}" ${ink}/><path d="M${l - 3.4} ${y - 0.4}q${hw / 2 + 3.4} 4 ${hw + 6.8} 0q-${hw / 2 + 3.4} 2.2-${hw + 6.8} 0z" fill="${hatC}" ${ink}/>`,
+    crown: `<path d="M${l + 0.4} ${y + 1}v-6.6l3.2 3 ${hw / 2 - 3.6}-4.6 ${hw / 2 - 3.6} 4.6 3.2-3v6.6z" fill="${hatC}" ${ink}/>`,
+    propeller: `<path d="M${l - 0.4} ${y + 1.4}c0-5 3.4-7.4 ${hw / 2 + 0.4}-7.4s${hw / 2 + 0.4} 2.4 ${hw / 2 + 0.4} 7.4z" fill="${hatC}" ${ink}/><path d="M${cx} ${y - 6}v-2.4" stroke="${INK}" stroke-width="1.4"/><path d="M${cx - 6} ${y - 9.6}q6 -2 12 0q-6 2-12 0z" fill="#ffd23f" ${ink}/>`,
+    party: `<path d="M${cx - 5.6} ${y + 1}L${cx} ${y - 10}L${cx + 5.6} ${y + 1}z" fill="${hatC}" ${ink}/><circle cx="${cx}" cy="${y - 10}" r="1.8" fill="#ffd23f" ${ink}/>`,
+  };
+  const hat = hats[look.hat ?? 'cap'] ?? hats.cap;
+  return `<svg class="ui-icon avatar-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${shape}${face}${hat}</svg>`;
+}

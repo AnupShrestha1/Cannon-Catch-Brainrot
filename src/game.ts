@@ -3266,6 +3266,7 @@ export class Game {
       if (o instanceof THREE.Mesh) o.castShadow = true;
     });
     this.base.setOwnerName(this.save.profile.name);
+    this.hud.setAvatar(this.save.profile.outfit);
   }
 
   /** Celestial characters collected: each is a trophy. */

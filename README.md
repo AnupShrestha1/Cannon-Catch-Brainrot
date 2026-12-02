@@ -301,7 +301,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   Tucano, a toucan with a golden trumpet for a beak. Legendary: Lavatrice Leone, a washing-machine lion
   with socks spinning in its drum. Mythic: Astronauta Assolotto, an axolotl astronaut in a bubble helmet
   on a jetpack. Celestial: Nebulosa Medusa, a nebula jellyfish with drifting tentacles and stars inside.
-- **Profile** (the Profile button, top right): your name and avatar, with a live 3D preview you can drag
+- **Profile** (the Profile button, top right, which shows your own head: skin, face, hat and hat colour, drawn in the icons' ink style and redrawn whenever you save): your name and avatar, with a live 3D preview you can drag
   to turn. Pick a head (block, round, tall), a face (smile, grin, cool, wink, wow, sleepy, cat), skin
   colour, a hat (cap, none, beanie, top hat, cowboy, crown, a spinning propeller beanie, party hat) and
   its colour, a shirt pattern (stripe, plain, stripes, dots, star, split, zigzag) and colour, pants colour
