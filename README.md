@@ -51,8 +51,8 @@ SDK logs every call to the console there.
 | At the base: store or sell the brainrot you're next to | E | The action button |
 | Backpack | Bag in the dock, or B | Bag in the dock |
 | Landing menu (returning players) | PLAY, Space or Enter | Tap PLAY |
-| Pause / resume | Esc or P (or the Pause button) / Esc, P, Space or RESUME | Pause button / RESUME |
-| Back to the main menu (after the first flight; at the base or in the cannon, saves first, PLAY carries on where you were) | Pause, then Main menu | Same |
+| Settings (the game keeps running) | Esc or the gear / Esc, Space or CLOSE | Gear / CLOSE |
+| Back to the main menu (after the first flight; at the base or in the cannon, saves first, PLAY carries on where you were) | Settings, then Main menu | Same |
 | Scroll a panel (book, backpack, shop) | Drag it, or the mouse wheel | Drag it |
 
 Release the charge in the green band for +15% height, or the gold band for +30%.
@@ -268,7 +268,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
   never covers the banner: when the button sits right under it, the hand taps the button's end instead.
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
-  cannon, the wallet and the Pause button (sound and music switches live in Pause, to keep the corner clear; the corner's Pause and Profile are round icon-only buttons, named in their tooltips); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
+  cannon, the wallet and the Settings gear (sound and music switches live in Settings, to keep the corner clear; the corner's Settings and Profile are round icon-only buttons, named in their tooltips); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
   gift and boosts) and Upgrades and Emote on flight 3 (or as soon as the coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
   brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
   BRAINROT!" banner. No ad breaks during the first seven flights. The tutorial only sends you to unlock more
@@ -385,7 +385,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Screen sizes**: short screens (phones on their side) shrink the HUD corners, dock and big buttons together;
   on them, panels use the full height (a slim title ribbon, content scrolling inside the panel rather than
   stopping at 60% of the screen) and are wider, the Free window puts the gift and the boosts side by side, and
-  the pause screen hides the HUD behind it. Phones get touch wording in hints from the start and no key labels;
+  the settings window hides the HUD behind it. Phones get touch wording in hints from the start and no key labels;
   1080p and up enlarge them a little; tablets put the action button on its own row above the dock. Phones upright stack the bottom in rows:
   the action button beside LAUNCH, then the dock, then the banner, then
   the feed; in flight the feed steps aside for the PARACHUTE button and its gauge. Checked for
@@ -422,14 +422,15 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   Tap a caught brainrot for its page: how many you've caught and own now, the coins it has earned (counted
   from this version on, offline earnings included), what it earns right now on display, and a short silly
   story with what it likes (`src/lore.ts`).
-- **Pause**: Esc, P or the Pause button (top right) stops everything (flights, bots, income) under a pause
-  screen: RESUME and MAIN MENU as two equally big buttons, one under the other (MAIN MENU is orange and only shows
+- **Settings**: Esc or the purple gear (top right) opens the settings window over the game WITHOUT pausing it
+  (flights, bots and income carry on behind; it takes the keys and presses while open): CLOSE and MAIN MENU as two
+  equally big buttons, one under the other (MAIN MENU is orange and only shows
   at the base or in the cannon after the first flight; it saves and opens the landing menu), a white How to play
   button that opens the controls for the device in a card under it (and closes it again), the Sound and Music switches, and a small round cursive "i" in the bottom-right
   corner that opens a bubble with the About note (progress saves automatically, credits). Short screens open How
-  to play in a second column beside the buttons. On Poki the pill moves to the top while paused, clear of the big buttons. Esc first closes the shop or a
-  popup if one is open. Not during the landing (that's already a break). The narrowest phones (under 360 px) drop
-  the on-screen button to keep the corner on one row.
+  to play in a second column beside the buttons. On Poki the pill moves to the top while it's open, clear of the big buttons. Esc first closes the shop if it's open.
+  Not over the title menu or a popup. Narrow phones (420 px and under) set the big buttons a size smaller so MAIN
+  MENU stays on one line.
 - **Landing menu**: returning players open on a title screen, not the game; the town stands still behind it (no
   bots, income or events run) until PLAY. Its stage (`menuScene.ts`, drawn instead of the town) is a little island floating in the sky over a sea of clouds, with far islands in the haze:
   their character, dressed as they are, stands on a gold-ringed launch pad with an arm up at the sky, the cannon
@@ -563,13 +564,10 @@ CrazyGames' (the build mode swaps it in `index.html`, and `PORTAL` in `src/platf
 against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
 
 - **SDK events.** `gameLoadingFinished` when loading is done. `gameplayStart` only on the player's first input,
-  never on load. `gameplayStop` on every interruption: the landing menu, pause, the shop and popups, and the
+  never on load. `gameplayStop` on every interruption: the landing menu, the shop and popups, and the
   landing at the end of each flight. Never the same event twice in a row, and nothing at all while an ad plays.
-- **Ads.** `commercialBreak` only when heading back into play from a break, in Poki's order (gameplayStop →
-  commercialBreak → gameplayStart): only when leaving the pause screen (Poki's quality rules ask for exactly that;
-  there's no break after landing), and only after the 7th flight, so the first minutes stay ad-free. Poki's own
-  timer decides whether an ad really plays; the game has no ad timer. While the break is pending the game holds
-  still and takes no keys; if an ad plays, all sound is muted until it ends. No purchases, no other ad systems.
+- **Ads.** No `commercialBreak` (between-play video ads) at all: the only place for one was leaving the pause
+  screen, and Settings no longer pauses, so the game shows rewarded ads only. No purchases, no other ad systems.
 - **Rewarded ads** (`rewardedBreak`, CrazyGames' `requestAd('rewarded')`), only ever when the player taps a button
   marked with the 🎬 video icon (Poki requires it, and rewarded buttons are gold, never green), and only after the
   tutorial flights. The Free tile in the dock (a red dot when the gift is ready)
@@ -597,7 +595,7 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   skipped while there's no connection, and an ad that hasn't started within 12 s (or whose connection drops while
   it's being fetched) is given up on, so the game can never hang waiting for one. While ads can't play, the
   rewarded-ad buttons, the boosters in town and the height offer quietly step aside; free claims keep working.
-- **Pause** on Esc (and P), as Poki asks for keyboard games, with the matching SDK events.
+- **Settings** on Esc (it doesn't pause the game; there is no pause any more).
 - **No page scrolling.** Arrow keys and Space never scroll the page round the game, and the mouse wheel only
   scrolls a panel that can scroll (the backpack, the shop, the book).
 - **The pill.** Poki lays a small button over the left edge, 24 px down by default, right on the coins. The game
@@ -702,7 +700,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/lore.ts` | A short story and a "likes" line for every brainrot, shown in the book |
 | `src/pickups.ts` | The jetpack (in the sky, and worn) and the boosters standing in town, and where boosters can stand |
 | `src/platform.ts` | The portal SDK wrapper: CrazyGames or Poki by build mode, events, ad breaks, the pill |
-| `src/pause.ts` | The pause screen: RESUME, sound and music, the controls |
+| `src/pause.ts` | The settings window (doesn't pause): CLOSE, MAIN MENU, How to play, sound and music, About |
 | `src/base.ts` | A plot's showcase (floor, name board, pedestals, brainrots, coins), and what's solid and how high the floor is, town-wide |
 | `src/hub.ts` | The shared hub: paving, the cauldron, the shop stall and keeper, the five gacha machines with their pads and locks, the fountain |
 | `src/tiles.ts` | The Lego-style tile texture for paving and plot floors |

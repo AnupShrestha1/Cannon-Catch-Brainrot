@@ -1,7 +1,7 @@
-// The pause screen: Esc, P or the Pause button stops the game (time, flights, bots, income) and shows this over
-// it: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, a How to play button that opens the
+// The settings window (the corner gear, or Esc). It opens over the game without stopping it (flights, bots and
+// income carry on behind), and shows: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, a How to play button that opens the
 // controls, the sound and music
-// switches, and a small "i" in the corner for the About note. Esc, P, Space, Enter or RESUME carries on.
+// switches, and a small "i" in the corner for the About note. Esc, Space, Enter or CLOSE closes it.
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
@@ -68,10 +68,10 @@ export class PauseMenu {
   constructor(options: PauseOptions, private actions: PauseActions) {
     this.root.id = 'pause';
     this.root.setAttribute('role', 'dialog');
-    this.root.setAttribute('aria-label', 'Paused');
+    this.root.setAttribute('aria-label', 'Settings');
 
     const card = el('div', 'pause-card');
-    const title = el('h2', 'pause-title', 'PAUSED');
+    const title = el('h2', 'pause-title', 'SETTINGS');
 
     // The two big buttons, the same size one under the other: RESUME, then MAIN MENU (when allowed).
     const bigButton = (cls: string, icon: string, label: string, key?: string) => {
@@ -84,7 +84,7 @@ export class PauseMenu {
       if (key && !options.mobile) b.append(el('span', 'key', key));
       return b;
     };
-    const resume = bigButton('', uiIcon('play', '#ffffff'), 'RESUME', 'Esc or Space');
+    const resume = bigButton('', '', 'CLOSE', 'Esc');
     resume.addEventListener('click', () => this.close());
     const buttons: HTMLElement[] = [resume];
     const toMenu = this.actions.menu;
@@ -162,11 +162,11 @@ export class PauseMenu {
     requestAnimationFrame(() => resume.focus({ preventScroll: true }));
   }
 
-  /** While paused the game gets no keys; Esc, P, Space or Enter resumes. */
+  /** While it's open the game gets no keys; Esc, Space or Enter closes it. */
   private onKey = (e: KeyboardEvent) => {
     if (this.closed) return;
     e.stopImmediatePropagation();
-    if (['Escape', 'KeyP', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) {
+    if (['Escape', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) {
       e.preventDefault();
       if (!e.repeat) this.close();
     }

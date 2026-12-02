@@ -5234,7 +5234,16 @@ body:has(#pause) #hud {
   text-shadow: var(--stroke);
 }
 
-/* MAIN MENU: orange, like its house icon, so it doesn't read as a second RESUME. */
+/* Narrow phones: a size down, so MAIN MENU stays on one line. */
+@media (max-width: 420px) {
+  .pause-resume {
+    padding-inline: 12px;
+    font-size: var(--fs-3xl);
+    white-space: nowrap;
+  }
+}
+
+/* MAIN MENU: orange, like its house icon, so it doesn't read as a second CLOSE. */
 .pause-menu {
   --c: #ff9f1c;
   --hi: #ffd28a;
@@ -5528,14 +5537,6 @@ body:has(#pause) #hud {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-}
-
-/* The narrowest phones have room for three round corner buttons in a row: Pause gives way there (Esc and P still
-   pause with a keyboard). */
-@media (max-width: 359px) {
-  #corner #pauseBtn {
-    display: none;
-  }
 }
 
 /* ---------------------------------------------------------------- keycaps and buttons that unlock */

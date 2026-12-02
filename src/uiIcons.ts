@@ -1,15 +1,16 @@
-// The small UI icons: home, pause, play, sound on/off and music on/off. One family of chunky shapes in the game's
+// The small UI icons: home, settings, pause, play, sound on/off and music on/off. One family of chunky shapes in the game's
 // style: a solid fill, a 1.8 px ink outline and rounded corners. Off states go grey and add a cross or a slash,
 // so they read without relying on colour. Each returns SVG markup sized by CSS (1em by default).
 
 const INK = '#1d1640';
 export const ICON_GREY = '#b9b4cf';
 
-export type UiIcon = 'home' | 'pause' | 'play' | 'soundOn' | 'soundOff' | 'musicOn' | 'musicOff';
+export type UiIcon = 'home' | 'settings' | 'pause' | 'play' | 'soundOn' | 'soundOff' | 'musicOn' | 'musicOff';
 
 /** The colour each icon wears on a white button. */
 export const ICON_COLOR: Record<UiIcon, string> = {
   home: '#ff9f1c',
+  settings: '#8b7cf6',
   pause: '#2f8cff',
   play: '#3ccf5a',
   soundOn: '#1fc8b4',
@@ -30,6 +31,8 @@ const note = (fill: string) =>
   `<g fill="${fill}" stroke="${INK}" stroke-width="1.8"><ellipse cx="6.7" cy="17.4" rx="3" ry="2.4" transform="rotate(-20 6.7 17.4)"/><ellipse cx="17.5" cy="14.9" rx="3" ry="2.4" transform="rotate(-20 17.5 14.9)"/></g>`;
 
 const SHAPES: Record<UiIcon, (fill: string) => string> = {
+  settings: (f) =>
+    `<g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"><path d="M10.3 2.5h3.4l.5 2.6 1.7.9 2.4-1.2 2.4 2.4-1.2 2.4.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.2 2.4-2.4 2.4-2.4-1.2-1.7.9-.5 2.6h-3.4l-.5-2.6-1.8-.9-2.4 1.2-2.4-2.4 1.2-2.4-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.2-2.4 2.4-2.4 2.4 1.2 1.8-.9z" fill="${f}"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></g>`,
   home: (f) =>
     `<g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"><path d="M3.2 11.4 12 3.8l8.8 7.6c.6.5.2 1.5-.6 1.5h-1.5v6.6c0 .6-.4 1-1 1H6.3c-.6 0-1-.4-1-1v-6.6H3.8c-.8 0-1.2-1-.6-1.5z" fill="${f}"/><path d="M10 20.5v-4.8c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v4.8z" fill="#fff"/></g>`,
   pause: (f) =>
