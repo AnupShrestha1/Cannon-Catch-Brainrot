@@ -602,8 +602,24 @@ export class Game {
     else this.welcome();
   }
 
-  /** The landing menu over the live town; PLAY closes it and the welcome-back rewards follow. */
-  private openMenu(): void {
+  /**
+   * The Home button (top right): back to the landing menu, from the base or the cannon only (not mid-flight, nor
+   * over a panel or the pause screen). The game saves first; PLAY drops the player back where they were.
+   */
+  private backToMenu(): void {
+    if (this.menu || this.paused || this.breakPending || this.hud.modalOpen || this.hud.shopOpen) return;
+    if (this.state !== 'home' && this.state !== 'aim') return;
+    this.input.reset();
+    this.wheel.close();
+    if (!this.otherTab) writeSave(this.save);
+    this.openMenu(true);
+  }
+
+  /**
+   * The landing menu over the live town; PLAY closes it and the welcome-back rewards follow (not when the player
+   * came `back` from the game with the Home button: they just carry on).
+   */
+  private openMenu(back = false): void {
     const s = this.save;
     // The stage: the player posed by the cannon with their two most valuable brainrots (different ones, by what
     // they earn: rarity, then the level of the slot they're on), the best at the player's side.
@@ -630,7 +646,7 @@ export class Game {
           this.menuScene = null;
           this.placePill(true);
           this.sfx.unlock();
-          this.welcome();
+          if (!back) this.welcome();
         },
         book: () => this.openBook(),
         profile: () => this.openProfile(),
@@ -878,6 +894,7 @@ export class Game {
       true,
     );
     onClick(hud.pauseBtn, () => this.pause());
+    onClick(hud.homeBtn, () => this.backToMenu());
     if (import.meta.env.DEV) hud.bindTuning(this.save, {
       changed: () => {
         writeSave(this.save);
@@ -3867,6 +3884,8 @@ export class Game {
       upgrades: sv.flightNo >= 3 || sv.cannon > 1 || upgradeHint || this.hasHint('upgrade'),
       emote: sv.flightNo >= 3,
       profile: sv.flightNo >= 2,
+      // The main menu exists once the tutorial's first flight is done (it's where returning players land).
+      home: sv.flightNo >= 1,
       free: this.adsUnlocked(),
     });
     this.hud.setFreeDot(this.adsUnlocked() && this.freeReady());

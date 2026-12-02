@@ -52,6 +52,7 @@ SDK logs every call to the console there.
 | Backpack | Bag in the dock, or B | Bag in the dock |
 | Landing menu (returning players) | PLAY, Space or Enter | Tap PLAY |
 | Pause / resume | Esc or P (or the Pause button) / Esc, P, Space or RESUME | Pause button / RESUME |
+| Back to the main menu (after the first flight; at the base or in the cannon, saves first, PLAY carries on where you were) | Home button, top right | Same |
 | Scroll a panel (book, backpack, shop) | Drag it, or the mouse wheel | Drag it |
 
 Release the charge in the green band for +15% height, or the gold band for +30%.

@@ -78,6 +78,7 @@ export class Hud {
   readonly chuteBtn = byId<HTMLButtonElement>('chuteBtn');
   readonly againBtn = byId<HTMLButtonElement>('againBtn');
   readonly tuneBtn = byId<HTMLButtonElement>('tuneBtn');
+  readonly homeBtn = byId<HTMLButtonElement>('homeBtn');
   readonly pauseBtn = byId<HTMLButtonElement>('pauseBtn');
   readonly profileBtn = byId<HTMLButtonElement>('profileBtn');
   readonly upgradesBtn = byId<HTMLButtonElement>('upgradesBtn');
@@ -168,6 +169,8 @@ export class Hud {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
     const pauseIcon = this.pauseBtn.querySelector('.ic');
     if (pauseIcon) pauseIcon.innerHTML = uiIcon('pause');
+    const homeIcon = this.homeBtn.querySelector('.ic');
+    if (homeIcon) homeIcon.innerHTML = uiIcon('home');
     // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
     // LAUNCH (at the base) and EXIT (in the cannon) take turns in the bottom-right corner; the dock leaves room
     // for whichever is showing.
@@ -417,7 +420,7 @@ export class Hud {
    * New players see a button only once it's useful (Poki: reveal actions gradually, don't front-load them).
    * A button that appears mid-game pops in so it's noticed.
    */
-  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; free: boolean }): void {
+  unlockUi(on: { backpack: boolean; book: boolean; upgrades: boolean; emote: boolean; profile: boolean; free: boolean; home: boolean }): void {
     const els: [HTMLElement, boolean][] = [
       [this.freeBtn, on.free],
       [this.backpackBtn, on.backpack],
@@ -425,6 +428,7 @@ export class Hud {
       [this.upgradesBtn, on.upgrades],
       [this.emoteBtn, on.emote],
       [this.profileBtn, on.profile],
+      [this.homeBtn, on.home],
     ];
     for (const [el, show] of els) {
       const was = this.unlocked.get(el);
