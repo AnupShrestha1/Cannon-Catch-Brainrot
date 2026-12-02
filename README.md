@@ -369,6 +369,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
   marker with one chip: the height, OPEN!, a pulsing pink NOW ×1.5, or CRASH!.
+- **Readable signs and tags on any screen**: machine signs, the rebirth sign and the odds boards grow (up to 1.5×,
+  odds boards more) when the screen is small or they're far, so their text stays about 12 px on a phone; only
+  the nearest machine shows its odds board. Name tags stay 18 to 36 px tall: readable across town, never
+  filling the screen when a bot stands close (`keepReadable` / `fitSprites` in world.ts).
 - **Small touches**: income rates keep a decimal under 10 (🪙 1.3/s), so a level up always shows a change; the
   merge station shows only Close when there's nothing to merge; the welcome-back time reads in hours and
   minutes; the coach's hand points at the action button only when it's the step the banner asks for (otherwise

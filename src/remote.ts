@@ -6,7 +6,7 @@ import { Base } from './base';
 import { EmojiPops, applyEmote, emoteById } from './emotes';
 import { OWN_SLOT, SLOTS, fromPlot, plotAt } from './layout';
 import type { FakeServer, RemotePlayer } from './net';
-import { makeLabel, makePlayer, type Label, type PlayerRig } from './world';
+import { forgetReadable, keepReadable, makeLabel, makePlayer, type Label, type PlayerRig } from './world';
 
 /** Other bases show their brainrots within this many metres of their centre: the bases either side of yours and
  * the ones across the lane (24 and 40 m centre to centre), not the far end of the street. */
@@ -95,6 +95,9 @@ export class RemoteView {
         tag.set(p.name, '#ffffff');
         tag.sprite.scale.multiplyScalar(0.5);
         tag.sprite.position.y = 2.6;
+        // A name tag stays a readable label: never so small its name can't be read across town on a phone, never
+        // so big it fills the screen when someone stands close (the name about 10 to 20 px tall).
+        keepReadable(tag.sprite, { minPx: 18, maxPx: 36, maxGrow: 2.5 });
         rig.group.add(tag.sprite);
         this.scene.add(rig.group);
         avatar = { rig, tag, tagText: p.name, phase: Math.random() * 10, emote: '', emoteT: 0 };
@@ -106,6 +109,7 @@ export class RemoteView {
     for (const [id, avatar] of this.avatars) {
       if (seen.has(id)) continue;
       this.scene.remove(avatar.rig.group);
+      forgetReadable(avatar.tag.sprite);
       this.avatars.delete(id);
     }
   }

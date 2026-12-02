@@ -128,6 +128,7 @@ import {
   type GuideRig,
   type Label,
   type PlayerRig,
+  fitSprites,
 } from './world';
 
 /** The floating flight joystick (touch): pixels of drag for full tilt, and the dead zone around the centre. */
@@ -737,6 +738,8 @@ export class Game {
       this.menuScene.render(this.renderer, this.drawnW, this.drawnH, room);
     } else {
       if (this.mobile) this.limitShadows(dt);
+      // Signs stay readable on small screens; name tags never fill the screen.
+      fitSprites(this.camera, window.innerHeight);
       this.renderer.render(this.scene, this.camera);
     }
     if (this.mobile) this.keepSmooth(dt);

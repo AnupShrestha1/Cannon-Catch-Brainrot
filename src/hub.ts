@@ -34,7 +34,7 @@ import {
 } from './layout';
 import { PLATFORM_RADIUS, floorWorld } from './base';
 import { tileTexture } from './tiles';
-import { flat, makePlayer, softTexture, type PlayerRig } from './world';
+import { flat, keepReadable, makePlayer, softTexture, type PlayerRig } from './world';
 
 const GOLD = 0xffc84a;
 const phong = (color: number, extra: THREE.MeshPhongMaterialParameters = {}) =>
@@ -101,6 +101,9 @@ function makeSign(): Sign {
     },
   };
 }
+
+/** The smallest a sign shows on screen (CSS px tall), so its second line stays about 12 px on a phone. */
+const SIGN_MIN_PX = 60;
 
 /** How near (metres) the player has to be for a machine's odds board to show. */
 const ODDS_NEAR = 6;
@@ -312,6 +315,8 @@ export class Hub {
   private fountainWater: THREE.Mesh[] = [];
   private dummy = new THREE.Object3D();
   private rebirthSign!: Sign;
+  /** The machine whose odds board may show: the nearest one. */
+  private oddsFor: Machine | null = null;
   private rebirthKey = '';
   private rebirthReady = false;
   /** Seconds into the rebirth burst, or < 0. */
@@ -409,6 +414,17 @@ export class Hub {
   update(time: number, dt: number, best: number, gems: number, px: number, pz: number): void {
     // Of the locked machines only the next one keeps its sign (the next goal); the rest just wear their padlock.
     const next = this.machines.find((m) => best < m.tier.unlockBest);
+    // Only the nearest machine shows its odds board, so two boards never crowd the screen.
+    let nearest: Machine | null = null;
+    let nearestD = Infinity;
+    for (const m of this.machines) {
+      const d = Math.hypot(px - m.group.position.x, pz - m.group.position.z);
+      if (d < nearestD) {
+        nearestD = d;
+        nearest = m;
+      }
+    }
+    this.oddsFor = nearest;
     for (const m of this.machines) {
       m.sign.sprite.visible = best >= m.tier.unlockBest || m === next;
       this.updateMachine(m, time, dt, best, gems, px, pz);
@@ -480,6 +496,7 @@ export class Hub {
     g.add(dais, crystal, halo, pillar, shock);
     this.rebirthSign = makeSign();
     this.rebirthSign.sprite.position.y = 7.1;
+    keepReadable(this.rebirthSign.sprite, { minPx: SIGN_MIN_PX, maxGrow: 1.5 });
     g.add(this.rebirthSign.sprite);
     this.group.add(g);
     // The gold pad in front.
@@ -948,11 +965,13 @@ export class Hub {
     const sign = makeSign();
     sign.sprite.position.y = height + 1.2;
     sign.sprite.scale.multiplyScalar(0.82);
+    keepReadable(sign.sprite, { minPx: SIGN_MIN_PX, maxGrow: 1.5 });
     group.add(sign.sprite);
     // The odds, on a little board beside the machine.
     const odds = makeOddsBoard(tier);
     odds.position.set(-2.45, 2.3, 0.6);
     odds.material.opacity = 0;
+    keepReadable(odds, { minPx: odds.material.map!.image.height * 0.5 });
     group.add(odds);
     this.group.add(group);
     const color = new THREE.Color(tier.color).getHex();
@@ -1046,7 +1065,7 @@ export class Hub {
     }
     // The odds board fades in as the player walks up (within ODDS_NEAR) and out again as they leave.
     const d = Math.hypot(px - m.group.position.x, pz - m.group.position.z);
-    const want = d < ODDS_NEAR ? 1 : d > ODDS_NEAR + 3 ? 0 : 1 - (d - ODDS_NEAR) / 3;
+    const want = m !== this.oddsFor ? 0 : d < ODDS_NEAR ? 1 : d > ODDS_NEAR + 3 ? 0 : 1 - (d - ODDS_NEAR) / 3;
     const om = m.odds.material;
     om.opacity += (want - om.opacity) * Math.min(1, dt * 8);
     m.odds.visible = om.opacity > 0.02;
