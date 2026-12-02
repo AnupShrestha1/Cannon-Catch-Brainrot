@@ -399,7 +399,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   next zone in the zone's colour, and how far that zone is. Fixed-width digits, so it doesn't shimmer.
 - **Climbing**: anyone's base can be climbed, not just your own; their brainrots upstairs can be viewed and
   liked from their deck.
-- **Background music**, generated live like the sound effects (src/music.ts): a bouncy toy-box track at the
+- **Background music**, generated live like the sound effects (src/music.ts): a title theme on the main menu
+  (anthem chords in B flat, a soft brassy hook in thirds, a half-time stomp-and-clap beat; it starts on the first
+  click or key anywhere, the menu included), a bouncy toy-box track at the
   base, an airy faster one in the Low Sky and Cloud Kingdom, a darker driving minor-key one in the Storm
   Layer, and a slow floating one with bells from the Edge of Space up. Tracks change on a bar line: the old one keeps
   playing as it fades out over 3 seconds while the new one fades in. The flight's track holds through the

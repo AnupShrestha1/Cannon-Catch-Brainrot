@@ -1,9 +1,9 @@
 // Background music, generated live with Web Audio like the sound effects (no audio files). A small step
-// sequencer plays one of four looping tracks: a bouncy one at the base, an airy one in the low sky, a darker
+// sequencer plays one of five looping tracks: a big, hummable title theme on the main menu, a bouncy one at the base, an airy one in the low sky, a darker
 // driving one in the Storm Layer and a slow, spacey one at the Edge of Space and beyond. Changing track fades
 // the old one out and the new one in on its first beat.
 
-export type Mood = 'base' | 'sky' | 'storm' | 'space';
+export type Mood = 'menu' | 'base' | 'sky' | 'storm' | 'space';
 
 interface Track {
   bpm: number;
@@ -19,6 +19,11 @@ interface Track {
    */
   lead: [Motif, Motif];
   leadWave: OscillatorType;
+  /** Lead level and brightness, when not the defaults for its wave. */
+  leadVol?: number;
+  leadCutoff?: number;
+  /** A second lead voice a third above (by scale degree), for a fuller, brassier hook. */
+  harmony?: boolean;
   /** 16 steps: k kick, s snare, h hat, o open hat, t tom; '.' rest. */
   drums: string;
   /** 16 steps: r root, o octave up, f fifth, '.' rest. */
@@ -39,6 +44,28 @@ const MINOR = [0, 2, 3, 5, 7, 8, 10];
 const LYDIAN = [0, 2, 4, 6, 7, 9, 11];
 
 const TRACKS: Record<Mood, Track> = {
+  // The main menu: a title theme. IV-V-vi-I anthem chords in B flat, a soft brassy hook in thirds with long held
+  // notes (so it's hummable rather than busy), a half-time stomp-and-clap beat and an octave-bouncing bass.
+  menu: {
+    bpm: 104,
+    root: 58,
+    scale: MAJOR,
+    chords: [3, 4, 5, 0, 3, 4, 1, 4],
+    lead: [
+      [0, '-', 2, 4, '-', '-', 5, 4],
+      [7, '-', '-', 5, 4, '-', 2, '-'],
+    ],
+    leadWave: 'sawtooth',
+    leadVol: 0.05,
+    leadCutoff: 1800,
+    harmony: true,
+    drums: 'k..kh.s.k.k.h.so',
+    bass: 'r.o.r.o.r.o.f.o.',
+    bassWave: 'triangle',
+    arp: true,
+    pad: true,
+    level: 0.95,
+  },
   // Toy-box bounce: I-vi-IV-V, a marimba-ish lead, a skippy beat.
   base: {
     bpm: 112,
@@ -274,8 +301,10 @@ export class Music {
         const d2 = bar % 4 === 3 && i >= 6 ? 0 : deg;
         const m = this.note(track, chord + d2, 1);
         const dur = s16 * 2 * len;
-        const vol = track.leadWave === 'square' ? 0.035 : 0.09;
-        this.voice(track.leadWave, midiHz(m), t, dur, vol, 0.01, track.leadWave === 'square' ? 2200 : 5000);
+        const vol = track.leadVol ?? (track.leadWave === 'square' ? 0.035 : 0.09);
+        const cutoff = track.leadCutoff ?? (track.leadWave === 'square' ? 2200 : 5000);
+        this.voice(track.leadWave, midiHz(m), t, dur, vol, 0.01, cutoff, track.harmony ? 1.004 : 0);
+        if (track.harmony) this.voice(track.leadWave, midiHz(this.note(track, chord + d2 - 2, 1)), t, dur, vol * 0.6, 0.01, cutoff);
         if (this.p.mood === 'space') this.voice('sine', midiHz(m + 12), t, dur * 1.5, 0.03, 0.005, 6000);
       }
     }
