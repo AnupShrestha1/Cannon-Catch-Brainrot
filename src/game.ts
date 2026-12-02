@@ -962,9 +962,9 @@ export class Game {
           this.toggleMusic();
           return !this.save.musicOff;
         },
-        // Main menu: only from the base or the cannon (not mid-flight), after the first flight.
+        // Main menu: from the base or the cannon (not mid-flight), from the very start (new players too).
         menu:
-          this.save.flightNo >= 1 && (this.state === 'home' || this.state === 'aim')
+          this.state === 'home' || this.state === 'aim'
             ? () => {
                 this.settingsOpen = false;
                 this.backToMenu();
