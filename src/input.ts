@@ -67,6 +67,15 @@ export class Input {
   private taps = new Set<string>();
 
   constructor(surface: HTMLElement) {
+    // iOS Safari: a finger held and dragged on the game could be taken over by Safari's own gestures (long-press,
+    // page scroll and bounce), which cancel the pointer partway through, so steering in flight stopped answering.
+    // Claiming the touch here keeps every press and drag on the game ours. Pointer events still fire as usual; only
+    // the game surface does this, so buttons and scrolling panels keep their normal touch behaviour.
+    const claim = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    surface.addEventListener('touchstart', claim, { passive: false });
+    surface.addEventListener('touchmove', claim, { passive: false });
     surface.addEventListener('pointerdown', (e) => {
       this.onGesture();
       const touch = e.pointerType === 'touch';
@@ -83,6 +92,12 @@ export class Input {
       } else {
         this.mouseX = e.clientX / window.innerWidth;
         this.chute = true;
+      }
+      // Keep this finger's moves coming to the game even when it slides over a HUD element.
+      try {
+        surface.setPointerCapture(e.pointerId);
+      } catch {
+        // Not capturable (already lifted): the window listeners still see it.
       }
       this.gestures.set(e.pointerId, { touch, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, kind: 'none' });
       this.actionDown = true;

@@ -524,7 +524,9 @@ export class Game {
     this.input.onGesture = () => this.sfx.unlock();
     // Any press anywhere (the main menu's buttons and stage too, not just the game canvas) lets the sound start,
     // so the menu's own music plays before PLAY.
-    for (const type of ['pointerdown', 'keydown'] as const) document.addEventListener(type, () => this.sfx.unlock(), true);
+    // iOS lets sound start on the finger lifting (touchend), so that counts too.
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const)
+      document.addEventListener(type, () => this.sfx.unlock(), true);
     this.applyMute();
 
     const bar = new THREE.Mesh(
