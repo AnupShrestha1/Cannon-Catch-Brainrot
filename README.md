@@ -34,8 +34,8 @@ SDK logs every call to the console there.
 | --- | --- | --- |
 | Aim the cannon (a slight swing) | Mouse position, or A/D or the arrow keys | Drag left and right |
 | Charge, then fire | Hold and release Space or the mouse | Hold and release anywhere |
-| Steer | Mouse position, or A/D or the arrow keys | Drag left and right |
-| Parachute | Space or click | PARACHUTE button |
+| Steer | Mouse position, or A/D or the arrow keys | Hold the ◀ ▶ buttons (bottom corners), or drag left and right |
+| Parachute | Space or click (or the PARACHUTE button, bottom centre) | PARACHUTE button, bottom centre |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
 | At the base: jump | Space | The round JUMP button above LAUNCH |
 | At the base: turn and tilt the camera (drag up to look up at people flying) | Drag with the mouse | Drag on the right half |
@@ -267,8 +267,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   The coach keeps it short and visual (keys drawn as keycaps, like [E]). Its line is a flat, dark, see-through
   caption with white text (no gold, no outline, no 3D edge, no bobbing), so nobody mistakes it for a button and
   taps it instead of the real control. While it leads you somewhere the
-  action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
-  never covers the banner: when the button sits right under it, the hand taps the button's end instead.
+  action button only offers that step once you're there, not whatever you pass on the way. When a step means
+  pressing a button (the action button, PARACHUTE, LAUNCH, Upgrades), a big gold outlined arrow bounces toward it:
+  above it pointing down, or beside or under it when the coach's line or the screen edge is in the way. The hand
+  is kept for gestures on the screen (hold to charge, drag to walk).
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
   cannon, the wallet and the Settings gear (sound and music switches live in Settings, to keep the corner clear; the corner's Settings and Profile are round icon-only buttons, named in their tooltips); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
   gift and boosts) and Upgrades and Emote on flight 3 (or as soon as the coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
@@ -371,7 +373,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Gacha spin sound**: a coin clunks in, the crank ratchets faster then slows like a prize wheel, capsules
   rattle inside over a motor whirr, and a ka-chunk drops the capsule; a big prize adds a rising shimmer.
   Other players' pulls are heard nearby, quieter with distance.
-- **Parachute meter**: a fixed column right above the PARACHUTE button, on a dark track with a white rim so
+- **Flight buttons**: PARACHUTE sits at the bottom centre, right under the flyer (it used to hide in the
+  bottom-right corner). On phones, ◀ and ▶ take the bottom corners: hold them to steer, exactly like A and D
+  (they win over the drag-to-steer while held, and use touch events, which iOS Safari always delivers).
+- **Parachute meter**: a fixed column on the right (above ▶ on phones), on a dark track with a white rim so
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
   marker with one chip: the height, OPEN!, a pulsing pink NOW ×1.5, or CRASH!.

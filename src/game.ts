@@ -833,6 +833,26 @@ export class Game {
         fn();
         el.blur();
       });
+    // ◀ ▶ (phones, in flight): held like A and D. Touch events (the most dependable on iOS Safari) and pointer
+    // events both; holding is the same either way, so both firing does no harm.
+    const steerButton = (el: HTMLElement, side: 'left' | 'right') => {
+      const hold = (down: boolean) => (e: Event) => {
+        if (e.cancelable) e.preventDefault();
+        if (down) this.sfx.unlock();
+        this.input.steerButtons[side] = down;
+        el.classList.toggle('held', down);
+      };
+      el.addEventListener('touchstart', hold(true), { passive: false });
+      el.addEventListener('touchend', hold(false), { passive: false });
+      el.addEventListener('touchcancel', hold(false), { passive: false });
+      el.addEventListener('pointerdown', hold(true));
+      el.addEventListener('pointerup', hold(false));
+      el.addEventListener('pointercancel', hold(false));
+      el.addEventListener('pointerleave', hold(false));
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    };
+    steerButton(hud.steerLeft, 'left');
+    steerButton(hud.steerRight, 'right');
     hud.chuteBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.sfx.unlock();
@@ -1159,6 +1179,7 @@ export class Game {
     }
     // The joystick ring: the walking stick at the base, and the floating steering stick during a flight.
     const flying = this.state === 'ascent' || this.state === 'fall';
+    this.hud.showSteer(flying && this.touchHints && !this.settingsOpen);
     if (flying && this.input.mode === 'touch' && this.input.touchHeld) {
       this.flightStick.originX = this.input.touchOriginX;
       this.flightStick.originY = this.input.touchOriginY;
@@ -1466,7 +1487,10 @@ export class Game {
     if (this.stun > 0) {
       this.vx *= Math.max(0, 1 - 6 * dt);
     } else {
-      switch (this.input.mode) {
+      // The ◀ ▶ buttons win while one is held, whatever else the input last was.
+      const held = this.input.steerButtons.left || this.input.steerButtons.right;
+      if (held) this.targetX = this.px + this.input.buttonAxis * lane;
+      else switch (this.input.mode) {
         case 'mouse':
           this.targetX = (this.input.mouseX * 2 - 1) * lane * 1.15;
           break;
