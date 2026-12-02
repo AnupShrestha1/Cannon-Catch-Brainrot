@@ -3,6 +3,7 @@ import { CHARGE, RARITIES, UPGRADES, ZONES, launchHeight, type Track } from './c
 import { formatCoins } from './economy';
 import type { HazardMode, Save } from './store';
 import { clock, type EventPhase } from './events';
+import { uiIcon } from './uiIcons';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -165,6 +166,8 @@ export class Hud {
 
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
+    const pauseIcon = this.pauseBtn.querySelector('.ic');
+    if (pauseIcon) pauseIcon.innerHTML = uiIcon('pause');
     // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
     // LAUNCH (at the base) and EXIT (in the cannon) take turns in the bottom-right corner; the dock leaves room
     // for whichever is showing.
