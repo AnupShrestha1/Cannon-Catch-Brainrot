@@ -37,7 +37,7 @@ SDK logs every call to the console there.
 | Steer | Mouse position, or A/D or the arrow keys | Drag left and right |
 | Parachute | Space or click | PARACHUTE button |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
-| At the base: jump | Space | The round ↑ button above LAUNCH |
+| At the base: jump | Space | The round JUMP button above LAUNCH |
 | At the base: turn and tilt the camera (drag up to look up at people flying) | Drag with the mouse | Drag on the right half |
 | Pull a gacha machine | Stand on its ×1 or ×10 pad, press E | Stand on a pad, tap the action button |
 | Merge station, shop | Step on the cauldron's platform or the shop's rug, press E | Same, tap the action button |
@@ -368,6 +368,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
   marker with one chip: the height, OPEN!, a pulsing pink NOW ×1.5, or CRASH!.
+- **Panels on phones**: every panel's content scrolls inside the panel's own height (no 60% cap, upright or on
+  its side), with inner padding so the scrollbar never sits on the content and the last row isn't clipped; the
+  Free window's gift is compact upright so both boosts show.
 - **Screen sizes**: short screens (phones on their side) shrink the HUD corners, dock and big buttons together;
   on them, panels use the full height (a slim title ribbon, content scrolling inside the panel rather than
   stopping at 60% of the screen) and are wider, the Free window puts the gift and the boosts side by side, and
