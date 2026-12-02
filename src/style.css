@@ -4186,13 +4186,42 @@ body:has(#shop:not(.hidden)) #hand {
 }
 
 #corner button .ic .ui-icon {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 #corner button {
   display: inline-flex;
   align-items: center;
+}
+
+/* The corner buttons are icons only, as round buttons (their names stay in aria-label and the tooltip). */
+#corner button .lb {
+  display: none;
+}
+
+#corner button .ic {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#corner .corner-row button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+#corner #profileBtn {
+  gap: 0;
+  padding: 0;
+}
+
+#corner #profileBtn::before {
+  width: 28px;
+  height: 28px;
 }
 
 @media (max-width: 640px) {

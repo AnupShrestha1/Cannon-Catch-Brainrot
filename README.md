@@ -266,7 +266,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   action button only offers that step once you're there, not whatever you pass on the way. The pointing hand
   never covers the banner: when the button sits right under it, the hand taps the button's end instead.
 - **First minutes, one thing at a time** (Poki: reveal buttons gradually): a new player starts with just the
-  cannon, the wallet and the Pause button (sound and music switches live in Pause, to keep the corner clear); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
+  cannon, the wallet and the Pause button (sound and music switches live in Pause, to keep the corner clear; the corner's Pause and Profile are round icon-only buttons, named in their tooltips); Bag and Book come with the first brainrot, Profile on flight 2, the Free tile (the
   gift and boosts) and Upgrades and Emote on flight 3 (or as soon as the coach sends you to the shop), each popping in. The run's gem counter shows only in flight. The first
   brainrot ever gets the full celebration whatever its rarity: a flash, confetti, a fanfare and a "YOUR FIRST
   BRAINROT!" banner. No ad breaks during the first seven flights. The tutorial only sends you to unlock more
