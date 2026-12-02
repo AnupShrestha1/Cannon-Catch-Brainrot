@@ -52,7 +52,7 @@ SDK logs every call to the console there.
 | Backpack | Bag in the dock, or B | Bag in the dock |
 | Landing menu (returning players) | PLAY, Space or Enter | Tap PLAY |
 | Settings (the game keeps running) | Esc or the gear / Esc, Space or CONTINUE | Gear / CONTINUE |
-| Back to the main menu (after the first flight; at the base or in the cannon, saves first, PLAY carries on where you were) | Settings, then Main menu | Same |
+| Back to the main menu (from the start; at the base or in the cannon, saves first, PLAY carries on where you were) | Settings, then Main menu | Same |
 | Scroll a panel (book, backpack, shop) | Drag it, or the mouse wheel | Drag it |
 
 Release the charge in the green band for +15% height, or the gold band for +30%.
@@ -425,7 +425,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Settings**: Esc or the purple gear (top right) opens the settings window over the game WITHOUT pausing it
   (flights, bots and income carry on behind; it takes the keys and presses while open): CONTINUE (with a play icon) and MAIN MENU as two
   equally big buttons, one under the other (MAIN MENU is orange and only shows
-  at the base or in the cannon after the first flight; it saves and opens the landing menu), a white How to play
+  at the base or in the cannon, new players included; it saves and opens the landing menu), a white How to play
   button that opens the controls for the device in a card under it (and closes it again), the Sound and Music switches, and a small round cursive "i" in the bottom-right
   corner that opens a bubble with the About note (progress saves automatically, credits). Short screens open How
   to play in a second column beside the buttons. On Poki the pill moves to the top while it's open, clear of the big buttons. Esc first closes the shop if it's open.
