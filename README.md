@@ -51,7 +51,7 @@ SDK logs every call to the console there.
 | At the base: store or sell the brainrot you're next to | E | The action button |
 | Backpack | Bag in the dock, or B | Bag in the dock |
 | Landing menu (returning players) | PLAY, Space or Enter | Tap PLAY |
-| Settings (the game keeps running) | Esc or the gear / Esc, Space or CLOSE | Gear / CLOSE |
+| Settings (the game keeps running) | Esc or the gear / Esc, Space or CONTINUE | Gear / CONTINUE |
 | Back to the main menu (after the first flight; at the base or in the cannon, saves first, PLAY carries on where you were) | Settings, then Main menu | Same |
 | Scroll a panel (book, backpack, shop) | Drag it, or the mouse wheel | Drag it |
 
@@ -423,7 +423,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   from this version on, offline earnings included), what it earns right now on display, and a short silly
   story with what it likes (`src/lore.ts`).
 - **Settings**: Esc or the purple gear (top right) opens the settings window over the game WITHOUT pausing it
-  (flights, bots and income carry on behind; it takes the keys and presses while open): CLOSE and MAIN MENU as two
+  (flights, bots and income carry on behind; it takes the keys and presses while open): CONTINUE (with a play icon) and MAIN MENU as two
   equally big buttons, one under the other (MAIN MENU is orange and only shows
   at the base or in the cannon after the first flight; it saves and opens the landing menu), a white How to play
   button that opens the controls for the device in a card under it (and closes it again), the Sound and Music switches, and a small round cursive "i" in the bottom-right
@@ -700,7 +700,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/lore.ts` | A short story and a "likes" line for every brainrot, shown in the book |
 | `src/pickups.ts` | The jetpack (in the sky, and worn) and the boosters standing in town, and where boosters can stand |
 | `src/platform.ts` | The portal SDK wrapper: CrazyGames or Poki by build mode, events, ad breaks, the pill |
-| `src/pause.ts` | The settings window (doesn't pause): CLOSE, MAIN MENU, How to play, sound and music, About |
+| `src/pause.ts` | The settings window (doesn't pause): CONTINUE, MAIN MENU, How to play, sound and music, About |
 | `src/base.ts` | A plot's showcase (floor, name board, pedestals, brainrots, coins), and what's solid and how high the floor is, town-wide |
 | `src/hub.ts` | The shared hub: paving, the cauldron, the shop stall and keeper, the five gacha machines with their pads and locks, the fountain |
 | `src/tiles.ts` | The Lego-style tile texture for paving and plot floors |

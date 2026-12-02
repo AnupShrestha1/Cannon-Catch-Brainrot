@@ -1,7 +1,7 @@
 // The settings window (the corner gear, or Esc). It opens over the game without stopping it (flights, bots and
 // income carry on behind), and shows: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, a How to play button that opens the
 // controls, the sound and music
-// switches, and a small "i" in the corner for the About note. Esc, Space, Enter or CLOSE closes it.
+// switches, and a small "i" in the corner for the About note. Esc, Space, Enter or CONTINUE closes it.
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
@@ -84,7 +84,7 @@ export class PauseMenu {
       if (key && !options.mobile) b.append(el('span', 'key', key));
       return b;
     };
-    const resume = bigButton('', '', 'CLOSE', 'Esc');
+    const resume = bigButton('', uiIcon('play', '#ffffff'), 'CONTINUE', 'Esc');
     resume.addEventListener('click', () => this.close());
     const buttons: HTMLElement[] = [resume];
     const toMenu = this.actions.menu;
