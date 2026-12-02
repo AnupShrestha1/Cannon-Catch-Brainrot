@@ -5285,22 +5285,55 @@ body:has(#pause) #hud {
   height: 24px;
 }
 
-/* How to play: the controls for this device, in a paper card under the two big buttons. */
+/* How to play: a white button under the two big ones; it opens the controls for this device in a paper card. */
+.pause-howto-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 var(--fs-l) / 1 var(--display);
+  text-shadow: none;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+/* A chevron: down when closed, up when open. */
+.pause-howto-btn::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.pause-howto-btn[aria-expanded='true']::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+
+.pause-howto.hidden {
+  display: none;
+}
+
 .pause-howto {
   box-sizing: border-box;
   width: 100%;
-  margin: 4px 0 0;
+  margin: -4px 0 0;
   padding: 12px 16px 14px;
   border: 3px solid var(--ink);
   border-radius: 16px;
   background: var(--paper);
   box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
-}
-
-.pause-howto-title {
-  margin: 0 0 8px;
-  font: 400 var(--fs-l) / 1 var(--display);
 }
 
 .pause-controls {
@@ -5425,14 +5458,20 @@ body:has(#pause) #hud {
 }
 
 @media (max-height: 560px) {
-  /* Two columns on short screens: title, the two big buttons and the switches on the left, How to play on the right. */
+  /* Short screens: one narrow column; with How to play open, a second column on the right holds its card. */
   .pause-card {
+    gap: 8px;
+    width: min(360px, 100%);
+  }
+
+  .pause-card.howto-open {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     grid-template-areas:
       'title howto'
       'resume howto'
       'menu howto'
+      'howtobtn howto'
       'toggles howto';
     align-items: center;
     gap: 8px 16px;
@@ -5466,16 +5505,17 @@ body:has(#pause) #hud {
     font-size: var(--fs-s);
   }
 
+  .pause-howto-btn {
+    grid-area: howtobtn;
+    min-height: 42px;
+    font-size: var(--fs-m);
+  }
+
   .pause-howto {
     grid-area: howto;
     align-self: center;
     margin: 0;
     padding: 8px 12px 10px;
-  }
-
-  .pause-howto-title {
-    margin-bottom: 6px;
-    font-size: var(--fs-m);
   }
 
   .pause-controls {

@@ -1,5 +1,6 @@
 // The pause screen: Esc, P or the Pause button stops the game (time, flights, bots, income) and shows this over
-// it: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, How to play, the sound and music
+// it: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, a How to play button that opens the
+// controls, the sound and music
 // switches, and a small "i" in the corner for the About note. Esc, P, Space, Enter or RESUME carries on.
 import { uiIcon, type UiIcon } from './uiIcons';
 
@@ -95,11 +96,23 @@ export class PauseMenu {
       buttons.push(menu);
     }
 
-    // How to play: the controls for this device.
-    const howto = el('section', 'pause-howto');
+    // How to play: a button that opens the controls for this device in a card under it (beside it on short screens).
+    const howtoBtn = el('button', 'pause-howto-btn', 'How to play');
+    howtoBtn.type = 'button';
+    howtoBtn.setAttribute('aria-controls', 'pauseHowto');
+    howtoBtn.setAttribute('aria-expanded', 'false');
+    const howto = el('section', 'pause-howto hidden');
+    howto.id = 'pauseHowto';
+    howto.setAttribute('aria-label', 'How to play');
     const controls = el('dl', 'pause-controls');
     for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
-    howto.append(el('h3', 'pause-howto-title', 'How to play'), controls);
+    howto.append(controls);
+    howtoBtn.addEventListener('click', () => {
+      const open = howto.classList.toggle('hidden') === false;
+      howtoBtn.setAttribute('aria-expanded', String(open));
+      card.classList.toggle('howto-open', open);
+      howtoBtn.blur();
+    });
 
     const toggles = el('div', 'pause-toggles');
     const toggle = (label: string, on: boolean, icons: [UiIcon, UiIcon], flip: () => boolean) => {
@@ -142,7 +155,7 @@ export class PauseMenu {
     });
     info.append(bubble, infoBtn);
 
-    card.append(title, ...buttons, howto, toggles);
+    card.append(title, ...buttons, howtoBtn, howto, toggles);
     this.root.append(card, info);
     document.body.append(this.root);
     window.addEventListener('keydown', this.onKey, true);
