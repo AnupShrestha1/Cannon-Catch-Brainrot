@@ -675,71 +675,112 @@ body:has(#chuteBtn.on) #prompt {
   bottom: calc(max(22px, env(safe-area-inset-bottom)) + 124px + 86px);
 }
 
-/* ◀ ▶ on phones in flight: hold to steer, like A and D. Bottom left and bottom right, either side of PARACHUTE. */
+/* Steering on phones in flight: each half of the screen is a touch zone (hold the left half to steer left, the
+   right half to steer right, like A and D), marked by a big see-through chevron near its edge. No button look:
+   just the arrow, which brightens, with a soft glow from that edge, while held. PARACHUTE sits on top of them. */
 .steer-btn {
-  --c: #4dabff;
-  --hi: #a9d8ff;
-  --lo: #1f7fd0;
   position: absolute;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  width: 92px;
-  height: 92px;
+  top: 0;
+  bottom: 0;
+  width: 50%;
   display: none;
+  align-items: center;
+  margin: 0;
   padding: 0;
-  border-width: 5px;
-  border-radius: 50%;
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 3px 0 rgba(255, 255, 255, 0.6);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  z-index: 0;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.steer-btn:focus-visible {
+  outline: none;
+}
+
+/* Not a candy button: no press-down nudge, shadow or hover tint. */
+.steer-btn:active,
+.steer-btn:hover {
+  transform: none;
+  box-shadow: none;
+  filter: none;
 }
 
 .steer-btn.on {
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.steer-btn svg {
-  width: 46px;
-  height: 46px;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 0 var(--ink));
-}
-
-.steer-btn.held {
-  translate: 0 3px;
-  box-shadow:
-    0 1px 0 var(--ink),
-    inset 0 3px 0 rgba(255, 255, 255, 0.6);
-  filter: brightness(1.08);
 }
 
 #steerLeft {
-  left: max(16px, env(safe-area-inset-left));
+  left: 0;
+  justify-content: flex-start;
+  padding-left: max(4vw, env(safe-area-inset-left));
 }
 
 #steerRight {
-  right: max(16px, env(safe-area-inset-right));
+  right: 0;
+  justify-content: flex-end;
+  padding-right: max(4vw, env(safe-area-inset-right));
 }
 
-/* Phones: a little smaller, so PARACHUTE can swell (its alarm) without touching ◀ ▶; the gauge stands above ▶. */
+/* Big in portrait (about a third of the width), still big but shorter in landscape (about a quarter of the
+   height), never past 150 px; a little below the middle, where thumbs rest. */
+.steer-btn svg {
+  height: clamp(72px, min(30vw, 24vh), 150px);
+  width: auto;
+  aspect-ratio: 1 / 2;
+  margin-top: 12vh;
+  opacity: 0.38;
+  pointer-events: none;
+  transition:
+    opacity 0.08s,
+    scale 0.08s;
+}
+
+.steer-btn.held svg {
+  opacity: 0.9;
+  scale: 1.08;
+}
+
+#steerLeft.held {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+}
+
+#steerRight.held {
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+}
+
+#chuteBtn {
+  z-index: 2;
+}
+
+/* Phones: a little smaller PARACHUTE; the gauge on the right, just inside the › chevron (its width is half the
+   chevron's height above). */
 body.mobile #chuteBtn {
   left: calc(50% - 56px);
   width: 112px;
   height: 112px;
 }
 
-body.mobile .steer-btn {
-  width: 84px;
-  height: 84px;
+body.mobile #groundBar {
+  --gb-right: calc(max(4vw, env(safe-area-inset-right)) + clamp(36px, min(15vw, 12vh), 75px) + 18px);
+  right: var(--gb-right);
 }
 
-body.mobile #groundBar {
-  --gb-bottom: calc(max(22px, env(safe-area-inset-bottom)) + 84px + 30px);
-  right: calc(max(16px, env(safe-area-inset-right)) + 42px - 17px);
+/* Short screens zoom the HUD down, which scales the gauge's offset too: divide it back out. */
+@media (max-height: 560px) {
+  body.mobile #groundBar {
+    right: calc(var(--gb-right) / 0.68);
+  }
+}
+
+@media (max-height: 380px) {
+  body.mobile #groundBar {
+    right: calc(var(--gb-right) / 0.6);
+  }
 }
 
 /* The coach's arrow: big, gold, outlined, bouncing toward the button the coach wants pressed. */
@@ -3949,7 +3990,6 @@ body:has(#shop:not(.hidden)) #hand {
   #actionBtn,
   #exitBtn,
   #chuteBtn,
-  .steer-btn,
   #feed,
   #coach,
   #prompt,
@@ -3990,7 +4030,6 @@ body:has(#shop:not(.hidden)) #hand {
   #actionBtn,
   #exitBtn,
   #chuteBtn,
-  .steer-btn,
   #feed,
   #coach,
   #prompt,
@@ -4015,7 +4054,6 @@ body:has(#shop:not(.hidden)) #hand {
   #actionBtn,
   #exitBtn,
   #chuteBtn,
-  .steer-btn,
   #feed,
   #coach,
   #prompt,
