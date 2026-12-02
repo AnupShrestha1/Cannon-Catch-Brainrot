@@ -424,10 +424,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   story with what it likes (`src/lore.ts`).
 - **Pause**: Esc, P or the Pause button (top right) stops everything (flights, bots, income) under a pause
   screen: RESUME and MAIN MENU as two equally big buttons, one under the other (MAIN MENU is orange and only shows
-  at the base or in the cannon after the first flight; it saves and opens the landing menu), a How to play card
-  with the controls for the device, the Sound and Music switches, and a small round cursive "i" in the bottom-right
-  corner that opens a bubble with the About note (progress saves automatically, credits). Short screens put How
-  to play in a second column. On Poki the pill moves to the top while paused, clear of the big buttons. Esc first closes the shop or a
+  at the base or in the cannon after the first flight; it saves and opens the landing menu), a white How to play
+  button that opens the controls for the device in a card under it (and closes it again), the Sound and Music switches, and a small round cursive "i" in the bottom-right
+  corner that opens a bubble with the About note (progress saves automatically, credits). Short screens open How
+  to play in a second column beside the buttons. On Poki the pill moves to the top while paused, clear of the big buttons. Esc first closes the shop or a
   popup if one is open. Not during the landing (that's already a break). The narrowest phones (under 360 px) drop
   the on-screen button to keep the corner on one row.
 - **Landing menu**: returning players open on a title screen, not the game; the town stands still behind it (no
