@@ -1182,6 +1182,8 @@ export class Game {
     this.hud.showSteer(flying && this.touchHints && !this.settingsOpen);
     // In the air, the corner's Settings and Profile buttons step aside (nothing to change mid-flight).
     document.body.classList.toggle('in-flight', flying);
+    // Falling: the height card drops its "next zone in … m" line (it only matters on the way up).
+    document.body.classList.toggle('falling', this.state === 'fall');
     if (flying && this.input.mode === 'touch' && this.input.touchHeld) {
       this.flightStick.originX = this.input.touchOriginX;
       this.flightStick.originY = this.input.touchOriginY;
@@ -4875,7 +4877,10 @@ export class Game {
           pos.set(this.px * follow, this.py + height, this.pz + dist);
           // A look upward at the apex, toward what's above.
           const apexPan = this.state === 'fall' && this.slowmo > 0 && this.vy > -6 ? (this.goal.visible ? 14 : 8) : 0;
-          look.set(this.px * follow * 1.2, this.py + lerp(7, -7, f) + apexPan, this.pz);
+          // Falling, the big PARACHUTE button fills the bottom of the screen: the look up at the apex is gentler
+          // and the camera aims a little lower, so the player stays above the button.
+          const clearButton = this.state === 'fall' ? lerp(0.5, 1.5, portrait) : 0;
+          look.set(this.px * follow * 1.2, this.py + lerp(7, -7, f) + apexPan * 0.35 - clearButton, this.pz);
         }
         rate = this.state === 'ascent' ? 3 : 4;
         break;

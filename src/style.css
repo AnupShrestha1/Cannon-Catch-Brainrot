@@ -643,24 +643,31 @@ button.primary,
   --lo: #e0304f;
   /* Bottom centre, right under the flyer, where the eyes already are (it was tucked in the bottom-right corner). */
   position: absolute;
-  left: calc(50% - 62px);
+  left: calc(50% - 124px);
   bottom: max(22px, env(safe-area-inset-bottom));
-  width: 124px;
-  height: 124px;
+  width: 248px;
+  height: 248px;
   display: none;
-  border-width: 5px;
+  border-width: 8px;
   border-radius: 50%;
   box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 3px 0 rgba(255, 255, 255, 0.6);
+    0 6px 0 var(--ink),
+    inset 0 5px 0 rgba(255, 255, 255, 0.6);
   color: #fff;
-  font-size: var(--fs-xl);
+  font-size: calc(var(--fs-xl) * 2);
   line-height: 1.05;
   text-shadow: var(--stroke-thin);
 }
 
 #chuteBtn.on {
   display: block;
+}
+
+/* Falling: the height card keeps just the height and zone ("Cloud Kingdom in … m" only matters going up), so it
+   doesn't sit over the falling player. */
+body.falling #alt .alt-bar,
+body.falling #altNext {
+  display: none;
 }
 
 /* In the air: the corner's Settings and Profile buttons step aside. */
@@ -672,7 +679,7 @@ body.in-flight #profileBtn {
 /* While PARACHUTE shows (bottom centre), the coach's line and prompts sit above it and the arrow pointing at it. */
 body:has(#chuteBtn.on) #coach,
 body:has(#chuteBtn.on) #prompt {
-  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 124px + 86px);
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 248px + 86px);
 }
 
 /* Steering on phones in flight: each half of the screen is a touch zone (hold the left half to steer left, the
@@ -717,13 +724,13 @@ body:has(#chuteBtn.on) #prompt {
 #steerLeft {
   left: 0;
   justify-content: flex-start;
-  padding-left: max(4vw, env(safe-area-inset-left));
+  padding-left: max(10vw, env(safe-area-inset-left));
 }
 
 #steerRight {
   right: 0;
   justify-content: flex-end;
-  padding-right: max(4vw, env(safe-area-inset-right));
+  padding-right: max(10vw, env(safe-area-inset-right));
 }
 
 /* Big in portrait (about a third of the width), still big but shorter in landscape (about a quarter of the
@@ -760,26 +767,21 @@ body:has(#chuteBtn.on) #prompt {
 /* Phones: a little smaller PARACHUTE; the gauge on the right, just inside the › chevron (its width is half the
    chevron's height above). */
 body.mobile #chuteBtn {
-  left: calc(50% - 56px);
-  width: 112px;
-  height: 112px;
+  left: calc(50% - 112px);
+  width: 224px;
+  height: 224px;
+  font-size: calc(var(--fs-xl) * 1.8);
 }
 
 body.mobile #groundBar {
-  --gb-right: calc(max(4vw, env(safe-area-inset-right)) + clamp(36px, min(15vw, 12vh), 75px) + 18px);
+  --gb-right: calc(max(10vw, env(safe-area-inset-right)) + clamp(36px, min(15vw, 12vh), 75px) + 18px);
   right: var(--gb-right);
 }
 
-/* Short screens zoom the HUD down, which scales the gauge's offset too: divide it back out. */
+/* Short screens (phones on their side): the gauge keeps its full size and takes most of the height. */
 @media (max-height: 560px) {
-  body.mobile #groundBar {
-    right: calc(var(--gb-right) / 0.68);
-  }
-}
-
-@media (max-height: 380px) {
-  body.mobile #groundBar {
-    right: calc(var(--gb-right) / 0.6);
+  #groundBar {
+    height: clamp(150px, calc(var(--vh) - var(--gb-bottom) - 96px), 340px);
   }
 }
 
@@ -3995,8 +3997,7 @@ body:has(#shop:not(.hidden)) #hand {
   #prompt,
   #stack,
   #toasts,
-  #flightNo,
-  #groundBar {
+  #flightNo {
     zoom: 0.68;
   }
 
@@ -4035,8 +4036,7 @@ body:has(#shop:not(.hidden)) #hand {
   #prompt,
   #stack,
   #toasts,
-  #flightNo,
-  #groundBar {
+  #flightNo {
     zoom: 0.6;
   }
 
@@ -4137,12 +4137,14 @@ body:has(#shop:not(.hidden)) #hand {
     margin: 0;
     max-width: calc(100vw - 130px);
     /* Above PARACHUTE and the coach's arrow over it. */
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 216px);
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 224px + 92px);
   }
 
-  /* Above the ▶ button, on the right. */
+  /* On the right edge, outside the › chevron, standing above the big PARACHUTE button's top. */
+  body.mobile #groundBar,
   #groundBar {
-    --gb-bottom: calc(max(22px, env(safe-area-inset-bottom)) + 92px + 30px);
+    right: max(4px, env(safe-area-inset-right));
+    --gb-bottom: calc(max(22px, env(safe-area-inset-bottom)) + 224px + 24px);
     /* And below the gem count, top right. */
     height: clamp(140px, calc(var(--vh) - var(--gb-bottom) - 200px), 300px);
   }
