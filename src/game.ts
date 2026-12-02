@@ -606,8 +606,8 @@ export class Game {
   }
 
   /**
-   * The Home button (top right): back to the landing menu, from the base or the cannon only (not mid-flight, nor
-   * over a panel or the pause screen). The game saves first; PLAY drops the player back where they were.
+   * The pause screen's Main menu button: back to the landing menu, from the base or the cannon only (not mid-flight,
+   * nor over a panel). The game saves first; PLAY drops the player back where they were.
    */
   private backToMenu(): void {
     if (this.menu || this.paused || this.breakPending || this.hud.modalOpen || this.hud.shopOpen) return;
@@ -620,7 +620,7 @@ export class Game {
 
   /**
    * The landing menu over the live town; PLAY closes it and the welcome-back rewards follow (not when the player
-   * came `back` from the game with the Home button: they just carry on).
+   * came `back` from the game with the pause screen's Main menu button: they just carry on).
    */
   private openMenu(back = false): void {
     const s = this.save;
@@ -902,7 +902,6 @@ export class Game {
       true,
     );
     onClick(hud.pauseBtn, () => this.pause());
-    onClick(hud.homeBtn, () => this.backToMenu());
     if (import.meta.env.DEV) hud.bindTuning(this.save, {
       changed: () => {
         writeSave(this.save);
@@ -959,7 +958,7 @@ export class Game {
           this.toggleMusic();
           return !this.save.musicOff;
         },
-        // Main menu, like the Home button: only from the base or the cannon (not mid-flight), after the first flight.
+        // Main menu: only from the base or the cannon (not mid-flight), after the first flight.
         menu:
           this.save.flightNo >= 1 && (this.state === 'home' || this.state === 'aim')
             ? () => {
@@ -3905,8 +3904,6 @@ export class Game {
       upgrades: sv.flightNo >= 3 || sv.cannon > 1 || upgradeHint || this.hasHint('upgrade'),
       emote: sv.flightNo >= 3,
       profile: sv.flightNo >= 2,
-      // The main menu exists once the tutorial's first flight is done (it's where returning players land).
-      home: sv.flightNo >= 1,
       free: this.adsUnlocked(),
     });
     this.hud.setFreeDot(this.adsUnlocked() && this.freeReady());
