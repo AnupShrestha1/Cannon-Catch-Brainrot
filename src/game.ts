@@ -522,6 +522,9 @@ export class Game {
     this.streaks = new Streaks(this.scene);
     this.input = new Input(canvas);
     this.input.onGesture = () => this.sfx.unlock();
+    // Any press anywhere (the main menu's buttons and stage too, not just the game canvas) lets the sound start,
+    // so the menu's own music plays before PLAY.
+    for (const type of ['pointerdown', 'keydown'] as const) document.addEventListener(type, () => this.sfx.unlock(), true);
     this.applyMute();
 
     const bar = new THREE.Mesh(
@@ -621,6 +624,8 @@ export class Game {
    */
   private openMenu(back = false): void {
     const s = this.save;
+    // The menu's own title theme (the game update, which picks the track, rests while the menu is up).
+    this.sfx.setMood('menu');
     // The stage: the player posed by the cannon with their two most valuable brainrots (different ones, by what
     // they earn: rarity, then the level of the slot they're on), the best at the player's side.
     const worth = (o: Owned | PadSlot) => padIncome(s, { rarity: o.rarity, level: 'level' in o ? o.level : 1 });
@@ -646,6 +651,9 @@ export class Game {
           this.menuScene = null;
           this.placePill(true);
           this.sfx.unlock();
+          // Presses made on the menu (its backdrop reaches the game's canvas) don't carry into play: from the
+          // cannon, a stored click would fire it the moment the game resumes.
+          this.input.reset();
           if (!back) this.welcome();
         },
         book: () => this.openBook(),
@@ -990,6 +998,11 @@ export class Game {
 
   /** The music follows the flight: the base track at home, then the sky, the storm and space as you climb. */
   private updateMusic(): void {
+    // The main menu has its own title theme.
+    if (this.menu) {
+      this.sfx.setMood('menu');
+      return;
+    }
     if (this.state === 'fall') return; // keep the flight's track through the fall, switch once landed
     if (this.state !== 'ascent') {
       this.sfx.setMood('base');
