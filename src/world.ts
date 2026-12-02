@@ -976,3 +976,55 @@ export function makeGuide(): GuideRig {
   ground.visible = false;
   return { marker, ground };
 }
+
+// ---------------------------------------------------------------- readable sizes on any screen
+
+interface Fitted {
+  sprite: THREE.Sprite;
+  base: THREE.Vector2;
+  minPx: number;
+  maxPx: number;
+  maxGrow: number;
+}
+
+const fitted = new Set<Fitted>();
+
+/**
+ * Keeps a sprite's on-screen height between `minPx` and `maxPx` (CSS pixels) while it's in view: a sign grows (up
+ * to `maxGrow` times its size) when the screen is small or it's far, so its text stays readable on a phone; a name
+ * tag shrinks when someone stands close, so it never fills the screen. `fitSprites` applies it each frame.
+ */
+export function keepReadable(sprite: THREE.Sprite, opts: { minPx?: number; maxPx?: number; maxGrow?: number }): void {
+  fitted.add({
+    sprite,
+    base: new THREE.Vector2(sprite.scale.x, sprite.scale.y),
+    minPx: opts.minPx ?? 0,
+    maxPx: opts.maxPx ?? Infinity,
+    maxGrow: opts.maxGrow ?? 1.8,
+  });
+}
+
+/** Stops fitting a sprite (it was removed from the scene). */
+export function forgetReadable(sprite: THREE.Sprite): void {
+  for (const f of fitted) if (f.sprite === sprite) fitted.delete(f);
+}
+
+const fitPos = new THREE.Vector3();
+
+/** Applies keepReadable's limits for this camera and screen height. */
+export function fitSprites(camera: THREE.PerspectiveCamera, screenH: number): void {
+  const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, screenH);
+  for (const f of fitted) {
+    if (!f.sprite.visible) continue;
+    f.sprite.getWorldPosition(fitPos);
+    const d = fitPos.distanceTo(camera.position);
+    // World height per CSS pixel at this distance (the parent's scale divides it back out).
+    const parentScale = f.sprite.parent ? f.sprite.parent.getWorldScale(fitPos).y : 1;
+    const unit = (d * perPx) / (parentScale || 1);
+    let h = f.base.y;
+    if (h < f.minPx * unit) h = Math.min(f.minPx * unit, f.base.y * f.maxGrow);
+    if (h > f.maxPx * unit) h = f.maxPx * unit;
+    const k = h / f.base.y;
+    f.sprite.scale.set(f.base.x * k, h, 1);
+  }
+}
