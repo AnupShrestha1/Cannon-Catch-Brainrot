@@ -1,5 +1,6 @@
 // The pause screen: Esc, P or the Pause button stops the game (time, flights, bots, income) and shows this over
-// it, with sound and music switches, a Main menu button (at the base or in the cannon) and the controls. Esc, P, Space, Enter or RESUME carries on.
+// it: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, How to play, the sound and music
+// switches, and a small "i" in the corner for the About note. Esc, P, Space, Enter or RESUME carries on.
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
@@ -71,14 +72,34 @@ export class PauseMenu {
     const card = el('div', 'pause-card');
     const title = el('h2', 'pause-title', 'PAUSED');
 
-    const resume = el('button', 'pause-resume');
-    resume.type = 'button';
-    const resumeRow = el('span', 'pause-resume-row');
-    resumeRow.innerHTML = uiIcon('play', '#ffffff');
-    resumeRow.append('RESUME');
-    resume.append(resumeRow);
-    if (!options.mobile) resume.append(el('span', 'key', 'Esc or Space'));
+    // The two big buttons, the same size one under the other: RESUME, then MAIN MENU (when allowed).
+    const bigButton = (cls: string, icon: string, label: string, key?: string) => {
+      const b = el('button', `pause-resume ${cls}`);
+      b.type = 'button';
+      const row = el('span', 'pause-resume-row');
+      row.innerHTML = icon;
+      row.append(label);
+      b.append(row);
+      if (key && !options.mobile) b.append(el('span', 'key', key));
+      return b;
+    };
+    const resume = bigButton('', uiIcon('play', '#ffffff'), 'RESUME', 'Esc or Space');
     resume.addEventListener('click', () => this.close());
+    const buttons: HTMLElement[] = [resume];
+    const toMenu = this.actions.menu;
+    if (toMenu) {
+      const menu = bigButton('pause-menu', uiIcon('home', '#ffffff'), 'MAIN MENU');
+      menu.addEventListener('click', () => {
+        if (this.dismiss()) toMenu();
+      });
+      buttons.push(menu);
+    }
+
+    // How to play: the controls for this device.
+    const howto = el('section', 'pause-howto');
+    const controls = el('dl', 'pause-controls');
+    for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
+    howto.append(el('h3', 'pause-howto-title', 'How to play'), controls);
 
     const toggles = el('div', 'pause-toggles');
     const toggle = (label: string, on: boolean, icons: [UiIcon, UiIcon], flip: () => boolean) => {
@@ -88,6 +109,7 @@ export class PauseMenu {
         b.innerHTML = uiIcon(state ? icons[0] : icons[1]);
         b.append(`${label} ${state ? 'on' : 'off'}`);
         b.classList.toggle('off', !state);
+        b.setAttribute('aria-pressed', String(state));
       };
       paint(on);
       b.addEventListener('click', () => {
@@ -98,23 +120,30 @@ export class PauseMenu {
     };
     toggle('Sound', options.sound, ['soundOn', 'soundOff'], () => this.actions.sound());
     toggle('Music', options.music, ['musicOn', 'musicOff'], () => this.actions.music());
-    const toMenu = this.actions.menu;
-    if (toMenu) {
-      const b = el('button', 'pause-toggle pause-home');
-      b.type = 'button';
-      b.innerHTML = uiIcon('home');
-      b.append('Main menu');
-      b.addEventListener('click', () => {
-        if (this.dismiss()) toMenu();
-      });
-      toggles.append(b);
-    }
 
-    const controls = el('dl', 'pause-controls');
-    for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
+    // About: a small round "i" in the corner; tapping it opens a bubble with the save note and credits.
+    const info = el('div', 'pause-info');
+    const bubble = el('div', 'pause-info-bubble hidden');
+    bubble.id = 'pauseInfo';
+    bubble.setAttribute('role', 'note');
+    bubble.append(
+      el('b', '', 'Your progress saves automatically.'),
+      el('small', 'pause-credits', 'Made with three.js (MIT). Fonts: Lilita One and Fredoka (SIL Open Font License).'),
+    );
+    const infoBtn = el('button', 'pause-info-btn', 'i');
+    infoBtn.type = 'button';
+    infoBtn.setAttribute('aria-label', 'About this game');
+    infoBtn.setAttribute('aria-controls', 'pauseInfo');
+    infoBtn.setAttribute('aria-expanded', 'false');
+    infoBtn.addEventListener('click', () => {
+      const open = bubble.classList.toggle('hidden') === false;
+      infoBtn.setAttribute('aria-expanded', String(open));
+      infoBtn.blur();
+    });
+    info.append(bubble, infoBtn);
 
-    card.append(title, resume, toggles, controls, aboutBlock());
-    this.root.append(card);
+    card.append(title, ...buttons, howto, toggles);
+    this.root.append(card, info);
     document.body.append(this.root);
     window.addEventListener('keydown', this.onKey, true);
     requestAnimationFrame(() => resume.focus({ preventScroll: true }));
