@@ -5,8 +5,11 @@ import * as THREE from 'three';
 import { Base } from './base';
 import { EmojiPops, applyEmote, emoteById } from './emotes';
 import { OWN_SLOT, SLOTS, fromPlot, plotAt } from './layout';
-import type { FakeServer, RemotePlayer } from './net';
+import { BOT_MARK, type FakeServer, type RemotePlayer } from './net';
 import { forgetReadable, keepReadable, makeLabel, makePlayer, type Label, type PlayerRig } from './world';
+
+/** A floating name tag shows just the name: the 🤖 stays on the leaderboards and in the feed. */
+const tagName = (name: string) => name.replace(BOT_MARK, '').trim();
 
 /** Other bases show their brainrots within this many metres of their centre: the bases either side of yours and
  * the ones across the lane (24 and 40 m centre to centre), not the far end of the street. */
@@ -92,7 +95,7 @@ export class RemoteView {
       if (!avatar) {
         const rig = makePlayer(p.outfit);
         const tag = makeLabel();
-        tag.set(p.name, '#ffffff');
+        tag.set(tagName(p.name), '#ffffff');
         tag.sprite.scale.multiplyScalar(0.5);
         tag.sprite.position.y = 2.6;
         // A name tag stays a readable label: never so small its name can't be read across town on a phone, never
@@ -172,12 +175,13 @@ export class RemoteView {
     const flying = p.pose !== 'walk' && p.pose !== 'idle';
     rig.helmet.visible = flying;
     rig.cap.visible = !flying;
-    // Name tag (🤖 and the name). Bots standing idle aren't tagged AFK: that's for people.
+    // Name tag: just the name (the 🤖 stays on the leaderboards and in the feed). Bots standing idle aren't tagged
+    // AFK: that's for people.
     // Left off for anyone right next to the camera, where it would fill the screen.
     avatar.tag.sprite.visible = Math.hypot(p.x - this.eye.x, p.z - this.eye.z) > 5;
     if (p.name !== avatar.tagText) {
       avatar.tagText = p.name;
-      avatar.tag.set(p.name, '#ffffff');
+      avatar.tag.set(tagName(p.name), '#ffffff');
     }
     rig.chute.visible = p.chute > 0.02;
     rig.chute.scale.setScalar(p.chute);

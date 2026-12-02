@@ -92,11 +92,14 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   on the cannon side.
 - **Single-player, with bots** (`src/net.ts`, `src/remote.ts`): the other plots are played by bots that use
   the real rules (the same pull, merge, upgrade and level code and costs as you). The game says they're bots
-  everywhere they appear: every bot name starts with 🤖 (name tags, base signs, the feed, the leaderboards,
-  "Visiting 🤖 Mia's base"), a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
+  wherever it matters: bot names start with 🤖 on base signs, in the feed and on the leaderboards ("Visiting 🤖
+  Mia's base"); the floating name tags over their heads show just the name, to keep the town uncluttered. A
+  loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
   - **They move like players.** They run with momentum, ease in and out, curve through corners (aiming
-    a little ahead along their route), turn at a limited rate and weave slightly on long runs. Each has
-    its own running speed. They jump a lot while running, look around when they stop, spin now and then,
+    a little ahead along their route), turn at a limited rate and weave slightly on long runs.
+  - **They look different.** Each bot gets its own shirt colour, plus a random shirt print, hat, head shape,
+    face, backpack colour and parachute colour (the same choices as Customize), so no two look alike.
+  - **Their own pace.** Each has its own running speed. They jump a lot while running, look around when they stop, spin now and then,
     give each other room, and sidestep or give up on a waypoint when they get stuck.
   - **They're busy.** They share the hub with you: they queue for the cannon (and wait beside it while you're
     in it, never in front, where your camera looks while you aim; anyone who wanders between the camera and the
@@ -373,6 +376,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Gacha spin sound**: a coin clunks in, the crank ratchets faster then slows like a prize wheel, capsules
   rattle inside over a motor whirr, and a ka-chunk drops the capsule; a big prize adds a rising shimmer.
   Other players' pulls are heard nearby, quieter with distance.
+- **In the air**, the corner's Settings and Profile buttons step aside (Esc still opens Settings on a keyboard).
+  The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
+  In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
 - **Flight buttons**: PARACHUTE sits at the bottom centre, right under the flyer (it used to hide in the
   bottom-right corner). On phones, ◀ and ▶ take the bottom corners: hold them to steer, exactly like A and D
   (they win over the drag-to-steer while held, and use touch events, which iOS Safari always delivers).
@@ -507,7 +513,8 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   currency pills, a dock of icon tiles (Upgrades, Bag, Book), a prompt banner, and panels
   that open with a coloured ribbon.
 - **Loading screen**: shown the moment the page opens (inline in `index.html`). It has the stacked title, a
-  little cannon lobbing a ball at a gem, a striped progress bar with what's loading, and rotating tips. It
+  little cannon lobbing a ball at a gem (drawn in the game's style: a blue faceted gem with an ink outline, not
+  the 💎 emoji), a striped progress bar with what's loading, and rotating tips. It
   waits for the fonts (2.5 s at most), builds the world, compiles the shaders, then fades into the first
   frame. If the game can't start, it says so and offers Try again.
 - **Cannon, machines, cauldron, stall and fountain**: smooth and glossy. The cannon is a turned barrel with

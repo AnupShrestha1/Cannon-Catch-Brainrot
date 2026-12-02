@@ -62,7 +62,7 @@ import {
   type PlotSlot,
 } from './layout';
 import { defaultSave, type Owned, type PadSlot, type Save } from './store';
-import type { Outfit } from './world';
+import { FACES, HATS, HEADS, PATTERNS, type Outfit } from './world';
 import { emoteById } from './emotes';
 
 export type Pose = 'idle' | 'walk' | 'hidden' | 'dive' | 'up' | 'fall' | 'chute' | 'land';
@@ -140,6 +140,10 @@ const OUTFITS: Outfit[] = [
   { skin: 0xf7c873, shirt: 0x1fc8b4, pants: 0xff7a1a, cap: 0x8a5cff },
   { skin: 0xd9a066, shirt: 0x1d1640, pants: 0x6b6b7a, cap: 0xff7a1a },
 ];
+
+/** Backpack and parachute colours bots pick from, so the backs the camera sees aren't all the same blue. */
+const PACKS = [0x2b6cb0, 0xe63946, 0x3ccf5a, 0xffb020, 0x8a5cff, 0x1fc8b4, 0xff5fa2, 0x3d2a6b, 0xffffff];
+const CHUTES = [0xff4d6d, 0x3fb6ff, 0xffd23f, 0x8a5cff, 0x3ccf5a, 0xff7a1a, 0x1fc8b4];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
@@ -484,9 +488,19 @@ export class FakeServer {
   private addBot(slot: PlotSlot, joining: boolean): void {
     const used = new Set(this.bots.map((b) => b.name));
     const name = `${BOT_MARK} ${pick(NAMES.filter((n) => !used.has(`${BOT_MARK} ${n}`)))}`;
-    // Everyone in the lobby looks different.
-    const worn = new Set(this.bots.map((b) => b.outfit));
-    const outfit = pick(OUTFITS.filter((o) => !worn.has(o)));
+    // Everyone in the lobby looks different: their own shirt colour, and their own print, hat, head, face,
+    // backpack and parachute, like players who've been to Customize.
+    const worn = new Set(this.bots.map((b) => b.outfit.shirt));
+    const base = pick(OUTFITS.filter((o) => !worn.has(o.shirt)));
+    const outfit: Outfit = {
+      ...base,
+      pattern: pick(PATTERNS),
+      hat: pick(HATS),
+      head: pick(HEADS),
+      face: pick(FACES),
+      pack: pick(PACKS),
+      chute: pick(CHUTES),
+    };
     const save = defaultSave();
     // Most players come back to saved progress; some are brand new. People already here have been playing.
     const returning = !joining || Math.random() < 0.65;
