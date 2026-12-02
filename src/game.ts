@@ -610,7 +610,7 @@ export class Game {
    * nor over a panel). The game saves first; PLAY drops the player back where they were.
    */
   private backToMenu(): void {
-    if (this.menu || this.paused || this.breakPending || this.hud.modalOpen || this.hud.shopOpen) return;
+    if (this.menu || this.settingsOpen || this.breakPending || this.hud.modalOpen || this.hud.shopOpen) return;
     if (this.state !== 'home' && this.state !== 'aim') return;
     this.input.reset();
     this.wheel.close();
@@ -873,9 +873,9 @@ export class Game {
     window.addEventListener('keydown', (e) => {
       // Typing in a text field (the name box, the tuning panel) isn't a shortcut.
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && !e.repeat) {
         if (hud.shopOpen) hud.closeShop();
-        else this.pause();
+        else this.openSettings();
         return;
       }
       if (e.code === 'KeyT' && import.meta.env.DEV) hud.tunePanel.classList.toggle('hidden');
@@ -901,7 +901,7 @@ export class Game {
       },
       true,
     );
-    onClick(hud.pauseBtn, () => this.pause());
+    onClick(hud.pauseBtn, () => this.openSettings());
     if (import.meta.env.DEV) hud.bindTuning(this.save, {
       changed: () => {
         writeSave(this.save);
@@ -937,21 +937,22 @@ export class Game {
 
   // ---------------------------------------------------------------- pause and breaks
 
-  /** Esc, P or the Pause button: everything stops under the pause screen. Not over a menu, panel or the landing. */
-  private pause(): void {
-    if (this.paused || this.breakPending || this.menu || this.hud.modalOpen || this.hud.shopOpen || this.state === 'landed') return;
-    this.paused = true;
+  /**
+   * Esc or the gear (top right): the settings window, over the game without stopping it (flights, bots and income
+   * carry on behind it; it takes the keys and presses while open). Not over the title menu, a panel or the shop.
+   */
+  private openSettings(): void {
+    if (this.settingsOpen || this.breakPending || this.menu || this.hud.modalOpen || this.hud.shopOpen) return;
+    this.settingsOpen = true;
     this.input.reset();
     this.wheel.close();
-    this.sfx.wind(0);
-    platform.setPlaying(false);
     new PauseMenu(
       { mobile: platform.isMobile, sound: !this.save.muted, music: !this.save.musicOff },
       {
-        // Back into play: a natural break first, where Poki may show an ad.
         resume: () => {
+          this.settingsOpen = false;
+          this.input.reset();
           this.placePill(true);
-          this.naturalBreak(() => (this.paused = false));
         },
         sound: () => {
           this.toggleMute();
@@ -965,41 +966,14 @@ export class Game {
         menu:
           this.save.flightNo >= 1 && (this.state === 'home' || this.state === 'aim')
             ? () => {
-                this.paused = false;
+                this.settingsOpen = false;
                 this.backToMenu();
               }
             : undefined,
       },
     );
-    // Poki's pill sits at the very top while paused, clear of the full-width RESUME and MAIN MENU buttons.
+    // Poki's pill sits at the very top while settings are open, clear of the full-width buttons.
     if (PORTAL === 'poki') this.sendPill(24);
-  }
-
-  /**
-   * A natural break heading back into play (the end of a flight, leaving the pause screen). The game holds still and
-   * takes no keys while the portal decides on an ad (Poki may show one; elsewhere it's instant), goes quiet if one
-   * plays, then carries on with `then` without catching up the time the ad took.
-   */
-  private naturalBreak(then: () => void): void {
-    this.breakPending = true;
-    this.input.reset();
-    // The first flights are the tutorial: no ad breaks until the player knows the game.
-    const offer = this.save.flightNo >= TUTORIAL.adsFromFlight;
-    const ad = offer
-      ? platform.commercialBreak(() => {
-          this.adMute = true;
-          this.applyMute();
-        })
-      : Promise.resolve();
-    void ad
-      .then(() => {
-        this.adMute = false;
-        this.applyMute();
-        this.input.reset();
-        this.lastUpdate = performance.now();
-        this.breakPending = false;
-        then();
-      });
   }
 
   private toggleMusic(): void {
@@ -1033,15 +1007,15 @@ export class Game {
   /** The landing menu, while it's up (returning players only), and the little stage drawn behind it. */
   private menu: Menu | null = null;
   private menuScene: MenuScene | null = null;
-  /** Paused (the pause screen is up), and a break between flights or after a pause, when an ad may play. */
-  private paused = false;
+  /** The settings window is open (the game keeps running behind it), and a rewarded ad is being decided or playing. */
+  private settingsOpen = false;
   private breakPending = false;
   /** Everything goes quiet while an ad plays. */
   private adMute = false;
 
-  /** The game doesn't run: paused, in an ad break, or stopped by a test. Time doesn't catch up afterwards. */
+  /** The game doesn't run: in an ad break, or stopped by a test. Time doesn't catch up afterwards. */
   private get frozen(): boolean {
-    return this.debugPaused || this.paused || this.breakPending || this.otherTab;
+    return this.debugPaused || this.breakPending || this.otherTab;
   }
 
   /** The game was saved from another tab: this one stops (and stops saving) until it's reloaded. */
@@ -1217,7 +1191,7 @@ export class Game {
     // The reveal screen and the shop are breaks in play.
     // The landing is the end of a level: play stops until the player is home again.
     platform.setPlaying(
-      !this.menu && !this.paused && this.state !== 'landed' && this.state !== 'reveal' && !this.hud.shopOpen && !this.hud.modalOpen,
+      !this.menu && this.state !== 'landed' && this.state !== 'reveal' && !this.hud.shopOpen && !this.hud.modalOpen,
     );
     this.input.endFrame();
   }
@@ -4092,7 +4066,7 @@ export class Game {
     return (this.eventOn('luckySpins') ? 1 : 0) + (this.save.boosts.lucky > 0 ? 1 : 0);
   }
 
-  /** Rewarded ads (the player's choice) once the tutorial flights are done; ad breaks wait longer (adsFromFlight). */
+  /** Rewarded ads (the player's choice) once the tutorial flights are done. There are no ad breaks between play. */
   private adsUnlocked(): boolean {
     return this.save.flightNo >= TUTORIAL.rewardedFromFlight;
   }

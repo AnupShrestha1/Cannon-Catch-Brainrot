@@ -167,7 +167,7 @@ export class Hud {
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
     const pauseIcon = this.pauseBtn.querySelector('.ic');
-    if (pauseIcon) pauseIcon.innerHTML = uiIcon('pause');
+    if (pauseIcon) pauseIcon.innerHTML = uiIcon('settings');
     // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
     // LAUNCH (at the base) and EXIT (in the cannon) take turns in the bottom-right corner; the dock leaves room
     // for whichever is showing.
