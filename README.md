@@ -563,7 +563,7 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
     left the player wears it, at the base and in flight, and it fires on each launch.
 
   The game stops, goes silent and takes no keys while an ad plays, and the reward comes only if it was watched to
-  the end; without an SDK (an ad blocker) the button says ads aren't available and gives nothing. Sizes tell Poki
+  the end; without an SDK (an ad blocker) the reward buttons don't show at all, and there's no "ads unavailable" message (Poki rule). Sizes tell Poki
   how big the reward is (small for gems and coins, medium for boosts and pulls). Boost time and the gift's timer
   count play time and are saved.
 - **The jetpack** (no ad): on about one flight in seven from the 4th, a jetpack floats somewhere on the way up.
