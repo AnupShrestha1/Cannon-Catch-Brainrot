@@ -965,7 +965,11 @@ export class Hud {
   }
 
   /** One modal at a time: a title, any content, and buttons that each close it and run their action. */
+  /** Counts the panels opened, so a panel that refreshes itself can tell when another one has replaced it. */
+  modalSeq = 0;
+
   showModal(title: string, body: Node[], buttons: { label: string; primary?: boolean; ad?: boolean; action?: () => void }[]): void {
+    this.modalSeq++;
     this.modalTitle.textContent = title;
     this.modalBody.replaceChildren(...body);
     this.modalButtons.replaceChildren(
