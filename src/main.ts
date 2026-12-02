@@ -14,7 +14,11 @@ const status = loader?.querySelector<HTMLElement>('.status');
 
 /** Moves the loading bar on to `pct` and says what's happening. */
 function step(pct: number, text: string): void {
-  if (fill) fill.style.width = `${pct}%`;
+  if (fill) {
+    // The last step jumps straight to full: the game starts right after and would freeze the bar mid-slide.
+    if (pct === 100) fill.style.transition = 'none';
+    fill.style.width = `${pct}%`;
+  }
   loader?.setAttribute('aria-valuenow', String(pct));
   if (status) status.textContent = text;
 }

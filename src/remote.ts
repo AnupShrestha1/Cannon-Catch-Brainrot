@@ -75,10 +75,14 @@ export class RemoteView {
   private eye = new THREE.Vector3(0, -99, 0);
   /** The player is aiming from the cannon: nobody stands in the strip between the camera and the barrel. */
   private aiming = false;
+  /** Where the player stands (ground plane): anyone between the camera and them is left out too. */
+  private viewer = { x: 0, z: 0 };
 
   update(time: number, dt: number, viewerX: number, viewerZ: number, eye?: THREE.Vector3, aiming = false): void {
     if (eye) this.eye.copy(eye);
     this.aiming = aiming;
+    this.viewer.x = viewerX;
+    this.viewer.z = viewerZ;
     const players = this.server.players();
     this.syncPlots(players, time, dt, viewerX, viewerZ);
     const seen = new Set<number>();
@@ -132,6 +136,24 @@ export class RemoteView {
     }
   }
 
+  /**
+   * Whether someone stands between the camera and the player (within a body's width of that line, nearer the
+   * camera than the player): they would hide the player and fill the screen, so they step out of the shot.
+   */
+  private blocksView(x: number, z: number): boolean {
+    const ex = this.eye.x;
+    const ez = this.eye.z;
+    const dx = this.viewer.x - ex;
+    const dz = this.viewer.z - ez;
+    const len2 = dx * dx + dz * dz;
+    if (len2 < 1) return false;
+    const t = ((x - ex) * dx + (z - ez) * dz) / len2;
+    if (t <= 0 || t >= 0.85) return false;
+    const px = ex + dx * t - x;
+    const pz = ez + dz * t - z;
+    return px * px + pz * pz < 1.1 * 1.1;
+  }
+
   /** Places an avatar and moves its limbs for what the player is doing. */
   private pose(avatar: Avatar, p: RemotePlayer, time: number, dt: number): void {
     const { rig } = avatar;
@@ -140,7 +162,7 @@ export class RemoteView {
     const lens = Math.hypot(p.x - this.eye.x, p.y + 1 - this.eye.y, p.z - this.eye.z) < 1.8;
     // While aiming, the camera sits in front of the cannon looking back at it: anyone in between is left out.
     const inShot = this.aiming && Math.abs(p.x - this.eye.x) < 2.6 && p.z > 1 && p.z < this.eye.z + 1;
-    rig.group.visible = p.pose !== 'hidden' && !lens && !inShot;
+    rig.group.visible = p.pose !== 'hidden' && !lens && !inShot && !this.blocksView(p.x, p.z);
     rig.group.rotation.y = p.pose === 'walk' || p.pose === 'idle' || p.pose === 'dive' ? p.facing : 0;
     // The helmet goes on for the cannon and the flight.
     const flying = p.pose !== 'walk' && p.pose !== 'idle';

@@ -66,6 +66,7 @@ import {
   buyUpgrade,
   expansionCost,
   formatCoins,
+  formatRate,
   incomeMultiplier,
   gainXp,
   incomePerSecond,
@@ -1894,7 +1895,7 @@ export class Game {
       rarity: o.rarity,
       isNew: isNew[i],
       note: this.save.pads.some((slot) => slot?.name === o.name) ? 'On display' : 'In backpack',
-      income: `+${formatCoins(padIncome(this.save, { rarity: o.rarity }))}/s`,
+      income: `+${formatRate(padIncome(this.save, { rarity: o.rarity }))}/s`,
     }));
   }
 
@@ -2062,18 +2063,26 @@ export class Game {
       section.append(head, row);
       body.push(section);
     }
-    if (body.length === 2) {
-      const empty = document.createElement('p');
-      empty.textContent = 'Your backpack has nothing to merge. Pulls that are not on display land there.';
-      body.push(empty);
+    // With nothing in the backpack to merge, the merge buttons would do nothing: only Close shows.
+    const empty = body.length === 2;
+    if (empty) {
+      const none = document.createElement('p');
+      none.textContent = 'Your backpack has nothing to merge. Pulls that are not on display land there.';
+      body.push(none);
     }
     const ready = pickNeed !== null && picked.length >= pickNeed;
     const times = ready ? Math.floor(picked.length / pickNeed!) : 0;
-    this.hud.showModal('Merge station', body, [
-      { label: times > 1 ? `Merge picked ×${times}` : 'Merge picked', primary: ready, action: () => (ready ? this.mergePicked() : this.openMerger()) },
-      { label: 'Auto merge', primary: !ready && any, action: () => this.mergeAll(null) },
-      { label: 'Close' },
-    ]);
+    this.hud.showModal(
+      'Merge station',
+      body,
+      empty
+        ? [{ label: 'Close', primary: true }]
+        : [
+            { label: times > 1 ? `Merge picked ×${times}` : 'Merge picked', primary: ready, action: () => (ready ? this.mergePicked() : this.openMerger()) },
+            { label: 'Auto merge', primary: !ready && any, action: () => this.mergeAll(null) },
+            { label: 'Close' },
+          ],
+    );
   }
 
   /** Merges the picked brainrots, in as many full groups as were picked. */
@@ -2529,7 +2538,7 @@ export class Game {
       const all = this.server.standings();
       const rows = (sorted: typeof all, value: (p: (typeof all)[number]) => string) =>
         sorted.map((p) => ({ name: p.name, value: value(p), you: p.you }));
-      this.env.drawBoard(0, 'TOP EARNERS', rows([...all].sort((a, b) => b.income - a.income), (p) => `${formatCoins(p.income)}/s`));
+      this.env.drawBoard(0, 'TOP EARNERS', rows([...all].sort((a, b) => b.income - a.income), (p) => `${formatRate(p.income)}/s`));
       this.env.drawBoard(1, 'TOP FLYERS', rows([...all].sort((a, b) => b.best - a.best), (p) => `${Math.round(p.best)} m`));
     }
   }
@@ -3399,14 +3408,14 @@ export class Game {
     const income = padIncome(s, slot);
     const card = this.hud.characterCard(slot.name, slot.rarity);
     const stats = document.createElement('p');
-    stats.textContent = `Level ${level}/${LEVELS.max} · ${formatCoins(income)} coins/s`;
+    stats.textContent = `Level ${level}/${LEVELS.max} · 🪙 ${formatRate(income)}/s`;
     const next = document.createElement('p');
     const need = xpNeeded(slot);
     const ready = levelReady(slot);
     next.textContent =
       cost === null || need === null
         ? 'Max level'
-        : `XP ${Math.floor(slot.xp ?? 0)}/${need} s · next level ${formatCoins(padIncome(s, { ...slot, level: level + 1 }))} coins/s`;
+        : `XP ${Math.floor(slot.xp ?? 0)}/${need} s · next level 🪙 ${formatRate(padIncome(s, { ...slot, level: level + 1 }))}/s`;
     const levelLabel =
       cost === null
         ? 'Max level'
@@ -3500,8 +3509,11 @@ export class Game {
     if (totalRate > 0) for (const p of shares) this.save.earned[p.name] = (this.save.earned[p.name] ?? 0) + (away.coins * p.rate) / totalRate;
     writeSave(this.save);
     const minutes = Math.round(away.seconds / 60);
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    const time = h === 0 ? `${minutes} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
     const text = document.createElement('p');
-    text.textContent = `Your characters kept earning for ${minutes} min while you were away, at ${Math.round(OFFLINE.rate * 100)}% of their rate (stored up to ${offlineCapHours(this.save)} h; each rebirth adds an hour).`;
+    text.textContent = `Your characters kept earning for ${time} while you were away, at ${Math.round(OFFLINE.rate * 100)}% of their rate (stored up to ${offlineCapHours(this.save)} h; each rebirth adds an hour).`;
     const amount = document.createElement('div');
     amount.className = 'big';
     amount.textContent = `+${formatCoins(away.coins)} coins`;
@@ -3658,7 +3670,7 @@ export class Game {
       stat(`×${formatCoins(s.caught[name] ?? 1)}`, 'Caught'),
       stat(`${own}`, 'Owned now'),
       stat(`🪙 ${formatCoins(Math.floor(s.earned[name] ?? 0))}`, 'Earned'),
-      stat(rate > 0 ? `🪙 ${formatCoins(Math.round(rate))}/s` : 'Resting', onDisplay.length ? 'Earning now' : 'Not on display'),
+      stat(rate > 0 ? `🪙 ${formatRate(rate)}/s` : 'Resting', onDisplay.length ? 'Earning now' : 'Not on display'),
     );
     const lore = LORE[name];
     const story = el('div', 'rot-story');
@@ -3949,7 +3961,11 @@ export class Game {
       // Coach the first steps of each kind; after that, the plain prompt is enough.
       if (text && (s.flightNo < 6 || target)) {
         let hand: Parameters<Hud['coach']>[1] = null;
-        if (hud.actionBtn.classList.contains('on')) hand = { mode: 'point', el: hud.actionBtn };
+        // The action button is only the next step when it's for this objective: the player is at its spot (or it
+        // has none). Otherwise the hand would point at, say, "Get in the cannon" while the banner says "go to the
+        // new machine".
+        const atTarget = !target || Math.hypot(target.x - this.px, target.z - this.pz) < 2.5;
+        if (hud.actionBtn.classList.contains('on') && atTarget) hand = { mode: 'point', el: hud.actionBtn };
         else if (/^Upgrade/.test(text)) hand = { mode: 'point', el: hud.upgradesBtn };
         else if (text.startsWith('Launch')) hand = { mode: 'point', el: hud.launchBtn };
         else if (target) hand = { mode: 'walk', x: 0.3, y: 0.62 }; // open ground, clear of the banner and the dock
