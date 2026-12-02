@@ -844,13 +844,11 @@ button.primary,
   place-items: center;
 }
 
-#jumpBtn svg {
-  width: 32px;
-  height: 32px;
-  fill: #fff;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
+#jumpBtn {
+  color: #fff;
+  font: 400 var(--fs-m) / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow: var(--stroke-thin);
 }
 
 #launchBtn.pulse {
@@ -1067,8 +1065,13 @@ button.primary,
   font-weight: 600;
 }
 
-#modalBody {
-  max-height: 60vh;
+/* The panel caps its own height; its content scrolls inside whatever room is left. The inner padding keeps the
+   scrollbar off the content (phones draw it over the edge) and the last row's shadows from being clipped; the
+   negative margin gives that room back, so the content stays as wide as before. */
+#modalBody,
+#shopRows {
+  margin-inline: -10px;
+  padding: 2px 12px 10px;
 }
 
 #modalBody p {
@@ -1297,6 +1300,8 @@ button.primary,
 }
 
 .shop-row .level {
+  display: inline-block;
+  white-space: nowrap;
   margin-left: 6px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -3350,9 +3355,6 @@ body.chute-alarm::after {
   width: min(860px, 100%);
 }
 
-#modalBody:has(.profile) {
-  max-height: 70vh;
-}
 
 .profile {
   display: grid;
@@ -3818,10 +3820,6 @@ body:has(#shop:not(.hidden)) #hand {
   .shop-head {
     margin-bottom: 8px;
     padding: 8px 18px 7px;
-  }
-
-  #modalBody {
-    max-height: none;
   }
 
   .panel {
@@ -5792,6 +5790,32 @@ body:has(#pause) #hud {
   gap: 12px;
   width: min(440px, 100%);
   margin-top: 12px;
+}
+
+/* Phones upright: a more compact gift, so the boosts under it show without scrolling. */
+@media (max-width: 640px) {
+  /* Two cards a row fit: centre them instead of leaving a gap on the right. */
+  .book-grid,
+  .inv-cards {
+    justify-content: center;
+  }
+
+  .gift {
+    padding: 8px 10px 10px;
+  }
+
+  .gift-ic {
+    font-size: 40px;
+  }
+
+  .gift-choice {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .rewards-head {
+    margin-top: 6px;
+  }
 }
 
 .gift-choice > button {
