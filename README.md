@@ -92,9 +92,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   on the cannon side.
 - **Single-player, with bots** (`src/net.ts`, `src/remote.ts`): the other plots are played by bots that use
   the real rules (the same pull, merge, upgrade and level code and costs as you). The game says they're bots
-  wherever it matters: bot names start with 🤖 on base signs, in the feed and on the leaderboards ("Visiting 🤖
-  Mia's base"); the floating name tags over their heads show just the name, to keep the town uncluttered. A
-  loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
+  plainly: a loading tip says so, and after your first flight a note explains it once. Nothing pretends to be a person: no chat, no "online", no AFK tags.
   - **They move like players.** They run with momentum, ease in and out, curve through corners (aiming
     a little ahead along their route), turn at a limited rate and weave slightly on long runs.
   - **They look different.** Each bot gets its own shirt colour, plus a random shirt print, hat, head shape,
@@ -362,7 +360,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   (×2 coins from slots, 2 min), **Lucky Spins** (every gacha pull rolls twice and keeps the better, 2 min) or
   **Bullseye Bonanza** (bullseye pays ×3, 2½ min), never the same one twice in a row. Each is announced 45 s
   ahead with a toast, a chime, a feed line and a pill under the wallet counting down ("Gem Rush in 0:42"),
-  then starts with a big banner and a fanfare; the pill fills with the event's colour and counts down to the
+  then starts with a big banner and a fanfare (held back while you're in the air, then shown once you land); the pill fills with the event's colour and counts down to the
   end, blinking in the last 10 s. Tap it for what it does. Other players talk about it as it comes, starts
   and ends. The dev Tune panel has a "Start an event" button.
 - **Emotes** (the Emote tile in the dock, or hold G): a wheel of six, like a weapon wheel: point at one and
@@ -388,7 +386,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   about a third of the width tall in portrait and a quarter of the height in landscape (at most 150 px); it
   brightens, with a soft glow from that edge, while held. PARACHUTE sits on top of the zones. The gauge stands
   at the right edge above PARACHUTE on upright phones, and just inside the › on phones on their side, where it
-  keeps its full size (not zoomed down with the rest of the HUD) and takes most of the height. The zones use touch events, which iOS Safari always delivers.
+  keeps its full size (not zoomed down with the rest of the HUD) and takes most of the height.
+  Let go and the flyer stops drifting sideways at once (no momentum carries them on), on touch screens and
+  with A/D alike. The zones use touch events, which iOS Safari always delivers.
 - **Parachute meter**: a fixed column on the right (above ▶ on phones), on a dark track with a white rim so
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
@@ -612,6 +612,11 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
 - **The jetpack** (no ad): on about one flight in seven from the 4th, a jetpack floats somewhere on the way up.
   Fly into it and it straps on and fires: the climb goes 35% of a launch higher (under the zone's ceiling), with a
   fresh line of gems up the extra stretch. At the ceiling already, it pays a bag of gems instead.
+- **No emoji, anywhere.** Every icon is the game's own drawing (`src/art.ts`): coin, gem, jetpack, the video
+  mark on ad buttons, boosts and events (clover, target), the lock on locked signs, gift, shield, lucky pull
+  (a capsule) and the six emotes (wave, dance, clap, flex, cry, laugh), in the candy style with ink outlines.
+  Text carries them as tokens like `{coin}`: on the page they become inline SVG (a watcher converts any that
+  arrive as plain text), and on canvases (signs, boards, the pops over heads) they're drawn with Path2D.
 - **No connection needed.** Everything the game uses (models, sounds, music, fonts) is in the build, and the
   game never says it's offline: lose the connection mid-game and it just plays on. The SDK script loads `async`,
   so a slow or missing connection can't hold up the page (the wrapper waits at most 4 s for it). Ad breaks are

@@ -2,6 +2,7 @@
 // (mouse, finger or the number keys) and it lights up with its name in the middle; click or tap it, or let go
 // of G when it was held open, to play it. Clicking the middle or outside, or Escape, closes it.
 import { EMOTES, type Emote } from './emotes';
+import { artSvg } from './art';
 
 const SIZE = 340;
 const R_OUT = 160;
@@ -42,7 +43,7 @@ export class EmoteWheel {
       const mid = (i / n) * Math.PI * 2 - Math.PI / 2;
       const icon = document.createElement('div');
       icon.className = 'ew-icon';
-      icon.innerHTML = `<span class="ew-emoji">${emote.emoji}</span><span class="ew-key">${i + 1}</span>`;
+      icon.innerHTML = `<span class="ew-emoji">${artSvg(emote.art, 'ew-art')}</span><span class="ew-key">${i + 1}</span>`;
       const r = (R_IN + R_OUT) / 2;
       icon.style.left = `${50 + (Math.cos(mid) * r * 100) / SIZE}%`;
       icon.style.top = `${50 + (Math.sin(mid) * r * 100) / SIZE}%`;

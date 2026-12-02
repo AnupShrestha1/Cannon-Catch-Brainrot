@@ -289,7 +289,7 @@ export class Hud {
     const gone = key === '' && this.shieldsKey !== '';
     this.shieldsKey = key;
     this.shieldsEl.classList.toggle('on', key !== '');
-    if (key) this.shieldsEl.textContent = `🛡 ${key}`;
+    if (key) this.shieldsEl.textContent = `{shield} ${key}`;
     if (lost || gone) {
       this.shieldsEl.classList.remove('hit');
       void this.shieldsEl.offsetWidth;

@@ -1253,7 +1253,7 @@ export class Game {
       this.save.heightFlights -= 1;
       this.jetFlight = true;
       const left = this.save.heightFlights;
-      this.hud.toast(`🚀 Jetpack +${Math.round(boost * 100)}%${left ? ` (${left} more)` : ''}`, 'good small');
+      this.hud.toast(`{rocket} Jetpack +${Math.round(boost * 100)}%${left ? ` (${left} more)` : ''}`, 'good small');
     }
     writeSave(this.save);
 
@@ -1491,23 +1491,36 @@ export class Game {
     if (this.stun > 0) {
       this.vx *= Math.max(0, 1 - 6 * dt);
     } else {
-      // The ◀ ▶ buttons win while one is held, whatever else the input last was.
+      // The steering zones win while one is held, whatever else the input last was. On a touch screen, with
+      // nothing held, the player simply stops drifting sideways: no momentum carries them on after letting go
+      // (and a stray mouse reading from the last touch can't steer them).
       const held = this.input.steerButtons.left || this.input.steerButtons.right;
+      let steering = true;
       if (held) this.targetX = this.px + this.input.buttonAxis * lane;
-      else switch (this.input.mode) {
-        case 'mouse':
-          this.targetX = (this.input.mouseX * 2 - 1) * lane * 1.15;
-          break;
-        case 'touch':
-          // A floating joystick: wherever the finger first touches is the centre, and dragging left or right
-          // of it steers that way, harder the further it goes (like A/D, but analog). Let go and they keep
-          // their line.
-          this.input.consumeTouchDx();
-          if (this.input.touchHeld) this.targetX = this.px + this.flightStickAxis() * lane;
-          break;
-        case 'keys':
-          this.targetX = this.px + this.input.axis * lane;
-          break;
+      else if (this.touchHints && !(this.input.mode === 'touch' && this.input.touchHeld)) {
+        this.input.consumeTouchDx();
+        steering = false;
+      } else
+        switch (this.input.mode) {
+          case 'mouse':
+            this.targetX = (this.input.mouseX * 2 - 1) * lane * 1.15;
+            break;
+          case 'touch':
+            // A floating joystick: wherever the finger first touches is the centre, and dragging left or right
+            // of it steers that way, harder the further it goes (like A/D, but analog).
+            this.input.consumeTouchDx();
+            if (this.input.touchHeld) this.targetX = this.px + this.flightStickAxis() * lane;
+            else steering = false;
+            break;
+          case 'keys':
+            this.targetX = this.px + this.input.axis * lane;
+            if (this.input.axis === 0) steering = false;
+            break;
+        }
+      if (!steering) {
+        // Let go: stop where they are.
+        this.targetX = this.px;
+        this.vx *= Math.max(0, 1 - 25 * dt);
       }
       this.targetX = clamp(this.targetX, -lane, lane);
       if (this.aimHold > 0) {
@@ -1837,7 +1850,7 @@ export class Game {
     // Back from the first flight: who the others in town are, said once.
     if (!this.hasHint('bots')) {
       this.completeHint('bots');
-      this.after(1.6, () => this.hud.toast('Everyone else in town is a 🤖 bot. Out-earn them on the leaderboards!', 'small'));
+      this.after(1.6, () => this.hud.toast('Everyone else in town is a bot. Out-earn them on the leaderboards!', 'small'));
     }
   }
 
@@ -2685,7 +2698,7 @@ export class Game {
     info.textContent = describePad(near.pad, owner);
     this.hud.showModal(near.pad.name, [card, info], [
       {
-        label: '👍 Nice!',
+        label: '{thumb} Nice!',
         primary: true,
         action: () => {
           this.likePop(SLOTS[owner.slot], near.index);
@@ -3463,14 +3476,14 @@ export class Game {
     const income = padIncome(s, slot);
     const card = this.hud.characterCard(slot.name, slot.rarity);
     const stats = document.createElement('p');
-    stats.textContent = `Level ${level}/${LEVELS.max} · 🪙 ${formatRate(income)}/s`;
+    stats.textContent = `Level ${level}/${LEVELS.max} · {coin} ${formatRate(income)}/s`;
     const next = document.createElement('p');
     const need = xpNeeded(slot);
     const ready = levelReady(slot);
     next.textContent =
       cost === null || need === null
         ? 'Max level'
-        : `XP ${Math.floor(slot.xp ?? 0)}/${need} s · next level 🪙 ${formatRate(padIncome(s, { ...slot, level: level + 1 }))}/s`;
+        : `XP ${Math.floor(slot.xp ?? 0)}/${need} s · next level {coin} ${formatRate(padIncome(s, { ...slot, level: level + 1 }))}/s`;
     const levelLabel =
       cost === null
         ? 'Max level'
@@ -3724,8 +3737,8 @@ export class Game {
     stats.append(
       stat(`×${formatCoins(s.caught[name] ?? 1)}`, 'Caught'),
       stat(`${own}`, 'Owned now'),
-      stat(`🪙 ${formatCoins(Math.floor(s.earned[name] ?? 0))}`, 'Earned'),
-      stat(rate > 0 ? `🪙 ${formatRate(rate)}/s` : 'Resting', onDisplay.length ? 'Earning now' : 'Not on display'),
+      stat(`{coin} ${formatCoins(Math.floor(s.earned[name] ?? 0))}`, 'Earned'),
+      stat(rate > 0 ? `{coin} ${formatRate(rate)}/s` : 'Resting', onDisplay.length ? 'Earning now' : 'Not on display'),
     );
     const lore = LORE[name];
     const story = el('div', 'rot-story');
@@ -4069,7 +4082,7 @@ export class Game {
   private likePop(slot: PlotSlot, index: number): void {
     const at = Base.padWorld(slot, index, new THREE.Vector3());
     at.y += 3.2;
-    this.pops.spawn(this.scene, '👍', at, { size: 1.8, life: 1.8, rise: 1.4 });
+    this.pops.spawn(this.scene, 'thumb', at, { size: 1.8, life: 1.8, rise: 1.4 });
     this.fx.burst(at, { count: 26, color: 0xffd23f, speed: 6, life: 0.8, size: 0.5, up: 3 });
     this.sfx.ding();
     this.sfx.sparkle();
@@ -4121,9 +4134,9 @@ export class Game {
   }
 
   private giftLabel(kind: GiftKind, n: number): { icon: string; text: string } {
-    if (kind === 'gems') return { icon: '💎', text: `${formatCoins(n)} gems` };
-    if (kind === 'coins') return { icon: '🪙', text: `${formatCoins(n)} coins` };
-    return { icon: '🎰', text: n > 1 ? `${n} lucky pulls` : 'A lucky pull' };
+    if (kind === 'gems') return { icon: '{gem}', text: `${formatCoins(n)} gems` };
+    if (kind === 'coins') return { icon: '{coin}', text: `${formatCoins(n)} coins` };
+    return { icon: '{capsule}', text: n > 1 ? `${n} lucky pulls` : 'A lucky pull' };
   }
 
   /** The free gift is waiting: the Free tile shows a red dot. */
@@ -4178,7 +4191,7 @@ export class Game {
     }
     const pct = Math.round(AD_REWARDS.heightBoost * 100);
     if (s.heightFlights > 0) {
-      items.push({ icon: '🚀', text: `+${pct}% ×${s.heightFlights}`, title: `Jetpack: the next ${s.heightFlights} launches fly ${pct}% higher`, color: '#ff7a2f', ending: false });
+      items.push({ icon: '{rocket}', text: `+${pct}% ×${s.heightFlights}`, title: `Jetpack: the next ${s.heightFlights} launches fly ${pct}% higher`, color: '#ff7a2f', ending: false });
     }
     this.hud.setBoosts(items);
     const offer =
@@ -4261,21 +4274,21 @@ export class Game {
     const n = this.giftAmount(kind);
     const base = this.giftLabel(kind, n);
     const more = this.giftLabel(kind, n * x);
-    gift.append(el('div', 'gift-ic', s.gift.wait > 0 ? '🎁' : base.icon));
+    gift.append(el('div', 'gift-ic', s.gift.wait > 0 ? '{gift}' : base.icon));
     if (s.gift.wait > 0) {
       gift.append(el('b', 'gift-name', 'Your next free gift'), el('span', 'gift-sub', `Ready in ${clock(s.gift.wait)}`));
     } else {
       gift.append(el('span', 'gift-sub', 'Your free gift'), el('b', 'gift-name', base.text));
       if (ads) {
         // Poki's rules: the plain claim is at least as big as the ad button and comes first (beside it, or above
-        // it on a narrow screen); the ad button carries the 🎬 video icon and is never green.
+        // it on a narrow screen); the ad button carries the {video} video icon and is never green.
         const row = el('div', 'gift-choice');
         const plain = el('button', 'gift-claim', `Claim ${base.text}`) as HTMLButtonElement;
         plain.type = 'button';
         act(plain, () => this.claimGift2(false));
         const big = el('button', 'gift-ad') as HTMLButtonElement;
         big.type = 'button';
-        big.append(el('span', 'gift-ad-play', '🎬'), el('span', 'gift-ad-tx', `Get ${more.text}`), el('span', 'gift-ad-x', `×${x}`));
+        big.append(el('span', 'gift-ad-play', '{video}'), el('span', 'gift-ad-tx', `Get ${more.text}`), el('span', 'gift-ad-x', `×${x}`));
         big.setAttribute('aria-label', `Watch an ad to get ${more.text}`);
         act(big, () => this.claimGift2(true));
         row.append(plain, big);
@@ -4302,7 +4315,7 @@ export class Game {
         text.append(el('b', '', def.name), el('span', '', def.detail), el('small', '', status));
         const btn = el('button', 'reward-btn ad') as HTMLButtonElement;
         btn.type = 'button';
-        btn.append(el('span', 'ad-play', '🎬'), left > 0 ? `+${Math.round(AD_REWARDS.boostSeconds / 60)} min` : 'Watch');
+        btn.append(el('span', 'ad-play', '{video}'), left > 0 ? `+${Math.round(AD_REWARDS.boostSeconds / 60)} min` : 'Watch');
         btn.setAttribute('aria-label', `Watch an ad: ${def.name}`);
         act(btn, () => this.claimBoost(id));
         row.append(el('span', 'reward-ic', def.icon), text, btn);
@@ -4354,7 +4367,7 @@ export class Game {
     this.watchAd('medium', () => {
       if (id === 'height') {
         s.heightFlights = AD_REWARDS.heightFlights;
-        this.hud.toast(`🚀 Jetpack on! Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher`, 'gold');
+        this.hud.toast(`{rocket} Jetpack on! Your next ${AD_REWARDS.heightFlights} launches fly ${Math.round(AD_REWARDS.heightBoost * 100)}% higher`, 'gold');
       } else {
         s.boosts[id] = Math.min(AD_REWARDS.boostCap, s.boosts[id] + AD_REWARDS.boostSeconds);
         this.hud.toast(`${BOOSTS[id].icon} ${BOOSTS[id].name} for ${clock(s.boosts[id])}!`, 'gold');
@@ -4447,7 +4460,7 @@ export class Game {
     }
     this.vy = Math.sqrt(2 * this.gUp * (target - this.py));
     this.jetFlight = true;
-    this.hud.toast(`🚀 JETPACK! +${Math.round(target - apexNow)} m`, 'gold big');
+    this.hud.toast(`{rocket} JETPACK! +${Math.round(target - apexNow)} m`, 'gold big');
     // Gems up the new stretch, so the extra climb pays too.
     const width = FLIGHT.spawnHalfWidth * (this.lane / FLIGHT.lane);
     for (let y = apexNow + FLIGHT.pickupMinGap; y < target - 3; y += FLIGHT.pickupMinGap * rand(1.2, 1.8)) {
@@ -4557,9 +4570,9 @@ export class Game {
     q.textContent = 'Watch a short ad to get it.';
     this.input.reset();
     this.hud.showModal(`${def.icon} ${def.name}`, [p, q], [
-      // The plain choice first and the ad button no bigger, with the 🎬 icon and not green (Poki's rules).
+      // The plain choice first and the ad button no bigger, with the {video} icon and not green (Poki's rules).
       { label: 'Not now' },
-      { label: '🎬 Watch ad', ad: true, action: () => this.claimBoost(b.id) },
+      { label: '{video} Watch ad', ad: true, action: () => this.claimBoost(b.id) },
     ]);
   }
 
@@ -4570,7 +4583,7 @@ export class Game {
 
   /**
    * The timed-event clock: announced 45 s ahead (a toast and a chime), started with a big banner and a
-   * fanfare, ended with a toast. The pill under the wallet counts down throughout, and the server's players
+   * fanfare (held back until the player is out of the air), ended with a toast. The pill under the wallet counts down throughout, and the server's players
    * talk about it.
    */
   private updateEvents(realDt: number): void {
@@ -4582,21 +4595,32 @@ export class Game {
       this.hud.feed('Event', `${phase.event.name} starts soon: ${phase.event.description.toLowerCase()}`, 'news', phase.event.color);
       this.sfx.unlockChime();
     } else if (what === 'start' && phase.kind === 'live') {
+      // The big banner waits while the player is in the air (it would cover the flight); it shows once they're
+      // back on the ground, if the event is still on.
+      this.eventBannerDue = true;
+    } else if (what === 'end') {
+      this.eventBannerDue = false;
+      this.hud.toast('The event is over. Another one soon!', 'small');
+    }
+    const flying = this.state === 'ascent' || this.state === 'fall' || this.state === 'charging';
+    if (this.eventBannerDue && !flying && phase.kind === 'live') {
+      this.eventBannerDue = false;
       const mins = phase.event.length / 60;
       this.hud.grandBanner(`${phase.event.name.toUpperCase()}!`, `${phase.event.description} for ${mins % 1 ? mins.toFixed(1) : mins} minutes`);
       this.sfx.fanfare(4);
-    } else if (what === 'end') {
-      this.hud.toast('The event is over. Another one soon!', 'small');
     }
     this.hud.setEvent(phase);
   }
 
-  /** Plays an emote: at the base, standing still. Its emoji pops over your head and people nearby may join in. */
+  /** An event started during a flight: its big banner shows after landing. */
+  private eventBannerDue = false;
+
+  /** Plays an emote: at the base, standing still. Its icon pops over your head and people nearby may join in. */
   private playEmote(e: Emote): void {
     if (this.state !== 'home') return;
     this.emote = { e, t: 0 };
     this.walkVel.set(0, 0);
-    this.pops.spawn(this.player.group, e.emoji, new THREE.Vector3(0, 3.3, 0), { size: 0.9, life: Math.min(2.2, e.length) });
+    this.pops.spawn(this.player.group, e.art, new THREE.Vector3(0, 3.3, 0), { size: 0.9, life: Math.min(2.2, e.length) });
     this.sfx.pop(2);
     this.server.localEmote(e.id, this.px, this.pz);
   }
