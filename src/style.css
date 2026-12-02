@@ -4165,17 +4165,12 @@ body:has(#shop:not(.hidden)) #hand {
   }
 }
 
-/* Profile: a round pink avatar button with a face, standing out from the plain white settings buttons. */
+/* Profile: a plain white round button like its neighbours; the player's own head is what marks it. */
 #profileBtn {
-  --c: #ff5fa2;
-  --hi: #ffb1d1;
-  --lo: #e0307d;
   display: flex;
   align-items: center;
   gap: 6px;
   padding-left: 6px;
-  color: #fff;
-  text-shadow: var(--stroke-thin);
 }
 
 /* The player's own head (uiIcons.ts avatarIcon), filling most of the round button. */
