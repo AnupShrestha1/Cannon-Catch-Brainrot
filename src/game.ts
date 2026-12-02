@@ -959,6 +959,14 @@ export class Game {
           this.toggleMusic();
           return !this.save.musicOff;
         },
+        // Main menu, like the Home button: only from the base or the cannon (not mid-flight), after the first flight.
+        menu:
+          this.save.flightNo >= 1 && (this.state === 'home' || this.state === 'aim')
+            ? () => {
+                this.paused = false;
+                this.backToMenu();
+              }
+            : undefined,
       },
     );
   }

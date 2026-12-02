@@ -1,5 +1,5 @@
 // The pause screen: Esc, P or the Pause button stops the game (time, flights, bots, income) and shows this over
-// it, with sound and music switches and the controls. Esc, P, Space, Enter or RESUME carries on.
+// it, with sound and music switches, a Main menu button (at the base or in the cannon) and the controls. Esc, P, Space, Enter or RESUME carries on.
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
@@ -13,6 +13,8 @@ export interface PauseActions {
   /** Toggle and return the new state (true = on). */
   sound(): boolean;
   music(): boolean;
+  /** Back to the main menu; the button only shows when this is given (at the base or in the cannon). */
+  menu?: () => void;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -45,11 +47,12 @@ const TOUCH: [string, string][] = [
 /**
  * About the game, shared by the pause screen and the title screen's settings: where
  * progress lives, and credit for the open-source parts (full licence texts ship beside the game in licenses.txt).
+ * Folded to its heading until clicked, so it doesn't take space from the rest.
  */
-export function aboutBlock(): HTMLDivElement {
-  const about = el('div', 'pause-about');
+export function aboutBlock(): HTMLDetailsElement {
+  const about = el('details', 'pause-about');
   about.append(
-    el('b', '', 'About'),
+    el('summary', '', 'About'),
     el('span', '', 'Your progress saves automatically.'),
     el('small', 'pause-credits', 'Made with three.js (MIT). Fonts: Lilita One and Fredoka (SIL Open Font License).'),
   );
@@ -95,6 +98,17 @@ export class PauseMenu {
     };
     toggle('Sound', options.sound, ['soundOn', 'soundOff'], () => this.actions.sound());
     toggle('Music', options.music, ['musicOn', 'musicOff'], () => this.actions.music());
+    const toMenu = this.actions.menu;
+    if (toMenu) {
+      const b = el('button', 'pause-toggle pause-home');
+      b.type = 'button';
+      b.innerHTML = uiIcon('home');
+      b.append('Main menu');
+      b.addEventListener('click', () => {
+        if (this.dismiss()) toMenu();
+      });
+      toggles.append(b);
+    }
 
     const controls = el('dl', 'pause-controls');
     for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
@@ -117,10 +131,15 @@ export class PauseMenu {
   };
 
   private close(): void {
-    if (this.closed) return;
+    if (this.dismiss()) this.actions.resume();
+  }
+
+  /** Takes the pause screen down; false if it already was. */
+  private dismiss(): boolean {
+    if (this.closed) return false;
     this.closed = true;
     window.removeEventListener('keydown', this.onKey, true);
     this.root.remove();
-    this.actions.resume();
+    return true;
   }
 }
