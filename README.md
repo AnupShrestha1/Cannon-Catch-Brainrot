@@ -379,12 +379,16 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **In the air**, the corner's Settings and Profile buttons step aside (Esc still opens Settings on a keyboard).
   The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
   In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
-- **Flight buttons**: PARACHUTE sits at the bottom centre, right under the flyer (it used to hide in the
-  bottom-right corner). On phones, each half of the screen is a steering zone: hold the left half to steer
-  left, the right half to steer right, exactly like A and D. A big see-through chevron (‹ ›) marks each edge,
+- **Flight buttons**: PARACHUTE is big (248 px, 224 px on phones) at the bottom centre, right under the
+  flyer (it used to be small and hide in the bottom-right corner). While falling, the camera's look up at the
+  apex is gentler and it aims a touch lower, so the player always stays above the button; the height card drops
+  its "Cloud Kingdom in … m" line and bar (they only matter going up), so it doesn't sit over the player. On phones, each half of the screen is a steering zone: hold the left half to steer
+  left, the right half to steer right, exactly like A and D. A big see-through chevron (‹ ›), set in 10% from
+  each edge, marks each side,
   about a third of the width tall in portrait and a quarter of the height in landscape (at most 150 px); it
-  brightens, with a soft glow from that edge, while held. PARACHUTE sits on top of the zones; the gauge stands
-  just inside the ›. The zones use touch events, which iOS Safari always delivers.
+  brightens, with a soft glow from that edge, while held. PARACHUTE sits on top of the zones. The gauge stands
+  at the right edge above PARACHUTE on upright phones, and just inside the › on phones on their side, where it
+  keeps its full size (not zoomed down with the rest of the HUD) and takes most of the height. The zones use touch events, which iOS Safari always delivers.
 - **Parachute meter**: a fixed column on the right (above ▶ on phones), on a dark track with a white rim so
   it reads on any sky: the red crash band at the bottom, the gold window, and the bullseye as a wide white
   band marked ×1.5 (widened to 0.4 s; the bar now shows the last 3 s, so the zones fill more of it). One
