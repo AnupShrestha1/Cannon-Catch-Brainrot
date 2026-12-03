@@ -649,8 +649,10 @@ In `store/poki/`:
 
 - `thumbnail-941x941.png`: the static thumbnail. Full-bleed square, no text (Poki asks for at least 628×628,
   no titles), from the close-up key art.
-- `screenshot-1-flight.jpg`, `screenshot-2-bullseye.jpg`, `screenshot-3-base.jpg`: three 1920×1080 gameplay
-  screenshots (a new zone with gems and a hazard, a bullseye parachute landing, a base full of brainrots).
+- `screenshot-1-flight.jpg`, `screenshot-2-parachute.jpg`, `screenshot-3-base.jpg`: three 1920×1080 gameplay
+  screenshots of the current build (climbing through gems past a bird, the PARACHUTE moment over the town with
+  the gauge in the gold zone, a base of brainrots piling up coins), captured from the dev build with a headless
+  browser at full HD, with the dev-only Tune button and the SDK's test pill hidden.
 - Poki also wants an animated thumbnail (1080×1080 or more, 4 to 6 s, 50 fps+, muted mp4) before global release;
   it isn't needed to apply or to playtest.
 
