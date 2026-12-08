@@ -93,7 +93,8 @@ export class Hud {
   private boostsKey = '';
   private heightKey = '';
   /** A portrait image for a brainrot, or '' to fall back to the plain rarity swatch. */
-  iconFor: (name: string, rarity: number) => string = () => '';
+  /** Hands over a brainrot's portrait (now if it's drawn already, else a frame or two later). */
+  iconFor: (name: string, rarity: number, done: (img: CanvasImageSource | null) => void) => void = (_n, _r, done) => done(null);
   readonly launchBtn = byId<HTMLButtonElement>('launchBtn');
   /** Touch screens: jump at the base (Space on a keyboard). */
   readonly jumpBtn = byId<HTMLButtonElement>('jumpBtn');
@@ -273,7 +274,7 @@ export class Hud {
     const here = ZONES[zi];
     const next = ZONES[zi + 1];
     this.altNum.textContent = String(alt);
-    this.altFill.style.width = next ? `${Math.min(100, ((alt - here.from) / (next.from - here.from)) * 100)}%` : '100%';
+    this.altFill.style.transform = `scaleX(${next ? Math.min(1, Math.max(0, (alt - here.from) / (next.from - here.from))).toFixed(3) : 1})`;
     this.altNext.textContent = next ? `${next.name} in ${Math.max(0, next.from - alt)} m` : 'The top of the sky!';
     if (zone !== this.last.zone) {
       this.last.zone = zone;
@@ -587,23 +588,9 @@ export class Hud {
     const p = document.createElement('p');
     p.textContent = sub;
     wrap.append(rays, h, p);
-    const colors = ['#ffd23f', '#ff5fa2', '#3fc8ff', '#8a5cff', '#3ccf5a', '#ffffff', '#ff7a1a'];
-    // Phones get fewer pieces (each one is its own animated layer).
-    const pieces = this.isTouchLike ? 36 : 90;
-    for (let i = 0; i < pieces; i++) {
-      const bit = document.createElement('i');
-      bit.className = 'confetti';
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 160 + Math.random() * 420;
-      bit.style.left = '50%';
-      bit.style.top = '42%';
-      bit.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-      bit.style.setProperty('--dy', `${Math.sin(angle) * dist - 160}px`);
-      bit.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
-      bit.style.background = colors[i % colors.length];
-      bit.style.animationDelay = `${Math.random() * 0.25}s`;
-      wrap.append(bit);
-    }
+    const w = window.innerWidth;
+    const hgt = window.innerHeight;
+    wrap.append(confettiBurst(90, { w, h: hgt, x: w * 0.5, y: hgt * 0.42, dist: [160, 420], lift: 160, delay: 0.25, colors: CONFETTI_COLORS }));
     document.body.append(wrap);
     setTimeout(() => wrap.remove(), 2900);
   }
@@ -757,22 +744,18 @@ export class Hud {
     const r = card.getBoundingClientRect();
     const host = this.revealEl.getBoundingClientRect();
     const count = item.rarity >= 5 ? 70 : item.rarity >= 4 || headline ? 45 : 22;
-    const colors = [color, '#ffd23f', '#ffffff', '#ff5fa2', '#3fc8ff', '#8a5cff'];
-    for (let i = 0; i < count; i++) {
-      const bit = document.createElement('i');
-      bit.className = 'confetti';
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 120 + Math.random() * (item.rarity >= 4 ? 320 : 200);
-      bit.style.left = `${r.left - host.left + r.width / 2}px`;
-      bit.style.top = `${r.top - host.top + r.height / 2}px`;
-      bit.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-      bit.style.setProperty('--dy', `${Math.sin(angle) * dist - 120}px`);
-      bit.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
-      bit.style.background = colors[i % colors.length];
-      bit.style.animationDelay = `${Math.random() * 0.12}s`;
-      this.revealEl.append(bit);
-      setTimeout(() => bit.remove(), 1800);
-    }
+    const burst = confettiBurst(count, {
+      w: host.width,
+      h: host.height,
+      x: r.left - host.left + r.width / 2,
+      y: r.top - host.top + r.height / 2,
+      dist: [120, item.rarity >= 4 ? 320 : 200],
+      lift: 120,
+      delay: 0.12,
+      colors: [color, '#ffd23f', '#ffffff', '#ff5fa2', '#3fc8ff', '#8a5cff'],
+    });
+    this.revealEl.append(burst);
+    setTimeout(() => burst.remove(), 1900);
     // One banner at a time: a new one (MYTHIC! right after LEGENDARY!) replaces the last instead of stacking on it.
     this.revealEl.querySelectorAll('.reveal-banner').forEach((b) => b.remove());
     const banner = document.createElement('div');
@@ -945,14 +928,9 @@ export class Hud {
         top.append(name, income);
         const art = document.createElement('div');
         art.className = 'tc-art';
-        const icon = this.iconFor(item.name, item.rarity);
-        if (icon) {
-          const img = document.createElement('img');
-          img.src = icon;
-          img.alt = '';
-          img.draggable = false;
-          art.append(img);
-        }
+        this.iconFor(item.name, item.rarity, (icon) => {
+          if (icon) art.append(portraitCanvas(icon));
+        });
         const type = document.createElement('div');
         type.className = 'tc-type';
         type.textContent = `${r.name} ${'★'.repeat(item.rarity + 1)}`;
@@ -1048,15 +1026,11 @@ export class Hud {
     card.style.setProperty('--c', r.css);
     const swatch = document.createElement('div');
     swatch.className = 'swatch';
-    const icon = this.iconFor(name, rarity);
-    if (icon) {
-      const img = document.createElement('img');
-      img.src = icon;
-      img.alt = '';
-      img.draggable = false;
-      swatch.append(img);
+    this.iconFor(name, rarity, (icon) => {
+      if (!icon) return;
+      swatch.append(portraitCanvas(icon));
       swatch.classList.add('has-icon');
-    }
+    });
     const label = document.createElement('div');
     label.className = 'name';
     label.textContent = locked ? '???' : name;
@@ -1243,4 +1217,95 @@ export class Hud {
     });
     show();
   }
+}
+
+/** An eased 0..1 curve like CSS cubic-bezier(x1, y1, x2, y2). */
+function cubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
+  const at = (a: number, b: number, u: number) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+  return (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < t) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
+
+const confettiEase = cubicBezier(0.15, 0.7, 0.4, 1);
+const CONFETTI_COLORS = ['#ffd23f', '#ff5fa2', '#3fc8ff', '#8a5cff', '#3ccf5a', '#ffffff', '#ff7a1a'];
+
+/**
+ * A burst of confetti from (x, y) in a w x h area: pieces fly out `dist` px (at least the first number, plus up to
+ * the second), with an upward `lift`, then tumble, fall and fade over 1.6 s, each starting up to `delay` s late.
+ * All drawn on one canvas (as page elements each piece was its own animated layer, and setting up dozens of those
+ * at once stalled the frame a banner or a card flip happened in, worst on phones).
+ */
+function confettiBurst(
+  count: number,
+  o: { w: number; h: number; x: number; y: number; dist: [number, number]; lift: number; delay: number; colors: string[] },
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'confetti-canvas';
+  const { w, h } = o;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const bits = Array.from({ length: count }, (_, i) => {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = o.dist[0] + Math.random() * o.dist[1];
+    return {
+      dx: Math.cos(angle) * dist,
+      // Out and up, then down 260 px as it falls.
+      dy: Math.sin(angle) * dist - o.lift + 260,
+      spin: ((Math.random() * 900 - 450) * Math.PI) / 180,
+      delay: Math.random() * o.delay,
+      color: o.colors[i % o.colors.length],
+    };
+  });
+  const x0 = o.x;
+  const y0 = o.y;
+  const start = performance.now();
+  const draw = (now: number) => {
+    if (!canvas.isConnected && now - start > 100) return;
+    const t = (now - start) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    let alive = false;
+    for (const b of bits) {
+      const k = (t - b.delay) / 1.6;
+      if (k >= 1) continue;
+      alive = true;
+      const p = confettiEase(Math.max(0, k));
+      const fade = k < 0.8 ? 1 : 1 - confettiEase((k - 0.8) / 0.2);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = b.color;
+      // Each 12 x 7 piece turns about its own middle, as the page-element pieces did.
+      ctx.setTransform(dpr, 0, 0, dpr, (x0 + 6 + b.dx * p) * dpr, (y0 + 3.5 + b.dy * p) * dpr);
+      ctx.rotate(b.spin * p);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-6, -3.5, 12, 7, 2);
+      else ctx.rect(-6, -3.5, 12, 7);
+      ctx.fill();
+    }
+    if (alive || t < 0.3) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+  requestAnimationFrame(draw);
+  return canvas;
+}
+
+/** A card's portrait: the drawn picture copied into a small canvas (a GPU copy, no image decoding). */
+function portraitCanvas(src: CanvasImageSource): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = c.height = 192;
+  c.className = 'portrait';
+  c.getContext('2d')?.drawImage(src, 0, 0, 192, 192);
+  return c;
 }

@@ -5,6 +5,7 @@
 // the rules (and the level-up buttons, which are HTML). The cannon, cauldron, shop and gacha machines are
 // shared, in the hub (hub.ts); this file also says what is solid and how high the floor is, town-wide.
 import * as THREE from 'three';
+import { disposeBranch } from './perf';
 import { ECONOMY, GACHA, RARITIES } from './config';
 import { makeCharacter, type CharacterRig } from './characters';
 import { floorsOf, formatCoins, levelCost, levelReady } from './economy';
@@ -466,9 +467,14 @@ export class Base {
       if (k > 0) this.buildDeck(g);
       for (let i = 0; i < ECONOMY.padsPerFloor; i++) this.addPad(k * ECONOMY.padsPerFloor + i);
     }
-    // A flight of stairs up to each floor above the ground, and railings with gaps where they arrive.
+    // A flight of stairs up to each floor above the ground, and railings with gaps where they arrive. The
+    // railings are rebuilt only when a floor is added (they were rebuilt, and leaked, on every showcase change).
+    if (this.rails.length === this.floorGroups.length - 1) return;
     while (this.flights < this.floorGroups.length - 1) this.buildStairs(this.flights++);
-    for (const r of this.rails) r.removeFromParent();
+    for (const r of this.rails) {
+      r.removeFromParent();
+      disposeBranch(r, this.scene);
+    }
     this.rails = this.floorGroups.slice(1).map((g, i) => this.buildRail(g, i + 1));
   }
 
@@ -617,6 +623,7 @@ export class Base {
   /** Takes the whole plot out of the scene (its owner left, or a new one arrived). */
   dispose(): void {
     this.scene.remove(this.group);
+    disposeBranch(this.group, this.scene);
   }
 
   /**

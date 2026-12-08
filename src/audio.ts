@@ -1,8 +1,14 @@
 // Sound effects and voices synthesised with Web Audio, so the game ships no audio files.
 import { Music, type Mood } from './music';
 
+/** How far ahead (seconds) a booked sound is made before it plays; timers can run a little late. */
+const LOOKAHEAD = 0.25;
+
 export class Sfx {
+  /** The audio engine sounds play through: set on the first press, so nothing plays (or queues up) before it. */
   private ctx: AudioContext | null = null;
+  /** The engine, built ahead of time behind the loading screen. */
+  private built: AudioContext | null = null;
   private master!: GainNode;
   private windGain!: GainNode;
   private windFilter!: BiquadFilterNode;
@@ -12,17 +18,31 @@ export class Sfx {
   private musicOn = true;
   private mood: Mood = 'base';
 
-  /** Browsers only allow audio after a user gesture, so this runs on the first press. */
+  /** Browsers only let audio play after a user gesture: the first press starts it (and resumes it after a pause). */
   unlock(): void {
-    if (this.ctx) {
-      if (this.ctx.state === 'suspended') void this.ctx.resume();
-      return;
-    }
+    if (!this.built) this.prepare();
+    const ctx = (this.ctx = this.built);
+    if (!ctx || ctx.state === 'running') return;
+    void ctx.resume();
+    // iOS Safari also wants a sound started inside the gesture itself: one silent sample.
+    const blip = ctx.createBufferSource();
+    blip.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    blip.connect(ctx.destination);
+    blip.start();
+  }
+
+  /**
+   * Builds the audio engine ahead of time, paused (browsers allow that before a gesture). Creating it takes a
+   * quarter to half a second, so it's done behind the loading screen, not on the player's first tap, where it
+   * froze the game for that long.
+   */
+  prepare(): void {
+    if (this.built) return;
     const Ctor =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     const ctx = new Ctor();
-    this.ctx = ctx;
+    this.built = ctx;
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.5;
     this.master.connect(ctx.destination);
@@ -445,9 +465,43 @@ export class Sfx {
     this.noiseBurst(0.7, 'lowpass', 500, 0.15 * level, 80, 0.3);
   }
 
+  /**
+   * Sounds due later than LOOKAHEAD seconds are made shortly before they play, a few at a time, instead of all
+   * at once: a 2-second gacha ratchet is about 80 little sounds (200+ audio nodes), which took ~25 ms of a
+   * phone's frame on the tap, and every one of them sat in the audio graph until it played.
+   */
+  private booked: { at: number; play: (delay: number) => void }[] = [];
+  private bookTimer = 0;
+
+  private book(delay: number, play: (delay: number) => void): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.booked.push({ at: ctx.currentTime + delay, play });
+    if (!this.bookTimer) this.bookTimer = window.setInterval(() => this.playBooked(), 50);
+  }
+
+  private playBooked(): void {
+    const ctx = this.ctx;
+    const now = ctx ? ctx.currentTime : 0;
+    const left: typeof this.booked = [];
+    for (const b of this.booked) {
+      if (b.at - now < LOOKAHEAD) b.play(Math.max(0, b.at - now));
+      else left.push(b);
+    }
+    this.booked = left;
+    if (!left.length) {
+      clearInterval(this.bookTimer);
+      this.bookTimer = 0;
+    }
+  }
+
   private tone(type: OscillatorType, f0: number, f1: number, dur: number, gain: number, delay = 0): void {
     const ctx = this.ctx;
     if (!ctx) return;
+    if (delay > LOOKAHEAD) {
+      this.book(delay, (d) => this.tone(type, f0, f1, dur, gain, d));
+      return;
+    }
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     osc.type = type;
@@ -465,6 +519,10 @@ export class Sfx {
   private noiseBurst(dur: number, type: BiquadFilterType, freq: number, gain: number, freqEnd?: number, delay = 0): void {
     const ctx = this.ctx;
     if (!ctx) return;
+    if (delay > LOOKAHEAD) {
+      this.book(delay, (d) => this.noiseBurst(dur, type, freq, gain, freqEnd, d));
+      return;
+    }
     const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;

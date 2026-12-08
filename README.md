@@ -353,14 +353,26 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   skipped with one sphere test each. Hidden branches (plots out of view, brainrots too far away to draw) are
   skipped whole by the per-frame matrix walk and not animated either; signs size themselves from last frame's
   matrices; number labels skip the slow `toLocaleString`. Measured on an emulated phone at 4× slower CPU: frame
-  work 21.4 → 15.4 ms. Phones keep antialiasing on and never drop below 1× resolution (resolution was not what
-  made them slow; dropping it only made edges jagged). The PARACHUTE button sizes itself from the screen
+  work 21.4 → 15.4 ms. Phones keep antialiasing on, start at full sharpness (1.5× at most) and step down only if
+  the frame rate actually suffers, never below 1× (resolution was not what made them slow; dropping it only made
+  edges jagged). Hitches found on a real mid-range Android phone (Helio G99, Mali GPU) and removed: the first tap
+  no longer builds the whole sound system (it's built behind the loading screen and only switched on by the tap:
+  first LAUNCH 600-1300 ms → ~70 ms at 4× slower CPU); every shader is drawn once into one pixel while loading
+  (`warmShaders` in `src/perf.ts`), since phones without parallel shader compiling finish building a shader on
+  its first draw (the first look at the gacha machines stalled ~90 ms); long sounds book their later notes and
+  make them a moment before they play (a ×10 gacha ratchet was 200+ audio nodes built on the tap); card
+  portraits are drawn for the whole roster while loading, then a few milliseconds' worth per frame, kept on the
+  GPU as bitmaps (no PNG encoding) and fetched as soon as a pull starts (×10 pull 41-54 ms → 18 ms of work, card
+  flips 120-226 ms → 51-69 ms frames); confetti is one canvas instead of dozens of animated elements; the glowing
+  pad buttons, event pill and altitude bar animate only opacity and transforms (no repainted glows or widths).
+  Memory no longer grows: each bot sync rebuilt every plot's railings, and plots of departed players stayed on the
+  GPU; both are now freed (in idle time) and the GPU's shape count holds steady. The PARACHUTE button sizes itself from the screen
   (not the short-screen zoom, which iOS treats differently), iOS text inflation is off, tapping buttons fast
   no longer zooms the page on iOS (`touch-action: manipulation` everywhere, Safari's pinch and double-tap blocked), so iPhone and
   Android match. Touch aiming sweeps the cannon end to end in about 30% of the screen width (110-160 px), and
   the Level-up buttons are placed after the camera moves, so they don't jitter when it turns. The event-start
-  banner is lighter on phones: no giant spinning rays, no shimmering title or wide blurred glows, 36 confetti
-  pieces instead of 90, and the live event pill no longer pulses its brightness. Phones and tablets
+  banner is lighter on phones: no giant spinning rays, no shimmering title or wide blurred glows, and its confetti
+  is drawn on one canvas. Phones and tablets
   also draw lighter: at most 1.5× resolution and plain shadows from a
   1024 px shadow map (desktop keeps soft 2048 px shadows).
 - **Camera keeps out of the showcase**: aiming, in flight and on landing the camera sits well behind the player,

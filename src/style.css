@@ -263,9 +263,12 @@ button.primary,
   left: 0;
   top: 0;
   bottom: 0;
-  width: 0;
+  width: 100%;
   background: var(--zone);
-  transition: width 0.1s linear;
+  /* Filled by stretching (on the GPU), not by changing its width, which re-laid out the page every frame. */
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.1s linear;
 }
 
 #altNext {
@@ -1210,7 +1213,40 @@ body.mobile #groundBar {
   background: linear-gradient(180deg, #8ff09e, #3ccf5a 50%, #23a944);
   color: #fff;
   text-shadow: var(--stroke-thin);
-  animation: pad-glow 0.9s ease-in-out infinite;
+  /* Room for the glow below (nothing in the button overflows it). */
+  overflow: visible;
+}
+
+/* The ready button's pulse: a brighter copy of its colours behind the text and a soft green glow around it, each
+   drawn once and faded in and out. (Animating a brightness filter and a blurred shadow repainted every Level-up
+   button on every frame; fading is done by the GPU.) */
+.pad-btn.go::before,
+.pad-btn.go::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  animation: glow-fade 0.9s ease-in-out infinite;
+}
+
+.pad-btn.go::before {
+  inset: 0;
+  z-index: -1;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #8ff09e, #3ccf5a 50%, #23a944);
+  filter: brightness(1.15);
+}
+
+.pad-btn.go::after {
+  inset: -3px;
+  border-radius: 14px;
+  box-shadow: 0 0 16px #b9ffcb;
+}
+
+@keyframes glow-fade {
+  50% {
+    opacity: 1;
+  }
 }
 
 .pad-btn.poor {
@@ -1443,7 +1479,7 @@ body.mobile #groundBar {
     radial-gradient(circle at 50% 55%, #fff 0 20%, color-mix(in srgb, var(--c) 70%, #fff) 75%);
 }
 
-.card .swatch img {
+.card .swatch .portrait {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1510,7 +1546,7 @@ body.mobile #groundBar {
   --c: #c9ced6 !important;
 }
 
-.card.locked .swatch img {
+.card.locked .swatch .portrait {
   filter: brightness(0) opacity(0.7);
 }
 
@@ -2196,15 +2232,6 @@ body.mobile .hint {
   }
 }
 
-@keyframes pad-glow {
-  50% {
-    filter: brightness(1.15);
-    box-shadow:
-      0 3px 0 var(--ink),
-      0 0 16px #b9ffcb;
-  }
-}
-
 @keyframes prompt-bob {
   0%,
   100% {
@@ -2495,7 +2522,7 @@ body.mobile .hint {
     radial-gradient(circle at 50% 55%, #fff 0 18%, color-mix(in srgb, var(--c) 55%, #fff) 80%);
 }
 
-.tc-art img {
+.tc-art .portrait {
   position: absolute;
   inset: 4%;
   width: 92%;
@@ -3060,6 +3087,8 @@ body.mobile .hint {
   opacity: 0.85;
   animation: rays-spin 6s linear infinite, rays-in 0.5s ease-out;
   pointer-events: none;
+  /* Drawn once, then only turned (on the GPU). */
+  will-change: transform;
 }
 
 .reveal-flash {
@@ -3068,6 +3097,14 @@ body.mobile .hint {
   background: radial-gradient(circle, #fff 0%, var(--c) 45%, transparent 80%);
   pointer-events: none;
   animation: flash 0.9s ease-out forwards;
+}
+
+.confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .confetti {
@@ -3439,9 +3476,7 @@ body.mobile .grand-banner p {
   text-shadow: var(--stroke);
 }
 
-body.mobile #eventPill.live {
-  animation: none;
-}
+
 
 @keyframes grand-slam {
   0% {
@@ -4333,7 +4368,28 @@ body:has(#shop:not(.hidden)) #hand {
     0 0 14px 2px var(--ev);
   color: #fff;
   text-shadow: var(--stroke-thin);
-  animation: event-shine 1.2s ease-in-out infinite alternate;
+  isolation: isolate;
+}
+
+/* The live pill shines: a brighter copy of its fill behind the text, faded in and out (by the GPU; animating a
+   brightness filter repainted it every frame for the whole event). */
+#eventPill.live::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev) 60%, #fff), var(--ev));
+  filter: brightness(1.15);
+  pointer-events: none;
+  opacity: 0;
+  animation: shine-fade 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes shine-fade {
+  to {
+    opacity: 1;
+  }
 }
 
 #eventPill.ending {
@@ -4343,12 +4399,6 @@ body:has(#shop:not(.hidden)) #hand {
 @keyframes event-breathe {
   50% {
     transform: scale(1.05);
-  }
-}
-
-@keyframes event-shine {
-  to {
-    filter: brightness(1.15);
   }
 }
 

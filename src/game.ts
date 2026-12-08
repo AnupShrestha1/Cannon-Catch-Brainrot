@@ -2,7 +2,7 @@
 // parachute → landing, then the player is free in town: gems from the sky buy pulls at the hub's gacha
 // machines, brainrots on display in their plot earn coins, and coins buy upgrades at the shop stall. The
 // flight is scripted rather than simulated, so the apex hits launchHeight() exactly.
-import { GroupCuller } from './perf';
+import { GroupCuller, warmShaders } from './perf';
 import * as THREE from 'three';
 import { Sfx } from './audio';
 import { profileEditor } from './profile';
@@ -12,7 +12,7 @@ import { EVENT_TIMING, EventClock, clock, type EventId } from './events';
 import { Base, COLLECT_RADIUS_PAD, COLLECT_X, COLLECT_Z, UPGRADE_X, FLOOR_H, PLATFORM_RADIUS, STAIR, bumpSolids, floorWorld, stairHeight, stairSide } from './base';
 import { animateShared } from './characters';
 import { Hub } from './hub';
-import { brainrotIcon } from './icons';
+import { brainrotIconInto, prefetchIcons, warmIcons } from './icons';
 import {
   CANNON_FOOT as FOOT,
   CAULDRON_FRONT,
@@ -491,8 +491,8 @@ export class Game {
       powerPreference: 'high-performance',
     });
     this.res.max = Math.min(window.devicePixelRatio, mobile ? 1.5 : 2);
-    // Phones start a notch lower and adapt from there.
-    this.res.ratio = mobile ? Math.min(this.res.max, 1.25) : this.res.max;
+    // Everyone starts at full sharpness; phones step down only if the frame rate actually suffers (keepSmooth).
+    this.res.ratio = this.res.max;
     this.renderer.setPixelRatio(this.res.ratio);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -690,12 +690,19 @@ export class Game {
    * behind the loading screen.
    */
   async warmUp(): Promise<void> {
+    this.sfx.prepare();
+    // Every character, for the card portraits (each row of the roster is one rarity).
+    const all = ROSTER.flatMap((row, rarity) => row.map((name) => ({ name, rarity })));
     try {
+      await warmIcons(all);
       await this.renderer.compileAsync(this.scene, this.camera);
       if (this.menuScene) await this.renderer.compileAsync(this.menuScene.scene, this.menuScene.camera);
     } catch {
       // Older browsers without parallel shader compiling: the first frame compiles them instead.
     }
+    // Every shader drawn once now, not on its first appearance in play (see warmShaders).
+    warmShaders(this.renderer, this.scene, this.camera);
+    if (this.menuScene) warmShaders(this.renderer, this.menuScene.scene, this.menuScene.camera);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -909,7 +916,7 @@ export class Game {
       this.wheel.key(e.code, false);
     });
     onClick(hud.backpackBtn, () => this.openBackpack());
-    hud.iconFor = brainrotIcon;
+    hud.iconFor = brainrotIconInto;
     hud.onBuy = (item) => this.buy(item);
     hud.onAction = () => this.useHere();
     hud.onPadButton = (i) => (i >= this.save.pads.length ? this.expandBase() : this.levelUp(i));
@@ -1936,6 +1943,8 @@ export class Game {
     this.pulling = this.hub.spin(index, count, RARITIES[best.rarity].color, best.rarity >= 3);
     this.sfx.gachaSpin(count > 1 ? 1.9 : 1.5, count > 1, best.rarity >= 3);
     this.pendingPull = { got, index, isNew };
+    // The cards' portraits get drawn while the machine spins.
+    prefetchIcons(got);
   }
 
   private showPullResult(): void {
