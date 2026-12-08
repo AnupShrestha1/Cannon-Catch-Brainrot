@@ -305,6 +305,7 @@ export class Hub {
   private flames: THREE.Mesh[] = [];
   private swirl = new THREE.Group();
   private brew!: THREE.MeshLambertMaterial;
+  private crown?: THREE.Object3D | null;
   private cauldron = new THREE.Group();
   private mergeT = 0;
   private platformRing!: THREE.Mesh;
@@ -1297,7 +1298,8 @@ export class Hub {
     }
     this.drops.instanceMatrix.needsUpdate = true;
     this.fountainWater.forEach((w, i) => w.scale.setScalar(1 + Math.sin(time * 2.4 + i) * 0.012));
-    const crown = this.group.getObjectByName('crown');
+    // Found once (a by-name search goes through every part of the hub).
+    const crown = (this.crown ??= this.group.getObjectByName('crown') ?? null);
     if (crown) {
       crown.rotation.y = time * 0.9;
       crown.position.y = 4.75 + Math.sin(time * 1.7) * 0.08;

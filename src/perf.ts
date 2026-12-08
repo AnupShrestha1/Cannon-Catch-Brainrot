@@ -31,6 +31,33 @@ THREE.Object3D.prototype.updateMatrix = function (this: Tracked) {
   compose.call(this);
 };
 
+// three.js walks every branch of the scene each frame to refresh world matrices, even hidden ones: brainrots too
+// far away to be drawn, and plots the culler below has parked out of view. Here a hidden branch is skipped whole
+// and brought up to date the moment it's shown again. (Nothing reads a hidden object's matrix: shadows and drawing
+// skip hidden things, and getWorldPosition works its own matrices out.)
+const STALE = Symbol('stale');
+type Node = THREE.Object3D & { [STALE]?: boolean };
+
+THREE.Object3D.prototype.updateMatrixWorld = function (this: Node, force?: boolean) {
+  if (!this.visible || (force !== true && this.matrixWorldAutoUpdate === false)) {
+    this[STALE] = true;
+    return;
+  }
+  if (this[STALE]) {
+    this[STALE] = false;
+    force = true;
+  }
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) {
+    if (this.parent === null) this.matrixWorld.copy(this.matrix);
+    else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+    this.matrixWorldNeedsUpdate = false;
+    force = true;
+  }
+  const children = this.children;
+  for (let i = 0, l = children.length; i < l; i++) children[i].updateMatrixWorld(force);
+};
+
 /**
  * Whole groups (a plot's showcase: hundreds of objects) skipped when they're out of view: one sphere test per
  * group instead of one per object, and their world matrices left alone until they're back in view.

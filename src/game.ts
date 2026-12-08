@@ -476,8 +476,9 @@ export class Game {
   timeScale = 1;
 
   constructor(canvas: HTMLCanvasElement) {
-    // Phones and tablets draw lighter: at most 1.5× resolution, no antialiasing on dense screens, plain
-    // (not soft) shadows from a smaller shadow map. Desktop keeps the full look.
+    // Phones and tablets draw a little lighter: at most 1.5× resolution, plain (not soft) shadows from a smaller
+    // shadow map. Edges stay smooth (antialiasing is nearly free on phone GPUs, and jagged edges were the most
+    // visible loss). Desktop keeps the full look.
     const mobile = platform.isMobile;
     // The device type (from CrazyGames' system info, not touch detection) picks the phone layout's key hints.
     document.body.classList.toggle('mobile', mobile);
@@ -486,7 +487,7 @@ export class Game {
     window.addEventListener('pointerup', () => fullscreenOnPhone(), { once: true });
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !mobile || window.devicePixelRatio < 2,
+      antialias: true,
       powerPreference: 'high-performance',
     });
     this.res.max = Math.min(window.devicePixelRatio, mobile ? 1.5 : 2);
@@ -793,7 +794,8 @@ export class Game {
 
   /**
    * Phones: the resolution follows the frame rate. Over each 2-second window, slower than ~45 fps steps the
-   * pixel ratio down a notch (to 0.75 at the least); three windows in a row faster than ~60 fps step it back up.
+   * pixel ratio down a notch (never below 1, where it would turn blurry and jagged; resolution was not what made
+   * phones slow); three windows in a row faster than ~60 fps step it back up.
    */
   private keepSmooth(dt: number): void {
     const r = this.res;
@@ -806,7 +808,7 @@ export class Game {
     let next = r.ratio;
     if (ms > 22) {
       r.good = 0;
-      next = Math.max(0.75, r.ratio - 0.25);
+      next = Math.max(Math.min(1, r.max), r.ratio - 0.25);
     } else if (ms < 17.5 && ++r.good >= 3) {
       r.good = 0;
       next = Math.min(r.max, r.ratio + 0.25);

@@ -288,7 +288,13 @@ export function formatRate(n: number): string {
 }
 
 export function formatCoins(n: number): string {
-  if (n < 10_000) return Math.floor(n).toLocaleString('en-US');
+  if (n < 1000) return String(Math.floor(n));
+  // toLocaleString is slow, and this runs for several labels every frame.
+  if (n < 10_000) {
+    const k = Math.floor(n);
+    const r = k % 1000;
+    return `${Math.floor(k / 1000)},${r < 10 ? '00' : r < 100 ? '0' : ''}${r}`;
+  }
   if (n < 1_000_000) return `${(n / 1000).toFixed(n < 100_000 ? 1 : 0)}K`;
   if (n < 1_000_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   return `${(n / 1_000_000_000).toFixed(1)}B`;

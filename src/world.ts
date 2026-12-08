@@ -1020,10 +1020,13 @@ export function fitSprites(camera: THREE.PerspectiveCamera, screenH: number): vo
   const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, screenH);
   for (const f of fitted) {
     if (!f.sprite.visible) continue;
-    f.sprite.getWorldPosition(fitPos);
-    const d = fitPos.distanceTo(camera.position);
+    // Where it was drawn last frame: close enough, and it saves working out every parent's matrix again for each
+    // sprite (they're all refreshed in the render anyway).
+    const e = f.sprite.matrixWorld.elements;
+    const d = fitPos.set(e[12], e[13], e[14]).distanceTo(camera.position);
     // World height per CSS pixel at this distance (the parent's scale divides it back out).
-    const parentScale = f.sprite.parent ? f.sprite.parent.getWorldScale(fitPos).y : 1;
+    const pe = f.sprite.parent?.matrixWorld.elements;
+    const parentScale = pe ? Math.hypot(pe[4], pe[5], pe[6]) : 1;
     const unit = (d * perPx) / (parentScale || 1);
     let h = f.base.y;
     if (h < f.minPx * unit) h = Math.min(f.minPx * unit, f.base.y * f.maxGrow);

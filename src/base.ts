@@ -690,6 +690,8 @@ export class Base {
     this.labelTimer -= realDt;
     const refreshLabels = this.labelTimer <= 0;
     if (refreshLabels) this.labelTimer = 0.2;
+    // Out of view (the culler hid the plot): nothing to animate. Labels catch up within 0.2 s of coming back.
+    if (!this.group.visible) return;
     if (this.upgradePad?.group.visible) {
       const pad = this.upgradePad;
       if (refreshLabels) {
@@ -760,7 +762,8 @@ export class Base {
       view.beacon.scale.setScalar(1 - p * 0.35);
       (view.beacon.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - p);
     }
-    if (view.rig) {
+    // Brainrots too far away to be drawn (setDetail) aren't animated either.
+    if (view.rig && view.rig.group.visible) {
       view.rig.animate(time + view.seed);
       // A gentle idle bounce with squash, and a bigger squash as it lands on the pedestal.
       const bounce = Math.abs(Math.sin(time * 2.2 + view.seed));

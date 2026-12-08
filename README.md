@@ -350,15 +350,18 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   finger lifting, as iOS wants. Phones run at most 60 fps (90-120 Hz screens
   otherwise draw twice the frames, heat up and throttle), only objects that moved get their matrices rebuilt
   (`src/perf.ts` patches three.js: the town is ~4,000 objects, nearly all still), and whole plots out of view are
-  skipped with one sphere test each. Measured on an emulated phone at 4× slower CPU: 40 → 45 fps in town while
-  drawing at full resolution instead of dropping to 0.75×. The PARACHUTE button sizes itself from the screen
+  skipped with one sphere test each. Hidden branches (plots out of view, brainrots too far away to draw) are
+  skipped whole by the per-frame matrix walk and not animated either; signs size themselves from last frame's
+  matrices; number labels skip the slow `toLocaleString`. Measured on an emulated phone at 4× slower CPU: frame
+  work 21.4 → 15.4 ms. Phones keep antialiasing on and never drop below 1× resolution (resolution was not what
+  made them slow; dropping it only made edges jagged). The PARACHUTE button sizes itself from the screen
   (not the short-screen zoom, which iOS treats differently), iOS text inflation is off, tapping buttons fast
   no longer zooms the page on iOS (`touch-action: manipulation` everywhere, Safari's pinch and double-tap blocked), so iPhone and
   Android match. Touch aiming sweeps the cannon end to end in about 30% of the screen width (110-160 px), and
   the Level-up buttons are placed after the camera moves, so they don't jitter when it turns. The event-start
   banner is lighter on phones: no giant spinning rays, no shimmering title or wide blurred glows, 36 confetti
   pieces instead of 90, and the live event pill no longer pulses its brightness. Phones and tablets
-  also draw lighter: at most 1.5× resolution, no antialiasing on dense screens, and plain shadows from a
+  also draw lighter: at most 1.5× resolution and plain shadows from a
   1024 px shadow map (desktop keeps soft 2048 px shadows).
 - **Camera keeps out of the showcase**: aiming, in flight and on landing the camera sits well behind the player,
   which near your base can be inside the showcase (decks, railings and stairs). When it gets within 6 m of the
