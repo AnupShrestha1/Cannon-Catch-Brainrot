@@ -351,7 +351,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   (`src/perf.ts` patches three.js: the town is ~4,000 objects, nearly all still), and whole plots out of view are
   skipped with one sphere test each. Measured on an emulated phone at 4× slower CPU: 40 → 45 fps in town while
   drawing at full resolution instead of dropping to 0.75×. The PARACHUTE button sizes itself from the screen
-  (not the short-screen zoom, which iOS treats differently) and iOS text inflation is off, so iPhone and
+  (not the short-screen zoom, which iOS treats differently), iOS text inflation is off, tapping buttons fast
+  no longer zooms the page on iOS (`touch-action: manipulation` everywhere, Safari's pinch and double-tap blocked), so iPhone and
   Android match. Touch aiming sweeps the cannon end to end in about 30% of the screen width (110-160 px), and
   the Level-up buttons are placed after the camera moves, so they don't jitter when it turns. The event-start
   banner is lighter on phones: no giant spinning rays, no shimmering title or wide blurred glows, 36 confetti

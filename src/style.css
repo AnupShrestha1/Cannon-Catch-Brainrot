@@ -1,6 +1,14 @@
 /* Cannon Catch Brainrot: chunky candy-coloured cartoon UI. Thick ink outlines, glossy 3D buttons that press
    down, a display font for numbers and titles, and a rounded body font. */
 
+/* iOS Safari ignores the page's "no zoom" setting, so tapping a button quickly twice zoomed the screen in. Taps
+   still work everywhere, without the double-tap zoom (anything that sets its own touch-action keeps it). */
+*,
+*::before,
+*::after {
+  touch-action: manipulation;
+}
+
 :root {
   /* The screen's visible height: on phones, the space left by the browser's bars (100dvh), so nothing hides
      under them. */

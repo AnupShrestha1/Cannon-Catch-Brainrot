@@ -61,6 +61,9 @@ async function boot(): Promise<void> {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   // Text anywhere on the page can carry {coin}-style icon tokens; they're drawn as the game's own icons.
   watchArtTokens();
+  // iOS Safari: no pinch zoom and no double-tap zoom either (it ignores user-scalable=no in the page's viewport).
+  for (const type of ['gesturestart', 'gesturechange', 'dblclick'])
+    document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
   const game = new Game(canvas);
   step(75, 'Painting the sky…');
   await paint();
