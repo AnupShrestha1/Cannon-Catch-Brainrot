@@ -353,7 +353,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   drawing at full resolution instead of dropping to 0.75×. The PARACHUTE button sizes itself from the screen
   (not the short-screen zoom, which iOS treats differently) and iOS text inflation is off, so iPhone and
   Android match. Touch aiming sweeps the cannon end to end in about 30% of the screen width (110-160 px), and
-  the Level-up buttons are placed after the camera moves, so they don't jitter when it turns. Phones and tablets
+  the Level-up buttons are placed after the camera moves, so they don't jitter when it turns. The event-start
+  banner is lighter on phones: no giant spinning rays, no shimmering title or wide blurred glows, 36 confetti
+  pieces instead of 90, and the live event pill no longer pulses its brightness. Phones and tablets
   also draw lighter: at most 1.5× resolution, no antialiasing on dense screens, and plain shadows from a
   1024 px shadow map (desktop keeps soft 2048 px shadows).
 - **Camera keeps out of the showcase**: aiming, in flight and on landing the camera sits well behind the player,

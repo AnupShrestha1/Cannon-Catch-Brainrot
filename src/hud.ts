@@ -588,7 +588,9 @@ export class Hud {
     p.textContent = sub;
     wrap.append(rays, h, p);
     const colors = ['#ffd23f', '#ff5fa2', '#3fc8ff', '#8a5cff', '#3ccf5a', '#ffffff', '#ff7a1a'];
-    for (let i = 0; i < 90; i++) {
+    // Phones get fewer pieces (each one is its own animated layer).
+    const pieces = this.isTouchLike ? 36 : 90;
+    for (let i = 0; i < pieces; i++) {
       const bit = document.createElement('i');
       bit.className = 'confetti';
       const angle = Math.random() * Math.PI * 2;

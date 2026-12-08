@@ -3393,6 +3393,28 @@ body.chute-alarm::after {
   animation:
     rays-spin 7s linear infinite,
     rays-in 0.5s ease-out;
+  /* Spun on its own GPU layer: drawn once, then only rotated. */
+  will-change: transform;
+}
+
+/* Phones: the event banner without its heaviest parts. No giant masked spinning rays, no title shimmer (it
+   repainted every frame) and no wide blurred glows (re-blurred every frame); the gold title with its ink outline,
+   the subtitle and the confetti stay. */
+body.mobile .grand-rays {
+  display: none;
+}
+
+body.mobile .grand-banner h1 {
+  animation: grand-slam 0.9s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+  filter: drop-shadow(0 5px 0 var(--ink));
+}
+
+body.mobile .grand-banner p {
+  text-shadow: var(--stroke);
+}
+
+body.mobile #eventPill.live {
+  animation: none;
 }
 
 @keyframes grand-slam {
