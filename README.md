@@ -390,7 +390,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
   In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
 - **Flight buttons**: on phones and tablets, PARACHUTE waits small (55%) high up in the fall and springs to full size
-  when the open-now alarm starts. It is a big button (190 px) at the bottom centre, right
+  when the open-now alarm starts, lifted a little so its bounce never runs off the bottom of the screen. It is a big button (190 px) at the bottom centre, right
   under the flyer, a little see-through (50%, 85% during the alarm) so incoming gems stay visible, showing the game's drawn parachute (no words); during the alarm OPEN! flashes under it and
   the button swells and wobbles around its own centre. Desktop has no PARACHUTE button: Space or a click opens it, and the coach says so. While falling, the camera's look up at the
   apex is gentler and it aims a touch lower, so the player always stays above the button; the height card drops

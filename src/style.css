@@ -681,13 +681,15 @@ button.primary,
   translate: 0 22.5%;
   transition:
     opacity 0.2s,
-    scale 0.45s cubic-bezier(0.3, 1.9, 0.5, 1),
-    translate 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+    scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
+    translate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
+/* Lifted while it bounces: the bounce swells it up to 128% around its centre, which would push its bottom past
+   the screen edge. */
 #chuteBtn.on.alarm {
   scale: 1;
-  translate: 0 0;
+  translate: 0 -17%;
 }
 
 #chuteBtn.on {
