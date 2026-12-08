@@ -18,6 +18,7 @@ export type ArtName =
   | 'gift'
   | 'shield'
   | 'capsule'
+  | 'parachute'
   | 'wave'
   | 'dance'
   | 'clap'
@@ -115,6 +116,12 @@ const ART: Record<ArtName, Shape[]> = {
     { d: 'M2.8 12h18.4', fill: 'none', width: 1.8 },
     { d: circle(12, 12, 2.4), fill: '#ffd23f', width: 1.5 },
     { d: 'M7 7.4a5.4 5.4 0 0 1 3-2.2', fill: 'none', stroke: '#ffd0e6', width: 1.5 },
+  ],
+  parachute: [
+    { d: 'M3.5 11.2 10.6 17.4M20.5 11.2 13.4 17.4M8.6 11.2 11.2 17.4M15.4 11.2 12.8 17.4', fill: 'none', stroke: INK, width: 1.3 },
+    { d: 'M3 11.2C3 5.6 7 2.4 12 2.4s9 3.2 9 8.8c-1-1.3-2.4-1.3-3.2 0-.9-1.3-2.5-1.3-3.4 0-.8-1.3-2.4-1.3-3.4 0-.9-1.3-2.5-1.3-3.4 0-.8-1.3-2.2-1.3-3.2 0z', fill: '#ffffff' },
+    { d: 'M12 2.4c-2 1.6-3 4.6-3.4 8.8 1-1.3 2.6-1.3 3.4 0 .9-1.3 2.5-1.3 3.4 0-.4-4.2-1.4-7.2-3.4-8.8z', fill: '#ffd23f', width: 1.3 },
+    { d: 'M10.3 17.2h3.4v4.4h-3.4z', fill: '#3fb6ff', width: 1.5 },
   ],
   wave: [
     { d: HAND, fill: SKIN },

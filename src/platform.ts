@@ -50,6 +50,8 @@ declare global {
 
 /** Which portal this build is for. */
 export const PORTAL: 'crazygames' | 'poki' = import.meta.env.MODE === 'poki' ? 'poki' : 'crazygames';
+/** Rewarded ads on CrazyGames: off during Basic Launch (ads are disabled there); set true for a Full Launch. */
+const CRAZY_REWARDED = false;
 
 let crazy: CrazySdk | null = null;
 let poki: PokiSdk | null = null;
@@ -256,8 +258,13 @@ export const platform = {
     }
   },
 
-  /** Whether a rewarded ad can be asked for at all (an SDK is up; in development, a stand-in ad always works). */
+  /**
+   * Whether a rewarded ad can be asked for at all (an SDK is up; in development, a stand-in ad always works).
+   * CrazyGames: off. Its Basic Launch has ads disabled, so "Watch" buttons would do nothing; with this false every
+   * ad button, booster and offer steps aside and free claims keep working. Turn it on for a Full Launch.
+   */
   get rewardedAvailable(): boolean {
+    if (PORTAL === 'crazygames' && !CRAZY_REWARDED) return false;
     if (import.meta.env.DEV && !poki && !crazy) return true;
     return online() && ((poki !== null && pokiAds) || crazy !== null);
   },

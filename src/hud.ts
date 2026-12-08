@@ -4,6 +4,7 @@ import { formatCoins, formatRate } from './economy';
 import type { HazardMode, Save } from './store';
 import { clock, type EventPhase } from './events';
 import { avatarIcon, uiIcon, type AvatarLook } from './uiIcons';
+import { artSvg } from './art';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -171,6 +172,9 @@ export class Hud {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
     const pauseIcon = this.pauseBtn.querySelector('.ic');
     if (pauseIcon) pauseIcon.innerHTML = uiIcon('settings');
+    // PARACHUTE (phones): the game's drawn parachute, with OPEN! flashing under it during the alarm.
+    const chuteIcon = this.chuteBtn.querySelector('.chute-ic');
+    if (chuteIcon) chuteIcon.innerHTML = artSvg('parachute', 'art chute-art');
     // Phones stack the bottom rows on the dock's real height (it wraps when full) and LAUNCH's width.
     // LAUNCH (at the base) and EXIT (in the cannon) take turns in the bottom-right corner; the dock leaves room
     // for whichever is showing.
@@ -1117,6 +1121,18 @@ export class Hud {
    * The next zone's heads-up at the top of a flight: a card high on the screen (clear of the height number
    * in the middle), with the zone's name and what it takes to get there, held long enough to read.
    */
+  private goalCardUp = false;
+
+  /** Takes the "Next: …" card down (it fades out), as soon as the player starts to fall. */
+  hideGoalCard(): void {
+    if (!this.goalCardUp) return;
+    this.goalCardUp = false;
+    const card = document.querySelector('.goal-card');
+    if (!card) return;
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 500);
+  }
+
   goalCard(title: string, sub: string, color: string): void {
     document.querySelector('.goal-card')?.remove();
     const card = document.createElement('div');
@@ -1130,6 +1146,7 @@ export class Hud {
     p.textContent = sub;
     card.append(h, p);
     byId('hud').append(card);
+    this.goalCardUp = true;
     setTimeout(() => card.classList.add('out'), 4200);
     setTimeout(() => card.remove(), 4700);
   }

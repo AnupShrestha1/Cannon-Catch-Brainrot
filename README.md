@@ -381,9 +381,11 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
   In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
 - **Flight buttons**: on phones and tablets, PARACHUTE is a big button (224 px) at the bottom centre, right
-  under the flyer. Desktop has no PARACHUTE button: Space or a click opens it, and the coach says so. While falling, the camera's look up at the
+  under the flyer, showing the game's drawn parachute (no words); during the alarm OPEN! flashes under it and
+  the button swells and wobbles around its own centre. Desktop has no PARACHUTE button: Space or a click opens it, and the coach says so. While falling, the camera's look up at the
   apex is gentler and it aims a touch lower, so the player always stays above the button; the height card drops
-  its "Cloud Kingdom in … m" line and bar (they only matter going up), so it doesn't sit over the player. On phones, each half of the screen is a steering zone: hold the left half to steer
+  its "Cloud Kingdom in … m" line and bar (they only matter going up), so it doesn't sit over the player, and
+  the "Next: …" card shown at the top of the climb fades out as soon as the fall gets going. On phones, each half of the screen is a steering zone: hold the left half to steer
   left, the right half to steer right, exactly like A and D. A big see-through chevron (‹ ›), set in 10% from
   each edge, marks each side,
   about a third of the width tall in portrait and a quarter of the height in landscape (at most 150 px); it
@@ -576,7 +578,9 @@ the same without it (blocked script, offline, or any domain other than localhost
 - Saves go through the SDK's data module, which follows a signed-in player across devices.
 - CrazyGames' mute setting overrides the game's own. Test it locally with `?muteAudio=true`.
 - A happytime celebration on Legendary pulls and merges, and on rebirth.
-- No ads: CrazyGames disables them during Basic Launch.
+- No ads: CrazyGames disables them during Basic Launch, so the CrazyGames build turns rewarded ads off
+  (`CRAZY_REWARDED` in `src/platform.ts`): no "Watch" buttons, boosters or offers that would do nothing; free
+  claims still work. Set it true for a Full Launch.
 
 On localhost the SDK runs in its local mode and logs every call to the console.
 

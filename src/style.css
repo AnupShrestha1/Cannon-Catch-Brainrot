@@ -662,7 +662,41 @@ button.primary,
 }
 
 #chuteBtn.on {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The parachute drawing fills most of the round button; OPEN! appears under it only during the alarm. */
+#chuteBtn .chute-ic {
   display: block;
+  width: 62%;
+}
+
+#chuteBtn .chute-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 0 var(--ink));
+}
+
+#chuteBtn .chute-open {
+  display: none;
+  margin-top: -4px;
+  font-family: var(--display);
+  font-size: calc(var(--fs-xl) * 1.3);
+  line-height: 1;
+  color: #fff;
+  text-shadow: var(--stroke);
+}
+
+#chuteBtn.alarm .chute-open {
+  display: block;
+}
+
+#chuteBtn.alarm .chute-ic {
+  width: 50%;
 }
 
 /* Falling: the height card keeps just the height and zone ("Cloud Kingdom in … m" only matters going up), so it
@@ -3188,8 +3222,8 @@ body.chute-alarm::after {
 /* The button squashes down and springs up big, again and again, with a glow ring rippling out. */
 #chuteBtn.alarm {
   animation: alarm-bounce 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate;
-  /* Grows upward, off the bottom edge. */
-  transform-origin: 50% 100%;
+  /* Swells and wobbles around its own centre. */
+  transform-origin: 50% 50%;
   box-shadow:
     0 4px 0 var(--ink),
     0 0 0 6px #fff,

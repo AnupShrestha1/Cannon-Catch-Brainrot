@@ -1422,6 +1422,8 @@ export class Game {
   // ---------------------------------------------------------------- flight
 
   private updateFlight(dt: number, chuteRequested: boolean): void {
+    // Falling for real (past the pause at the top): the "Next: …" card goes, so it isn't over the fall.
+    if (this.state === 'fall' && this.vy < -4) this.hud.hideGoalCard();
     this.prevX = this.px;
     this.prevY = this.py;
 
