@@ -79,8 +79,32 @@ function sync(): void {
   const next = wantPlaying && interacted && !inBreak;
   if (next === playing) return;
   playing = next;
-  if (crazy) safely('CrazyGames', () => (next ? crazy!.game.gameplayStart() : crazy!.game.gameplayStop()));
+  syncCrazy();
   if (poki) safely('Poki', () => (next ? poki!.gameplayStart() : poki!.gameplayStop()));
+}
+
+/**
+ * CrazyGames throttles gameplayStart/Stop to one call a second (anything faster logs an SDK error). A change within
+ * that second waits for it to pass and then sends only where things ended up, so a popup opened and closed in a
+ * moment sends nothing at all.
+ */
+const CRAZY_GAP = 1100;
+let crazyPlaying = false;
+let crazyLastAt = 0;
+let crazyTimer = 0;
+function syncCrazy(): void {
+  if (!crazy) return;
+  const wait = crazyLastAt + CRAZY_GAP - Date.now();
+  if (wait > 0) {
+    clearTimeout(crazyTimer);
+    crazyTimer = window.setTimeout(syncCrazy, wait);
+    return;
+  }
+  if (playing === crazyPlaying) return;
+  crazyPlaying = playing;
+  crazyLastAt = Date.now();
+  const start = playing;
+  safely('CrazyGames', () => (start ? crazy!.game.gameplayStart() : crazy!.game.gameplayStop()));
 }
 
 /** Whether the device has a connection. Without one there are no ads, and the game plays on as normal. */

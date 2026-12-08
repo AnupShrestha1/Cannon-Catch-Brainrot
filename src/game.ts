@@ -2954,7 +2954,9 @@ export class Game {
         target: this.objTarget.set(p.x, 0, p.z),
       };
     }
-    if (!this.hasHint('place') && s.inventory.length && empty >= 0) {
+    // A brainrot in the bag and an empty slot: always point at the slot (it earns nothing in the bag), not only
+    // the first time.
+    if (s.inventory.length && empty >= 0) {
       return {
         text: `Put it on the glowing slot: ${press}`,
         target: this.padAt(empty, this.objTarget),
@@ -2962,6 +2964,18 @@ export class Game {
     }
     if (!this.hasHint('collect') && cashPad >= 0) {
       return { text: 'Walk to your brainrot to grab its coins', target: this.padAt(cashPad, this.objTarget) };
+    }
+    // Gems for a pull and an empty slot to fill: point at the best machine they can afford (any time, not only in
+    // the tutorial), so gems don't just pile up.
+    if (this.hasHint('pull') && empty >= 0 && !s.inventory.length) {
+      let tier = -1;
+      GACHA.forEach((t, i) => {
+        if (tierUnlocked(s, t) && s.gems >= t.cost) tier = i;
+      });
+      if (tier >= 0) {
+        const p = pullPad(tier, false);
+        return { text: `Fill your empty slot: pull at ${GACHA[tier].short}`, target: this.objTarget.set(p.x, 0, p.z) };
+      }
     }
     const mergeable = this.mergeableRarity();
     if (!this.hasHint('merge') && mergeable !== null) {
