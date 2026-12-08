@@ -857,7 +857,8 @@ export class Hud {
         entry.el.append(title, sub);
       }
       entry.el.style.display = '';
-      entry.el.style.transform = `translate(${Math.round(item.x)}px, ${Math.round(item.y)}px) translate(-50%, -50%)`;
+      // Sub-pixel, on its own GPU layer: no stepping or repaint while the camera turns.
+      entry.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     }
     for (const [index, entry] of this.padPool) if (!seen.has(index)) entry.el.style.display = 'none';
   }

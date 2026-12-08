@@ -4,6 +4,7 @@ import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/fredoka/latin-700.css';
 import '@fontsource/lilita-one/latin-400.css';
 import './style.css';
+import './perf';
 import { Game } from './game';
 import { watchArtTokens } from './art';
 import { platform } from './platform';

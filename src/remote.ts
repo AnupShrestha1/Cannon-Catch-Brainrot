@@ -33,6 +33,11 @@ interface Plot {
 export class RemoteView {
   private avatars = new Map<number, Avatar>();
   private plots = new Map<number, Plot>();
+
+  /** Every other plot's showcase group, for skipping the ones out of view. */
+  plotGroups(): THREE.Object3D[] {
+    return [...this.plots.values()].map((p) => p.base.root);
+  }
   /** Emoji over people's heads when they emote. */
   private pops = new EmojiPops();
 

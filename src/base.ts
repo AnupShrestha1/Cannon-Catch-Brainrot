@@ -246,6 +246,10 @@ export function floorWorld(x: number, z: number): number {
 export class Base {
   private views: PadView[] = [];
   private group = new THREE.Group();
+  /** The plot's whole showcase, for skipping it when it's out of view. */
+  get root(): THREE.Group {
+    return this.group;
+  }
   /** An unclaimed plot: empty pedestals, no coins, no LOCKED signs. Nothing on it changes. */
   private vacant: boolean;
   /** Another player's plot: shows their brainrots but none of the owner-only UI (coin piles and counters). */

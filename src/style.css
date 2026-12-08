@@ -48,6 +48,9 @@
 html,
 body {
   margin: 0;
+  /* iOS Safari enlarges text on its own (in landscape especially): keep text the size it's set to. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
@@ -812,11 +815,19 @@ body:has(#chuteBtn.on) #prompt {
 
 /* Phones: a little smaller PARACHUTE; the gauge on the right, just inside the › chevron (its width is half the
    chevron's height above). */
+/* Phones: sized from the screen itself (at most 190 px, about half the width upright, a third of the height on
+   its side), not by the short-screen zoom, which iOS Safari applies differently, so it's the same size on iPhone
+   and Android. */
 body.mobile #chuteBtn {
-  left: calc(50% - 95px);
-  width: 190px;
-  height: 190px;
-  font-size: calc(var(--fs-xl) * 1.55);
+  --chute: min(190px, 48vw, 34vh);
+  left: calc(50% - var(--chute) / 2);
+  width: var(--chute);
+  height: var(--chute);
+  font-size: calc(var(--chute) * 0.11);
+}
+
+body.mobile #chuteBtn .chute-open {
+  font-size: calc(var(--chute) * 0.15);
 }
 
 body.mobile #groundBar {
@@ -4061,7 +4072,6 @@ body:has(#shop:not(.hidden)) #hand {
   #launchCol,
   #actionBtn,
   #exitBtn,
-  #chuteBtn,
   #feed,
   #coach,
   #prompt,
@@ -4100,7 +4110,6 @@ body:has(#shop:not(.hidden)) #hand {
   #launchCol,
   #actionBtn,
   #exitBtn,
-  #chuteBtn,
   #feed,
   #coach,
   #prompt,
@@ -4123,7 +4132,6 @@ body:has(#shop:not(.hidden)) #hand {
   #launchCol,
   #actionBtn,
   #exitBtn,
-  #chuteBtn,
   #feed,
   #coach,
   #prompt,

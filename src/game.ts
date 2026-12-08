@@ -2,6 +2,7 @@
 // parachute → landing, then the player is free in town: gems from the sky buy pulls at the hub's gacha
 // machines, brainrots on display in their plot earn coins, and coins buy upgrades at the shop stall. The
 // flight is scripted rather than simulated, so the apex hits launchHeight() exactly.
+import { GroupCuller } from './perf';
 import * as THREE from 'three';
 import { Sfx } from './audio';
 import { profileEditor } from './profile';
@@ -339,6 +340,7 @@ export class Game {
   private lastFrame = 0;
   /** Phones and tablets: drawn lighter, and kept smooth by the two helpers below (see keepSmooth). */
   private readonly mobile = platform.isMobile;
+  private culler = new GroupCuller();
   /** Resolution that adapts to the phone's speed: the current pixel ratio, its ceiling, and the timing window. */
   private res = { ratio: 1, max: 1, t: 0, frames: 0, good: 0 };
   /** Seconds until the shadow casters are re-picked by distance (phones only). */
@@ -739,6 +741,12 @@ export class Game {
   }
 
   private frame = (now: number) => {
+    // Phones: at most 60 frames a second. High-end phones refresh at 90-120 Hz; drawing every one of those doubles
+    // the work for no visible gain, heats the phone and makes it throttle itself, which is what reads as lag.
+    if (this.mobile && this.lastFrame && now - this.lastFrame < 15) {
+      requestAnimationFrame(this.frame);
+      return;
+    }
     const dt = this.lastFrame ? Math.min(0.05, (now - this.lastFrame) / 1000) : 1 / 60;
     this.lastFrame = now;
     // Mobile browsers don't always send a resize after rotating or when their toolbars slide, so the size is
@@ -775,6 +783,8 @@ export class Game {
       if (this.mobile) this.limitShadows(dt);
       // Signs stay readable on small screens; name tags never fill the screen.
       fitSprites(this.camera, window.innerHeight);
+      // Plots out of view are skipped whole (hundreds of objects each).
+      this.culler.update(this.camera, [this.base.root, ...this.remote.plotGroups()], this.time);
       this.renderer.render(this.scene, this.camera);
     }
     if (this.mobile) this.keepSmooth(dt);
@@ -3161,9 +3171,13 @@ export class Game {
       case 'mouse':
         this.aim = clamp((this.input.mouseX * 2 - 1) * 1.3, -1, 1);
         break;
-      case 'touch':
-        this.aim = clamp(this.aim + this.input.consumeTouchDx() * (1.5 / window.innerWidth), -1, 1);
+      case 'touch': {
+        // One end to the other in a thumb's sweep (about 30% of the screen width, 110-160 px), not a whole-screen
+        // drag.
+        const span = clamp(window.innerWidth * 0.3, 110, 160);
+        this.aim = clamp(this.aim + this.input.consumeTouchDx() * (2 / span), -1, 1);
         break;
+      }
       case 'keys':
         this.aim = clamp(this.aim + this.input.axis * dt * 2.2, -1, 1);
         break;
@@ -3909,7 +3923,6 @@ export class Game {
     this.updateGuide();
     this.updateCoach();
     this.updateMusic();
-    this.updatePadButtons(atBase);
     animateShared(this.time);
     animateGems(this.time);
 
@@ -3927,6 +3940,10 @@ export class Game {
     skyColorAt(Math.max(0, this.py), this.sky);
 
     this.updateCamera(realDt);
+    // After the camera has moved (and its matrices are current), so the buttons stay glued to their brainrots
+    // instead of trailing a frame behind when the camera turns.
+    this.camera.updateMatrixWorld();
+    this.updatePadButtons(atBase);
     this.env.updateScenery(this.time, this.sky, this.scene.fog as THREE.Fog, this.camera.position);
     this.env.updateDecor(this.camera.position.y);
     this.streaks.update(this.py, inFlight ? this.vy : 0);
