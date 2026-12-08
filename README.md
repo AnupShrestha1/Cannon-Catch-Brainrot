@@ -271,7 +271,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   like a button: the coach's line and the bottom prompt are flat, dark, see-through captions with white text
   (no gold, no candy fill, no 3D edge, no bobbing), and the WASD hint is flat key outlines that light up gold in
   turn, so nobody taps a hint instead of the real control. While it leads you somewhere the
-  action button only offers that step once you're there, not whatever you pass on the way. When a step means
+  action button only offers that step once you're there, not whatever you pass on the way (gacha pads always
+  offer their pull, so you can pick ×10 or another machine). When a step means
   pressing a button (the action button, PARACHUTE, LAUNCH, Upgrades), a big gold outlined arrow bounces toward it:
   above it pointing down, or beside or under it when the coach's line or the screen edge is in the way. The hand
   is kept for gestures on the screen (hold to charge, drag to walk).

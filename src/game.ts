@@ -3915,9 +3915,12 @@ export class Game {
     const free = this.state === 'home' && !this.walking && this.pulling <= 0 && !this.hud.modalOpen;
     let action = free ? this.actionLabel() : null;
     // While the coach leads a new player somewhere, the action button only offers what that step is about (once
-    // they're there), not whatever they happen to be standing next to on the way.
+    // they're there), not whatever they happen to be standing next to on the way. A gacha pad always offers its
+    // pull, though: walking to another machine (or its ×10 pad) is a choice, not a detour.
     const goal = this.guideTarget;
-    if (action && goal && this.save.flightNo < 6 && Math.hypot(goal.x - this.px, goal.z - this.pz) > 2.6) action = null;
+    if (action && goal && this.save.flightNo < 6 && !this.pullPadUnder() && Math.hypot(goal.x - this.px, goal.z - this.pz) > 2.6) {
+      action = null;
+    }
     // On phones LAUNCH already takes you to the cannon and in, so the same thing doesn't get a second button.
     this.hud.showAction(this.input.isTouch && action === 'Get in the cannon' ? null : action);
     this.updateGuide();
