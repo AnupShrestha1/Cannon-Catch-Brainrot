@@ -661,6 +661,16 @@ button.primary,
   text-shadow: var(--stroke-thin);
 }
 
+/* A little see-through, so gems and birds coming up behind it stay visible; nearly solid during the alarm. */
+#chuteBtn.on {
+  opacity: 0.68;
+  transition: opacity 0.2s;
+}
+
+#chuteBtn.on.alarm {
+  opacity: 0.92;
+}
+
 #chuteBtn.on {
   display: flex;
   flex-direction: column;
