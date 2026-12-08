@@ -511,11 +511,16 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   size) and portrait the cannon scene. All three share one logo: gradient letters, a thick ink outline, an extruded
   edge, a gloss and a soft dark halo, placed clear of CrazyGames' top-left label zone. `alt-scene-1920x1080.png` is
   an A/B alternative, and `ingame/` has backups rendered from the game itself.
-- Preview videos (about 19.7 s, silent, 1920×1080 and 1080×1620) are kept out of git in `store/videos/`. Each is
-  one full cycle at real speed: the cover, the cannon charging (released in the perfect band), PERFECT LAUNCH,
-  gems and big gems, Cloud Kingdom, two near misses with birds, the parachute in the bullseye, touchdown and the
-  landing result. They were recorded from the game canvas with the HUD (charge meter, gem counter, toasts,
-  parachute gauge) redrawn on top from the game's own HUD calls, and flown by a dev-only autopilot (no hits).
+- Preview videos (18 s, silent, H.264, 1920×1080 and 1080×1620) are kept out of git in `store/videos/` (the
+  November ones are kept as `-old`). Each is real gameplay cut into eight shots: walking up and diving into the
+  cannon, charging and a PERFECT LAUNCH, the climb into Cloud Kingdom grabbing gems, the fall with OPEN
+  PARACHUTE and a BULLSEYE, the canopy opening, a ×10 pull at the COSMIC machine (the spin, the cards, EPIC,
+  LEGENDARY and MYTHIC), and a showcase of brainrots piling up coins. They're recorded from the dev server by
+  `scripts/video/rec.mjs` (a headless Edge running the page in slow motion: DevTools slows the page timeline,
+  the page's clock reads it and timers stretch to match, so every frame is captured and the takes play back
+  smooth) and cut by `scripts/video/edit.py` (resampled to 30 fps from each frame's time, encoded with ffmpeg).
+  `node scripts/video/rec.mjs <outDir> landscape|portrait [takes]` (set `REBIRTHS=0` for a one-floor showcase),
+  then `python scripts/video/edit.py <outDir>/<device> out.mp4 '<cut list>'`.
 
 ## Look
 

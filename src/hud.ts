@@ -767,6 +767,8 @@ export class Hud {
       this.revealEl.append(bit);
       setTimeout(() => bit.remove(), 1800);
     }
+    // One banner at a time: a new one (MYTHIC! right after LEGENDARY!) replaces the last instead of stacking on it.
+    this.revealEl.querySelectorAll('.reveal-banner').forEach((b) => b.remove());
     const banner = document.createElement('div');
     banner.className = `reveal-banner r${item.rarity}`;
     banner.style.setProperty('--c', color);
