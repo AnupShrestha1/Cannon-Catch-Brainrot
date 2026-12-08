@@ -674,6 +674,22 @@ button.primary,
   opacity: 0.85;
 }
 
+/* High up there's no hurry: the button waits small (55%, still on the same bottom line, so it's out of the way of
+   the gems coming up). When the alarm starts it springs up to full size, then bounces. */
+#chuteBtn.on {
+  scale: 0.55;
+  translate: 0 22.5%;
+  transition:
+    opacity 0.2s,
+    scale 0.45s cubic-bezier(0.3, 1.9, 0.5, 1),
+    translate 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+#chuteBtn.on.alarm {
+  scale: 1;
+  translate: 0 0;
+}
+
 #chuteBtn.on {
   display: flex;
   flex-direction: column;
