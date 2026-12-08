@@ -194,6 +194,8 @@ const HOME_YAW = (() => {
 })();
 /** Where players step up to the shared cannon, stand at the shop's counter, and use the cauldron. */
 const CANNON_FOOT = new THREE.Vector3(FOOT.x, 0, FOOT.z);
+/** Where a brand-new player stands at the start: in front of the cannon, out of reach of its "Get in" button. */
+const FIRST_SPOT = new THREE.Vector3(0, 0, 6);
 const SHOP_SPOT = new THREE.Vector3(SHOP_FRONT.x, 0, SHOP_FRONT.z);
 const CAULDRON_SPOT = new THREE.Vector3(CAULDRON_FRONT.x, 0, CAULDRON_FRONT.z);
 const REBIRTH_SPOT = new THREE.Vector3(REBIRTH_FRONT.x, 0, REBIRTH_FRONT.z);
@@ -575,7 +577,14 @@ export class Game {
       this.camYaw = HOME_YAW;
       this.state = 'home';
     } else {
-      this.boardCannon();
+      // A brand-new player starts on their feet a few steps in front of the cannon (clear of its "Get in"
+      // button), looking at it, and the coach points at LAUNCH.
+      this.px = FIRST_SPOT.x;
+      this.py = this.prevY = 0;
+      this.pz = FIRST_SPOT.z;
+      this.camYaw = 0;
+      this.facing = 0;
+      this.state = 'home';
     }
     // Two tabs of the game would overwrite each other's progress: the tab in use claims the save (on opening,
     // coming to the front, or a touch), and any other one stops and offers to reload with the newer save.
@@ -2938,6 +2947,8 @@ export class Game {
   private objective(): { text: string; target: THREE.Vector3 | null } {
     const s = this.save;
     const press = this.touchHints ? 'tap the button' : 'press [E]';
+    // The very first step: launch.
+    if (s.flightNo === 0) return { text: this.touchHints ? 'Tap LAUNCH to blast off!' : 'Press LAUNCH or [F] to blast off!', target: null };
     const basic = GACHA[0];
     const empty = s.pads.findIndex((slot) => slot === null);
     const cashPad = s.pads.findIndex((slot) => slot !== null && slot.cash >= 1);
@@ -4047,7 +4058,8 @@ export class Game {
         // has none). Otherwise the hand would point at, say, "Get in the cannon" while the banner says "go to the
         // new machine".
         const atTarget = !target || Math.hypot(target.x - this.px, target.z - this.pz) < 2.5;
-        if (hud.actionBtn.classList.contains('on') && atTarget) hand = { mode: 'point', el: hud.actionBtn };
+        if (s.flightNo === 0) hand = { mode: 'point', el: hud.launchBtn };
+        else if (hud.actionBtn.classList.contains('on') && atTarget) hand = { mode: 'point', el: hud.actionBtn };
         else if (/^Upgrade/.test(text)) hand = { mode: 'point', el: hud.upgradesBtn };
         else if (text.startsWith('Launch')) hand = { mode: 'point', el: hud.launchBtn };
         else if (target) hand = { mode: 'walk', x: 0.3, y: 0.62 }; // open ground, clear of the banner and the dock

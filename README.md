@@ -257,8 +257,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   levels the first stretch flashes by too fast, so it's left clear. At cannon Lv 30 they start at about
   300 m.
 - **Tutorial**: flight 1 is a straight line of 12 gems, enough for the first pull. Hazards start on
-  flight 3, and nothing is lost to hits or crashes during the first 3 flights. A coach guides new
-  players: a big bouncing yellow banner, low on the screen just above the buttons so it never hides the
+  flight 3, and nothing is lost to hits or crashes during the first 3 flights. A brand-new player starts on
+  their feet a few steps in front of the cannon (out of reach of its "Get in" button), facing it, and the first
+  step is "Tap LAUNCH to blast off!" with the gold arrow on LAUNCH (kept clear of JUMP and the other buttons);
+  LAUNCH walks them over and in. A coach guides new players: a big bouncing yellow banner, low on the screen just above the buttons so it never hides the
   sky or the town, says what to do, and a cartoon hand shows how. It presses and
   holds to charge, swipes to steer on flight 2, taps the parachute (or says to press Space), and at the
   base points down at the next button (the action button once you're on a platform, Upgrades, Launch).
@@ -465,8 +467,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   character on the stage changes as soon as it's saved). Sound and music sit top right. The stage is framed into
   whatever room the menu leaves: right of the column on wide screens; on phones upright the logo sits under sound
   and music, the dock at the bottom and the island in between; short screens tighten everything; on Poki phones
-  the column starts right of Poki's pill. New players never see it: they land straight in the tutorial at the
-  cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and the
+  the column starts right of Poki's pill. New players never see it: they land straight in the tutorial, standing in
+  front of the cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and the
   portal's gameplay start fires on PLAY.
 - **Voices**: when a Rare or better is revealed, it sings its name in a generated babble (like the
   gibberish voices in cosy games), built from the syllables of its name with its own pitch and rhythm;
@@ -495,7 +497,8 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
 - SDK: `loadingStart`/`loadingStop` around the loading screen, `gameplayStart`/`gameplayStop` on breaks (shop,
   popups, reveals, the landing menu) but not on focus loss, `happytime` for rare highlights, and the mute setting
   overrides the game's sound.
-- New players land directly in gameplay (the tutorial at the cannon); returning players get the landing menu,
+- New players land directly in gameplay: on their feet in front of the cannon, the coach saying "Tap LAUNCH to
+  blast off!" (or "Press LAUNCH or [F]") with the gold arrow on LAUNCH; returning players get the landing menu,
   one click from play (the most the gameplay requirements allow).
 - No chat or user-generated text anywhere, so no moderation or chat setting is needed.
 - Phone or desktop comes from the SDK's system info (a coarse pointer outside CrazyGames), never touch detection;
@@ -641,7 +644,7 @@ against Poki's requirements (developers.poki.com, read in full on 27 Nov 2026):
   links, no login, no tracking. The tuning panel isn't in either build.
 - **Screens.** No overlaps or anything off-screen at Poki's 640×360, 836×470 and 1031×580, phones upright and on
   their side (320 to 412 px wide), and tablets, at the base, aiming, charging and in flight.
-- **Single-player** with 🤖-tagged bots, original characters (no meme IP), and new players land straight in the
+- **Single-player** with bots (said plainly in a loading tip and a note after the first flight), original characters (no meme IP), and new players land straight in the
   tutorial (returning players get a one-click landing menu).
 
 ### Poki assets

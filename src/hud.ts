@@ -710,9 +710,13 @@ export class Hud {
     }
     const size = 64;
     const gap = 6;
-    const banner = this.coachEl.getBoundingClientRect();
+    // Kept clear of the coach's line and of the other buttons near the target (JUMP sits right above LAUNCH).
+    const blockers = [this.coachEl, ...['jumpBtn', 'actionBtn', 'heightOffer', 'launchBtn', 'exitBtn', 'chuteBtn'].map((id) => document.getElementById(id))]
+      .filter((b): b is HTMLElement => !!b && b !== el)
+      .map((b) => b.getBoundingClientRect())
+      .filter((b) => b.width > 0);
     const overlaps = (x: number, y: number) =>
-      banner.width > 0 && x < banner.right && x + size > banner.left && y < banner.bottom && y + size > banner.top;
+      blockers.some((b) => x < b.right && x + size > b.left && y < b.bottom && y + size > b.top);
     const cx = r.left + r.width / 2 - size / 2;
     const cy = r.top + r.height / 2 - size / 2;
     const spots: [string, number, number][] = [
