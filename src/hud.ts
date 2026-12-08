@@ -398,9 +398,11 @@ export class Hud {
   }
 
 
+  /** The PARACHUTE button: phones and tablets only (on desktop, Space or a click opens the parachute). */
   showChute(on: boolean, pulse = false): void {
-    this.chuteBtn.classList.toggle('on', on);
-    this.chuteBtn.classList.toggle('pulse', on && pulse);
+    const show = on && this.isTouchLike;
+    this.chuteBtn.classList.toggle('on', show);
+    this.chuteBtn.classList.toggle('pulse', show && pulse);
   }
 
   /** The ◀ ▶ steering buttons, on phones during a flight. */

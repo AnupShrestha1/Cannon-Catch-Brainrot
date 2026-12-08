@@ -35,7 +35,7 @@ SDK logs every call to the console there.
 | Aim the cannon (a slight swing) | Mouse position, or A/D or the arrow keys | Drag left and right |
 | Charge, then fire | Hold and release Space or the mouse | Hold and release anywhere |
 | Steer | Mouse position, or A/D or the arrow keys | Hold the left or right half of the screen (big see-through ‹ › mark them) |
-| Parachute | Space or click (or the PARACHUTE button, bottom centre) | PARACHUTE button, bottom centre |
+| Parachute | Space or click | PARACHUTE button, bottom centre |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
 | At the base: jump | Space | The round JUMP button above LAUNCH |
 | At the base: turn and tilt the camera (drag up to look up at people flying) | Drag with the mouse | Drag on the right half |
@@ -265,9 +265,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) and a
   trail of gold chevrons on the ground flows from the player to the goal, with a green arrow bobbing
   over it. From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.
-  The coach keeps it short and visual (keys drawn as keycaps, like [E]). Its line is a flat, dark, see-through
-  caption with white text (no gold, no outline, no 3D edge, no bobbing), so nobody mistakes it for a button and
-  taps it instead of the real control. While it leads you somewhere the
+  The coach keeps it short and visual (keys named as flat outlined labels, like [E]). No tutorial hint looks
+  like a button: the coach's line and the bottom prompt are flat, dark, see-through captions with white text
+  (no gold, no candy fill, no 3D edge, no bobbing), and the WASD hint is flat key outlines that light up gold in
+  turn, so nobody taps a hint instead of the real control. While it leads you somewhere the
   action button only offers that step once you're there, not whatever you pass on the way. When a step means
   pressing a button (the action button, PARACHUTE, LAUNCH, Upgrades), a big gold outlined arrow bounces toward it:
   above it pointing down, or beside or under it when the coach's line or the screen edge is in the way. The hand
@@ -377,8 +378,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **In the air**, the corner's Settings and Profile buttons step aside (Esc still opens Settings on a keyboard).
   The Settings gear is a full, symmetric 8-tooth gear (the old outline ran past the icon's box and was clipped).
   In Settings, Sound and Music are two equal halves, as wide together as the buttons above.
-- **Flight buttons**: PARACHUTE is big (248 px, 224 px on phones) at the bottom centre, right under the
-  flyer (it used to be small and hide in the bottom-right corner). While falling, the camera's look up at the
+- **Flight buttons**: on phones and tablets, PARACHUTE is a big button (224 px) at the bottom centre, right
+  under the flyer. Desktop has no PARACHUTE button: Space or a click opens it, and the coach says so. While falling, the camera's look up at the
   apex is gentler and it aims a touch lower, so the player always stays above the button; the height card drops
   its "Cloud Kingdom in … m" line and bar (they only matter going up), so it doesn't sit over the player. On phones, each half of the screen is a steering zone: hold the left half to steer
   left, the right half to steer right, exactly like A and D. A big see-through chevron (‹ ›), set in 10% from

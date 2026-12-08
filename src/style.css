@@ -321,15 +321,17 @@ button.primary,
   width: fit-content;
   max-width: min(92vw, 640px);
   margin: 0 auto;
+  /* A caption like the coach's line, not a button: dark, see-through, flat, white text. */
   padding: 9px 20px;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff, #e9f6ff);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(29, 22, 64, 0.88);
+  box-shadow: none;
+  color: #fff;
   font-size: var(--fs-l);
   font-weight: 700;
   text-align: center;
+  pointer-events: none;
   opacity: 0;
   transform: translateY(-8px);
   transition:
@@ -2762,15 +2764,16 @@ body.mobile .hint {
   gap: 6px;
 }
 
+/* The WASD hint: flat key outlines on a dark see-through fill (no candy-button look), lighting up in turn. */
 #hand.walk .keys b {
   display: grid;
   place-items: center;
   height: 44px;
-  border: 4px solid var(--ink);
+  border: 3px solid rgba(255, 255, 255, 0.9);
   border-radius: 10px;
-  background: linear-gradient(180deg, #fff, #dfe6f2);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
+  background: rgba(29, 22, 64, 0.7);
+  box-shadow: none;
+  color: #fff;
   font-family: var(--display);
   font-size: var(--fs-l);
   animation: key-press 1.4s ease-in-out infinite;
@@ -2913,18 +2916,19 @@ body.mobile .hint {
   }
 }
 
+/* Each key lights up gold in turn (flat: no press-down, no 3D edge). */
 @keyframes key-press {
   0%,
   70%,
   100% {
-    transform: none;
-    box-shadow: 0 3px 0 var(--ink);
-    background: linear-gradient(180deg, #fff, #dfe6f2);
+    background: rgba(29, 22, 64, 0.7);
+    border-color: rgba(255, 255, 255, 0.9);
+    color: #fff;
   }
   15% {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--ink);
-    background: linear-gradient(180deg, #fff6b8, #ffd23f);
+    background: rgba(255, 210, 63, 0.9);
+    border-color: #ffd23f;
+    color: var(--ink);
   }
 }
 
@@ -5751,17 +5755,19 @@ body:has(#pause) #hud {
 /* ---------------------------------------------------------------- keycaps and buttons that unlock */
 
 /* [E] in a coach line or prompt: a little drawn key. */
+/* A key named in a hint: a flat outlined label (no fill, no 3D edge), so it reads as "this key", not as
+   something to tap. */
 #coach kbd,
 #prompt kbd {
   display: inline-block;
   min-width: 1.5em;
   margin: 0 0.15em;
   padding: 0 0.35em;
-  border: 2px solid var(--ink);
+  border: 2px solid rgba(255, 255, 255, 0.85);
   border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  color: #fff;
   font: inherit;
   font-size: 0.9em;
   line-height: 1.3;
