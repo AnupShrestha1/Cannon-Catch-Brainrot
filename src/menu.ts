@@ -20,6 +20,8 @@ export interface MenuInfo {
   music: boolean;
   /** The Mouse steering switch; left out on phones and tablets, which steer by touch. */
   mouseSteer?: boolean;
+  /** Show a Sign in button (Playgama, where the platform has accounts and the player isn't signed in). */
+  canSignIn?: boolean;
 }
 
 export interface MenuActions {
@@ -31,6 +33,8 @@ export interface MenuActions {
   sound(): boolean;
   music(): boolean;
   mouseSteer(): boolean;
+  /** Opens the platform's sign-in; resolves true once signed in. */
+  signIn?: () => Promise<boolean>;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -163,6 +167,22 @@ export class Menu {
       e.stopPropagation();
       this.setSettings(panel.classList.contains('hidden'));
     });
+    const signIn = this.actions.signIn;
+    if (info.canSignIn && signIn) {
+      const b = el('button', 'mround msignin');
+      b.type = 'button';
+      b.innerHTML = uiIcon('user', '#ffffff');
+      b.append(el('span', '', 'Sign in'));
+      b.title = 'Sign in to keep your progress in your account';
+      b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        b.blur();
+        b.disabled = true;
+        if (await signIn()) b.remove();
+        else b.disabled = false;
+      });
+      corner.append(b);
+    }
     corner.append(gear, panel);
     this.gear = gear;
     this.panel = panel;

@@ -11,6 +11,8 @@ export interface PauseOptions {
   music: boolean;
   /** Whether the mouse steers in flight and aims the cannon (computers only; A/D or the arrows otherwise). */
   mouseSteer: boolean;
+  /** Show a Sign in button (Playgama, where the platform has accounts and the player isn't signed in). */
+  canSignIn?: boolean;
 }
 
 export interface PauseActions {
@@ -21,6 +23,8 @@ export interface PauseActions {
   mouseSteer(): boolean;
   /** Back to the main menu; the button only shows when this is given (at the base or in the cannon). */
   menu?: () => void;
+  /** Opens the platform's sign-in; resolves true once signed in. */
+  signIn?: () => Promise<boolean>;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -154,6 +158,21 @@ export class PauseMenu {
         },
         'wide',
       );
+
+    const signIn = this.actions.signIn;
+    if (options.canSignIn && signIn) {
+      const b = el('button', 'pause-toggle wide pause-signin');
+      b.type = 'button';
+      b.innerHTML = uiIcon('user');
+      b.append('Sign in to save to your account');
+      b.addEventListener('click', async () => {
+        b.blur();
+        b.disabled = true;
+        if (await signIn()) b.remove();
+        else b.disabled = false;
+      });
+      toggles.append(b);
+    }
 
     // About: a small round "i" in the corner; tapping it opens a bubble with the save note and credits.
     const info = el('div', 'pause-info');

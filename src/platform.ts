@@ -63,6 +63,11 @@ interface BridgeSdk {
     on(event: BridgeEvent, listener: (state: 'loading' | 'opened' | 'rewarded' | 'closed' | 'failed') => void): void;
     off?(event: BridgeEvent, listener: (state: string) => void): void;
   };
+  player?: {
+    isAuthorizationSupported: boolean;
+    isAuthorized: boolean;
+    authorize(options?: object): Promise<void>;
+  };
   storage: {
     get(keys: string[]): Promise<(string | object | null)[]>;
     set(keys: string[], values: string[]): Promise<void>;
@@ -99,7 +104,7 @@ let bridgeAudio = true;
 let bridgePaused = false;
 const bridgeListeners: (() => void)[] = [];
 /** Playgama: the save, read once at start; writes go back through Bridge (its own cloud or local save). */
-let bridgeStore: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = null;
+let bridgeStore: BridgeStore | null = null;
 
 /** What the game says (playing or on a break), what the SDK was last told, and whether an ad is showing. */
 let wantPlaying = false;
@@ -223,16 +228,38 @@ function sdkLoaded(ready: () => boolean, ms: number): Promise<void> {
  * come from that copy, and writes go back to Bridge, at most every 20 seconds (the game saves often), with the
  * last one sent straight away when the page is hidden or closed.
  */
-async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>> {
+type BridgeStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> & {
+  /** After signing in: reads the account's save and returns true if it's further along than this one (adopted). */
+  resync(): Promise<boolean>;
+};
+
+/** How far along a save is, for choosing between the device's and the account's. */
+function progressOf(json: string | undefined): number {
+  try {
+    const s = JSON.parse(json ?? '');
+    return (Number(s.rebirths) || 0) * 1e6 + (Number(s.flightNo) || 0);
+  } catch {
+    return -1;
+  }
+}
+
+async function bridgeStorage(sdk: BridgeSdk): Promise<BridgeStore> {
   const values = new Map<string, string>();
   // The save's key (store.ts).
   const KEYS = ['ccb-slice-v1'];
-  try {
+  /** Set once the account's save is adopted: the page reloads, and nothing may write the old one over it. */
+  let locked = false;
+  const read = async () => {
     const got = await capped(sdk.storage.get(KEYS), 5000);
+    const out = new Map<string, string>();
     KEYS.forEach((key, i) => {
       const v = got[i];
-      if (v !== null && v !== undefined) values.set(key, typeof v === 'string' ? v : JSON.stringify(v));
+      if (v !== null && v !== undefined) out.set(key, typeof v === 'string' ? v : JSON.stringify(v));
     });
+    return out;
+  };
+  try {
+    for (const [k, v] of await read()) values.set(k, v);
   } catch (err) {
     console.warn('Playgama storage unavailable', err);
   }
@@ -264,15 +291,35 @@ async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 
   return {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => {
-      if (values.get(key) === value) return;
+      if (locked || values.get(key) === value) return;
       values.set(key, value);
       dirty.add(key);
       later();
     },
     removeItem: (key) => {
+      if (locked) return;
       values.delete(key);
       dirty.add(key);
       later();
+    },
+    // Signing in can switch Bridge to the account's storage: keep whichever save is further along, and write this
+    // device's there if it wins (or the account has none).
+    async resync() {
+      let theirs: Map<string, string>;
+      try {
+        theirs = await read();
+      } catch {
+        return false;
+      }
+      const key = KEYS[0];
+      if (progressOf(theirs.get(key)) > progressOf(values.get(key))) {
+        values.set(key, theirs.get(key)!);
+        locked = true;
+        return true;
+      }
+      for (const k of KEYS) if (values.has(k)) dirty.add(k);
+      flush();
+      return false;
     },
   };
 }
@@ -537,6 +584,29 @@ export const platform = {
     } catch {
       return null;
     }
+  },
+
+  /** Playgama can sign the player in to an account on this platform (and they aren't yet). */
+  get canSignIn(): boolean {
+    const p = bridge?.player;
+    return !!p && p.isAuthorizationSupported && !p.isAuthorized;
+  },
+
+  /**
+   * Opens the platform's sign-in (from a button press only). Resolves 'adopted' when the account had a save further
+   * along than this device's (the page should reload to use it), 'ok' when signed in, or 'failed'.
+   */
+  async signIn(): Promise<'ok' | 'adopted' | 'failed'> {
+    const p = bridge?.player;
+    if (!p) return 'failed';
+    try {
+      await p.authorize();
+    } catch (err) {
+      console.warn('Playgama sign-in cancelled or failed', err);
+      return 'failed';
+    }
+    if (!p.isAuthorized) return 'failed';
+    return (await bridgeStore?.resync()) ? 'adopted' : 'ok';
   },
 
   /** The portal's own sound switch (CrazyGames' mute setting, Playgama's audio state), which overrides the game's. */

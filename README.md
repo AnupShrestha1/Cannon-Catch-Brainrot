@@ -758,6 +758,13 @@ What the build does, following Playgama's required steps:
   Settings opens and closes with **P** (and the gear); the key label on CONTINUE says P.
 - **Silent when hidden.** In every build the sound system sleeps while the page is hidden (another tab, the app in
   the background) and wakes when it's back.
+- **Sign in.** Where the platform has accounts (`bridge.player.isAuthorizationSupported`) and the player isn't
+  signed in, a purple **Sign in** pill sits beside the main menu's gear and a "Sign in to save to your account" row
+  sits in Settings; both call `bridge.player.authorize()` from the press and disappear once signed in. Signing in
+  can switch Bridge to the account's storage, so the game then reads it: if the account's save is further along
+  (rebirths, then flights) the page reloads to play it; otherwise this device's save is written to the account.
+  Playgama's QA tool asks for a visible sign-in option. Locally (`mock` platform) sign-in isn't supported, so the
+  buttons don't show.
 - **Device.** `bridge.device.type` decides the phone or desktop layout.
 - **Config.** `playgama-bridge-config.json` sits beside `index.html` (written by `vite.config.ts`, in dev and in
   the build), as Playgama's build check requires.

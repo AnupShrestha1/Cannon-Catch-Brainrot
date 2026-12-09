@@ -6508,3 +6508,29 @@ body:has(#charge.on) #coach {
     top: calc(max(10px, env(safe-area-inset-top)) + 64px);
   }
 }
+
+/* Sign in (Playgama, where the platform has accounts): a pill beside the menu's gear, a full row in Settings. */
+.msignin {
+  width: auto;
+  gap: 8px;
+  grid-auto-flow: column;
+  padding: 0 18px 0 12px;
+  border-radius: 26px;
+  font-size: var(--fs-m);
+}
+
+.msignin {
+  --c: #7c5cff;
+  --hi: #c3b4ff;
+  --lo: #5a3fd6;
+}
+
+.msignin span {
+  color: #fff;
+  text-shadow: var(--stroke-thin);
+}
+
+.pause-signin[disabled],
+.msignin[disabled] {
+  opacity: 0.6;
+}

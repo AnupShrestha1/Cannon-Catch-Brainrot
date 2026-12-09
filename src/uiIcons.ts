@@ -15,7 +15,8 @@ export type UiIcon =
   | 'musicOn'
   | 'musicOff'
   | 'mouseOn'
-  | 'mouseOff';
+  | 'mouseOff'
+  | 'user';
 
 /** The colour each icon wears on a white button. */
 export const ICON_COLOR: Record<UiIcon, string> = {
@@ -29,6 +30,7 @@ export const ICON_COLOR: Record<UiIcon, string> = {
   musicOff: ICON_GREY,
   mouseOn: '#ffb020',
   mouseOff: ICON_GREY,
+  user: '#7c5cff',
 };
 
 /** A line drawn with an ink edge: the ink stroke underneath, the colour on top. */
@@ -61,6 +63,8 @@ const SHAPES: Record<UiIcon, (fill: string) => string> = {
   musicOff: (f) => note(f) + inked('M3.4 3.4l17.2 17.2', f, 2.2),
   mouseOn: (f) => mouse(f),
   mouseOff: (f) => mouse(f) + inked('M3.4 3.4l17.2 17.2', f, 2.2),
+  user: (f) =>
+    `<g fill="${f}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="8" r="4.4"/><path d="M3.8 20.6c0-4.6 3.7-7.6 8.2-7.6s8.2 3 8.2 7.6c0 .5-.4.9-.9.9H4.7c-.5 0-.9-.4-.9-.9z"/></g>`,
 };
 
 /** The icon as SVG markup, in its own colour or `fill` (white on a coloured button). Decorative: aria-hidden. */

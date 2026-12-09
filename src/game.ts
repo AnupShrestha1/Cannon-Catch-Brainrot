@@ -644,6 +644,22 @@ export class Game {
    * The landing menu over the live town; PLAY closes it and the welcome-back rewards follow (not when the player
    * came `back` from the game with the pause screen's Main menu button: they just carry on).
    */
+  /**
+   * Playgama's account sign-in, from the menu or Settings. If the account already holds a save further along than
+   * this device's, the page reloads to play that one; otherwise this save is written to the account.
+   */
+  private async signIn(): Promise<boolean> {
+    writeSave(this.save);
+    const result = await platform.signIn();
+    if (result === 'adopted') {
+      this.hud.toast('Signed in! Loading your saved progress...');
+      window.setTimeout(() => location.reload(), 1200);
+    } else if (result === 'ok') {
+      this.hud.toast('Signed in! Your progress now saves to your account.');
+    }
+    return result !== 'failed';
+  }
+
   private openMenu(back = false): void {
     const s = this.save;
     // The menu's own title theme (the game update, which picks the track, rests while the menu is up).
@@ -665,6 +681,7 @@ export class Game {
         sound: !s.muted,
         music: !s.musicOff,
         mouseSteer: platform.isMobile ? undefined : s.mouseSteer,
+        canSignIn: platform.canSignIn,
       },
       {
         play: () => {
@@ -690,6 +707,7 @@ export class Game {
           return !this.save.musicOff;
         },
         mouseSteer: () => this.toggleMouseSteer(),
+        signIn: () => this.signIn(),
       },
     );
     this.placePill(true);
@@ -1016,7 +1034,13 @@ export class Game {
     this.input.reset();
     this.wheel.close();
     new PauseMenu(
-      { mobile: platform.isMobile, sound: !this.save.muted, music: !this.save.musicOff, mouseSteer: this.save.mouseSteer },
+      {
+        mobile: platform.isMobile,
+        sound: !this.save.muted,
+        music: !this.save.musicOff,
+        mouseSteer: this.save.mouseSteer,
+        canSignIn: platform.canSignIn,
+      },
       {
         resume: () => {
           this.settingsOpen = false;
@@ -1032,6 +1056,7 @@ export class Game {
           return !this.save.musicOff;
         },
         mouseSteer: () => this.toggleMouseSteer(),
+        signIn: () => this.signIn(),
         // Main menu: from the base or the cannon (not mid-flight), from the very start (new players too).
         menu:
           this.state === 'home' || this.state === 'aim'
