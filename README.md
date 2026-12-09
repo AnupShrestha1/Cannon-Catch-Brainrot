@@ -442,7 +442,10 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
 - **Screen sizes**: short screens (phones on their side) shrink the HUD corners, dock and big buttons together;
   on them, panels use the full height (a slim title ribbon, content scrolling inside the panel rather than
   stopping at 60% of the screen) and are wider, the Free window puts the gift and the boosts side by side, and
-  the settings window hides the HUD behind it. Phones get touch wording in hints from the start and no key labels;
+  the settings window hides the HUD behind it. On phones on their side a ×10 pull's cards take the screen's
+  width (names on one line beside their income, bigger pictures, NEW on the picture's corner rather than on the
+  name), and the coach's walk hand sits higher, clear of the banner. While charging the cannon, the coach's line
+  moves out from behind the power meter: just under it, or under the top bar on short screens. Phones get touch wording in hints from the start and no key labels;
   1080p and up enlarge them a little; tablets put the action button on its own row above the dock. Phones upright stack the bottom in rows:
   the action button beside LAUNCH, then the dock, then the banner, then
   the feed; in flight the feed steps aside for the PARACHUTE button and its gauge. Checked for

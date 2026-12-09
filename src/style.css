@@ -1397,7 +1397,8 @@ body.mobile #groundBar {
   margin: 8px 0;
 }
 
-#modalBody .big {
+/* Big gold numbers in a popup (not the big brainrot card on its stats page, which shares the class name). */
+#modalBody .big:not(.card) {
   margin: 8px 0;
   font-family: var(--display);
   font-size: var(--fs-4xl);
@@ -6466,5 +6467,39 @@ body:has(#pause) #hud {
     flex-direction: column;
     justify-content: center;
     font-size: var(--fs-s);
+  }
+}
+
+/* ---------------------------------------------------------------- phones on their side */
+
+@media (max-height: 600px) and (min-aspect-ratio: 3/2) {
+  /* Ten cards get the width the screen has (it's the height that's short): names fit on a line beside their
+     income (so NEW, on the picture's corner, no longer lands on the name) and the picture keeps more room. */
+  #cardReveal.many .tcards {
+    --w: min(170px, calc((100vw - 80px) / 5));
+    max-width: calc(var(--w) * 5 + 8px * 4);
+  }
+
+  #cardReveal.many .tcard {
+    height: min(calc((var(--vh) - 96px) / 2), calc(var(--w) * 1.4));
+  }
+
+  #cardReveal.many .tc-top {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* While charging, the power meter stands just right of the middle, low down, right where the coach's line sits:
+   the line moves just under the meter (the coach's hand is above it), or on short screens (phones on their side,
+   with no room below) up under the top bar. */
+body:has(#charge.on) #coach {
+  top: calc(84% + 10px);
+  bottom: auto;
+}
+
+@media (max-height: 560px) {
+  body:has(#charge.on) #coach {
+    top: calc(max(10px, env(safe-area-inset-top)) + 64px);
   }
 }

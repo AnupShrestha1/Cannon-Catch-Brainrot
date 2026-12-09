@@ -4109,7 +4109,8 @@ export class Game {
         else if (hud.actionBtn.classList.contains('on') && atTarget) hand = { mode: 'point', el: hud.actionBtn };
         else if (/^Upgrade/.test(text)) hand = { mode: 'point', el: hud.upgradesBtn };
         else if (text.startsWith('Launch')) hand = { mode: 'point', el: hud.launchBtn };
-        else if (target) hand = { mode: 'walk', x: 0.3, y: 0.62 }; // open ground, clear of the banner and the dock
+        // On open ground, clear of the banner and the dock (higher on a phone on its side, where the banner is).
+        else if (target) hand = { mode: 'walk', x: 0.3, y: innerHeight < 500 && innerWidth > innerHeight ? 0.42 : 0.62 };
         hud.coach(text, hand);
         return;
       }
