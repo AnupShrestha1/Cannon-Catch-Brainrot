@@ -1,5 +1,6 @@
-"""Zips the two builds for upload: dist -> store/build/cannon-catch-brainrot-1.0.0.zip (CrazyGames) and
-dist-poki -> store/build/cannon-catch-brainrot-poki-1.0.0.zip (Poki).
+"""Zips the builds for upload: dist -> store/build/cannon-catch-brainrot-1.0.0.zip (CrazyGames),
+dist-poki -> store/build/cannon-catch-brainrot-poki-1.0.0.zip (Poki) and dist-playgama ->
+store/build/cannon-catch-brainrot-playgama-1.0.0.zip (Playgama).
 
 Paths inside use forward slashes, as the zip format requires. (Windows PowerShell's Compress-Archive stores
 them with backslashes, so a server unpacking on Linux can get files named "assets\index.js" at the top level
@@ -11,7 +12,11 @@ import os
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILDS = [('dist', 'cannon-catch-brainrot-1.0.0.zip'), ('dist-poki', 'cannon-catch-brainrot-poki-1.0.0.zip')]
+BUILDS = [
+    ('dist', 'cannon-catch-brainrot-1.0.0.zip'),
+    ('dist-poki', 'cannon-catch-brainrot-poki-1.0.0.zip'),
+    ('dist-playgama', 'cannon-catch-brainrot-playgama-1.0.0.zip'),
+]
 SKIP = {'.env.local', '.gitignore', '.vercel'}
 
 out_dir = os.path.join(ROOT, 'store', 'build')

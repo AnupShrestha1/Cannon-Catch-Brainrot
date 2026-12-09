@@ -996,7 +996,7 @@ export class Game {
     this.sfx.setMusic(!this.save.musicOff);
   }
 
-  /** The game's own mute, overridden by CrazyGames' mute setting. */
+  /** The game's own mute, overridden by the portal's (CrazyGames' mute setting, Playgama's audio and pause). */
   private applyMute(): void {
     this.sfx.setMuted(this.save.muted || platform.muted || this.adMute);
   }
@@ -1088,9 +1088,9 @@ export class Game {
   /** Everything goes quiet while an ad plays. */
   private adMute = false;
 
-  /** The game doesn't run: in an ad break, or stopped by a test. Time doesn't catch up afterwards. */
+  /** The game doesn't run: in an ad break, paused by the portal (Playgama), or stopped by a test. Time doesn't catch up afterwards. */
   private get frozen(): boolean {
-    return this.debugPaused || this.breakPending || this.otherTab;
+    return this.debugPaused || this.breakPending || this.otherTab || platform.paused;
   }
 
   /** The game was saved from another tab: this one stops (and stops saving) until it's reloaded. */

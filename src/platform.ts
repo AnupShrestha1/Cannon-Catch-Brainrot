@@ -1,8 +1,10 @@
-// The game portal's SDK, behind one wrapper. `npm run build` makes the CrazyGames build (CrazyGames HTML5 SDK v3)
-// and `npm run build:poki` the Poki build (Poki SDK v2); the build mode picks the SDK script in index.html too.
+// The game portal's SDK, behind one wrapper. `npm run build` makes the CrazyGames build (CrazyGames HTML5 SDK v3),
+// `npm run build:poki` the Poki build (Poki SDK v2) and `npm run build:playgama` the Playgama build (Playgama Bridge,
+// which also carries the game on to Playgama's partner sites); the build mode picks the SDK script in index.html too.
 // Either way the wrapper does nothing when the SDK is missing (blocked script, offline, ad blocker) or disabled,
 // so the game always stays playable.
-// Docs: https://docs.crazygames.com/sdk/intro/ and https://developers.poki.com/guide/sdk-html5
+// Docs: https://docs.crazygames.com/sdk/intro/, https://developers.poki.com/guide/sdk-html5 and
+// https://wiki.playgama.com/playgama/sdk/getting-started
 
 interface CrazySettings {
   muteAudio: boolean;
@@ -41,15 +43,42 @@ interface PokiSdk {
   movePill?(topPercent: number, topPx: number): void;
 }
 
+type BridgeEvent = 'audio_state_changed' | 'pause_state_changed' | 'rewarded_state_changed';
+
+interface BridgeSdk {
+  initialize(): Promise<void>;
+  setGameLoadingProgress?(percent: number): void;
+  platform: {
+    id: string;
+    sendMessage(message: string): void;
+    isAudioEnabled: boolean;
+    on(event: BridgeEvent, listener: (value: boolean) => void): void;
+  };
+  device: { type: 'mobile' | 'tablet' | 'desktop' | 'tv' };
+  advertisement: {
+    isRewardedSupported: boolean;
+    showRewarded(placement?: string): void;
+    on(event: BridgeEvent, listener: (state: 'loading' | 'opened' | 'rewarded' | 'closed' | 'failed') => void): void;
+    off?(event: BridgeEvent, listener: (state: string) => void): void;
+  };
+  storage: {
+    get(keys: string[]): Promise<(string | object | null)[]>;
+    set(keys: string[], values: string[]): Promise<void>;
+    delete(keys: string[]): Promise<void>;
+  };
+}
+
 declare global {
   interface Window {
     CrazyGames?: { SDK: CrazySdk };
     PokiSDK?: PokiSdk;
+    bridge?: BridgeSdk;
   }
 }
 
 /** Which portal this build is for. */
-export const PORTAL: 'crazygames' | 'poki' = import.meta.env.MODE === 'poki' ? 'poki' : 'crazygames';
+export const PORTAL: 'crazygames' | 'poki' | 'playgama' =
+  import.meta.env.MODE === 'poki' ? 'poki' : import.meta.env.MODE === 'playgama' ? 'playgama' : 'crazygames';
 /** Rewarded ads on CrazyGames: off during Basic Launch (ads are disabled there); set true for a Full Launch. */
 const CRAZY_REWARDED = false;
 
@@ -57,6 +86,13 @@ let crazy: CrazySdk | null = null;
 let poki: PokiSdk | null = null;
 /** Poki's init failed (usually an ad blocker): the game runs on, with no ad breaks. */
 let pokiAds = false;
+let bridge: BridgeSdk | null = null;
+/** Playgama: the platform's sound switch, and whether it has paused the game (an ad, the tab in the background). */
+let bridgeAudio = true;
+let bridgePaused = false;
+const bridgeListeners: (() => void)[] = [];
+/** Playgama: the save, read once at start; writes go back through Bridge (its own cloud or local save). */
+let bridgeStore: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = null;
 
 /** What the game says (playing or on a break), what the SDK was last told, and whether an ad is showing. */
 let wantPlaying = false;
@@ -175,6 +211,63 @@ function sdkLoaded(ready: () => boolean, ms: number): Promise<void> {
   });
 }
 
+/**
+ * Playgama's storage as the game's synchronous save: everything is read once at start (as Playgama asks), reads
+ * come from that copy, and writes go back to Bridge, at most every few seconds (the game saves often), with the
+ * last one sent straight away when the page is hidden or closed.
+ */
+async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>> {
+  const values = new Map<string, string>();
+  // The save's key (store.ts).
+  const KEYS = ['ccb-slice-v1'];
+  try {
+    const got = await capped(sdk.storage.get(KEYS), 5000);
+    KEYS.forEach((key, i) => {
+      const v = got[i];
+      if (v !== null && v !== undefined) values.set(key, typeof v === 'string' ? v : JSON.stringify(v));
+    });
+  } catch (err) {
+    console.warn('Playgama storage unavailable', err);
+  }
+  const dirty = new Set<string>();
+  let lastWrite = 0;
+  let timer = 0;
+  const flush = () => {
+    clearTimeout(timer);
+    timer = 0;
+    if (!dirty.size) return;
+    const keys = [...dirty];
+    dirty.clear();
+    lastWrite = Date.now();
+    const set = keys.filter((k) => values.has(k));
+    const gone = keys.filter((k) => !values.has(k));
+    if (set.length) sdk.storage.set(set, set.map((k) => values.get(k)!)).catch((err) => console.warn('Playgama save failed', err));
+    if (gone.length) sdk.storage.delete(gone).catch((err) => console.warn('Playgama delete failed', err));
+  };
+  const later = () => {
+    if (timer) return;
+    timer = window.setTimeout(flush, Math.max(0, lastWrite + 5000 - Date.now()));
+  };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flush();
+  });
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      if (values.get(key) === value) return;
+      values.set(key, value);
+      dirty.add(key);
+      later();
+    },
+    removeItem: (key) => {
+      values.delete(key);
+      dirty.add(key);
+      later();
+    },
+  };
+}
+
 /** Waits for a promise, but never longer than `ms`. */
 function capped<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))]);
@@ -183,6 +276,32 @@ function capped<T>(promise: Promise<T>, ms: number): Promise<T> {
 export const platform = {
   /** Waits for the SDK, but never more than 4 seconds, so a slow or blocked script can't stall the game. */
   async init(): Promise<void> {
+    if (PORTAL === 'playgama') {
+      // Bridge is loaded first and synchronously (Playgama's rule), so it's there unless it was blocked.
+      const candidate = window.bridge;
+      if (!candidate) return;
+      try {
+        await capped(candidate.initialize(), 6000);
+      } catch (err) {
+        console.warn('Playgama Bridge init failed', err);
+        return;
+      }
+      bridge = candidate;
+      bridgeAudio = candidate.platform.isAudioEnabled !== false;
+      const changed = () => bridgeListeners.forEach((f) => safely('Playgama', f));
+      safely('Playgama', () => {
+        candidate.platform.on('audio_state_changed', (on) => {
+          bridgeAudio = on;
+          changed();
+        });
+        candidate.platform.on('pause_state_changed', (paused) => {
+          bridgePaused = paused;
+          changed();
+        });
+      });
+      bridgeStore = await bridgeStorage(candidate);
+      return;
+    }
     if (PORTAL === 'poki') {
       await sdkLoaded(() => !!window.PokiSDK, 4000);
       const candidate = window.PokiSDK;
@@ -217,7 +336,7 @@ export const platform = {
 
   /** CrazyGames' cross-device save (localStorage for guests). Null elsewhere: the game uses localStorage. */
   get storage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null {
-    return crazy ? crazy.data : null;
+    return crazy ? crazy.data : bridgeStore;
   },
 
   loadingStart(): void {
@@ -228,6 +347,12 @@ export const platform = {
   loadingStop(): void {
     if (crazy) safely('CrazyGames', () => crazy!.game.loadingStop());
     if (poki) safely('Poki', () => poki!.gameLoadingFinished());
+    if (bridge) safely('Playgama', () => bridge!.platform.sendMessage('game_ready'));
+  },
+
+  /** Loading progress (0-100) for platforms that show their own loading bar (Playgama). */
+  loadingProgress(percent: number): void {
+    if (bridge?.setGameLoadingProgress) safely('Playgama', () => bridge!.setGameLoadingProgress!(percent));
   },
 
   /**
@@ -265,7 +390,8 @@ export const platform = {
    */
   get rewardedAvailable(): boolean {
     if (PORTAL === 'crazygames' && !CRAZY_REWARDED) return false;
-    if (import.meta.env.DEV && !poki && !crazy) return true;
+    if (import.meta.env.DEV && !poki && !crazy && !bridge) return true;
+    if (bridge) return online() && bridge.advertisement.isRewardedSupported;
     return online() && ((poki !== null && pokiAds) || crazy !== null);
   },
 
@@ -283,6 +409,32 @@ export const platform = {
       if (poki && pokiAds) {
         const sdk = poki;
         return await guardAd((started) => sdk.rewardedBreak({ size, onStart: started }), onAdStart, false);
+      }
+      if (bridge) {
+        const sdk = bridge;
+        // Bridge reports the ad through its state: the reward is due only on 'rewarded' (Playgama's rule), and the
+        // ad is over on 'closed' or 'failed'.
+        return await guardAd(
+          (started) =>
+            new Promise<boolean>((resolve) => {
+              let earned = false;
+              let over = false;
+              const onState = (state: string) => {
+                if (over) return;
+                if (state === 'opened') started();
+                else if (state === 'rewarded') earned = true;
+                else if (state === 'closed' || state === 'failed') {
+                  over = true;
+                  sdk.advertisement.off?.('rewarded_state_changed', onState);
+                  resolve(earned);
+                }
+              };
+              sdk.advertisement.on('rewarded_state_changed', onState);
+              sdk.advertisement.showRewarded();
+            }),
+          onAdStart,
+          false,
+        );
       }
       if (crazy) {
         const sdk = crazy;
@@ -329,8 +481,8 @@ export const platform = {
   get isMobile(): boolean {
     // Dev only: ?phone forces the phone path (layout, lighter drawing) for testing on a desktop.
     if (import.meta.env.DEV && new URLSearchParams(location.search).has('phone')) return true;
-    const type = crazy?.user?.systemInfo?.device?.type;
-    if (type) return type !== 'desktop';
+    const type = crazy?.user?.systemInfo?.device?.type ?? bridge?.device.type;
+    if (type) return type !== 'desktop' && type !== 'tv';
     return matchMedia('(pointer: coarse)').matches;
   },
 
@@ -344,13 +496,21 @@ export const platform = {
     }
   },
 
-  /** CrazyGames' mute setting, which overrides the game's own. */
+  /** The portal's own sound switch (CrazyGames' mute setting, Playgama's audio state), which overrides the game's. */
   get muted(): boolean {
+    if (bridge) return !bridgeAudio || bridgePaused;
     return crazy?.game.settings.muteAudio ?? false;
   },
 
+  /** Playgama has paused the game (an ad, or the game hidden): nothing runs or plays until it resumes. */
+  get paused(): boolean {
+    return bridgePaused;
+  },
+
+  /** The portal's sound or pause state changed. */
   onSettingsChange(listener: () => void): void {
     if (crazy) safely('CrazyGames', () => crazy!.game.addSettingsChangeListener(listener));
+    if (bridge) bridgeListeners.push(listener);
   },
 
   /** Poki's pill on phones: moves it down the game area (topPercent 0-50, then topPx). */

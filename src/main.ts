@@ -22,6 +22,7 @@ function step(pct: number, text: string): void {
     fill.style.width = `${pct}%`;
   }
   loader?.setAttribute('aria-valuenow', String(pct));
+  platform.loadingProgress(pct);
   if (status) status.textContent = text;
 }
 

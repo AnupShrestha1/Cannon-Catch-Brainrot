@@ -720,6 +720,41 @@ npm run build:poki
 Upload the `dist-poki/` folder (or a zip of its contents) as a new version in Poki for Developers, or drag the
 folder into the Poki Inspector (inspector.poki.dev) first to check the SDK event log.
 
+## Playgama
+
+`npm run build:playgama` makes the Playgama build in `dist-playgama/`, with the Playgama Bridge SDK
+(https://wiki.playgama.com/playgama/sdk/getting-started). Playgama publishes it on playgama.com and passes it on to
+its partner sites, so Bridge stands in for whichever platform the game ends up on. `npm run dev:playgama` runs it
+locally, where Bridge runs as its "mock" platform.
+
+What the build does, following Playgama's required steps:
+
+- **Bridge first.** Its script is the first in `<head>` and loads synchronously; the game waits for
+  `bridge.initialize()` (at most 6 seconds; if Bridge is blocked the game still starts, without ads or cloud save).
+- **Loading and ready.** The loading screen's progress goes to `bridge.setGameLoadingProgress`, and
+  `game_ready` is sent once the first frame is drawn and the loading screen is going.
+- **Saves through Bridge only.** The save is read once at start with `bridge.storage.get` and written back with
+  `bridge.storage.set` (at most every 5 seconds while playing, and at once when the page is hidden or closed), so
+  it follows the player wherever the platform keeps saves. The game never touches localStorage there.
+- **Sound and pause.** Bridge's audio state (`isAudioEnabled` at start, then `audio_state_changed`) mutes the game,
+  and `pause_state_changed` stops the game and its sound until the platform resumes it.
+- **Ads.** Rewarded only, and only on the player's request: the buttons show when `isRewardedSupported` is true,
+  and the reward is given only on the `rewarded` state. There are no interstitials (disabled in the config).
+- **Device.** `bridge.device.type` decides the phone or desktop layout.
+- **Config.** `playgama-bridge-config.json` sits beside `index.html` (written by `vite.config.ts`, in dev and in
+  the build), as Playgama's build check requires.
+- **Language.** English only, so `platform.language` isn't used.
+
+### Upload
+
+```bash
+npm run build:playgama
+python scripts/zip_builds.py
+```
+
+Upload `store/build/cannon-catch-brainrot-playgama-1.0.0.zip` (or the contents of `dist-playgama/`) at
+developer.playgama.com.
+
 ## Economy simulator
 
 ```bash
