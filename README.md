@@ -563,6 +563,9 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   smooth) and cut by `scripts/video/edit.py` (resampled to 30 fps from each frame's time, encoded with ffmpeg).
   `node scripts/video/rec.mjs <outDir> landscape|portrait [takes]` (set `REBIRTHS=0` for a one-floor showcase),
   then `python scripts/video/edit.py <outDir>/<device> out.mp4 '<cut list>'`.
+- Playgama covers: `store/covers/playgama/` (800×800, 1080×1920, 1920×1080), all from the in-game renders in
+  `ingame/` rather than the illustrated art, after Playgama warned that titles with raw AI graphics are rarely
+  approved. The trailer's title and end cards use the in-game cover too.
 - The trailer (`store/videos/trailer-1920x1080.mp4`, 35 s with sound, out of git like the previews) is built by
   `python scripts/video/trailer.py <outDir>/landscape out.mp4` from the same takes plus four more in rec.mjs:
   `menu`, `high` (a flight from the Storm Layer to Outer Space; record it with `REBIRTHS=5`), `merge` (four Epics

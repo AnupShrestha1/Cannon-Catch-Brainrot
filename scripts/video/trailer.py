@@ -12,7 +12,7 @@ FFMPEG = r"C:\Users\USER\Utilities\ffmpeg.exe"
 FPS = 30
 W, H = 1920, 1080
 FONT = "node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff"
-COVER = "store/covers/cover-1920x1080.png"
+COVER = "store/covers/ingame/cover-1920x1080.png"
 AUDIO = "public/audio"
 INK = (42, 22, 74)
 YELLOW = (255, 216, 74)
@@ -121,7 +121,7 @@ def main(takes, out):
                 cw, ch = int(W / z), int(H / z)
                 f = cover.crop(((W - cw) // 2, (H - ch) // 2, (W + cw) // 2, (H + ch) // 2)).resize((W, H), Image.BICUBIC)
                 if cap is not None and t > 0.4:
-                    place_caption(f, cap, t - 0.4, 150)
+                    place_caption(f, cap, t - 0.4, 960)
                 # Fade in the first card, fade out the last.
                 if n == k and k < 10:
                     f = Image.blend(Image.new("RGB", (W, H)), f, k / 10)
