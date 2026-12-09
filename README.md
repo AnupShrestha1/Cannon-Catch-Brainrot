@@ -42,7 +42,7 @@ SDK logs every call to the console there.
 | Pull a gacha machine | Stand on its ×1 or ×10 pad, press E | Stand on a pad, tap the action button |
 | Merge station, shop | Step on the cauldron's platform or the shop's rug, press E | Same, tap the action button |
 | Launch | Launch button or F (walks over from nearby, teleports from afar) | Launch button |
-| Get in the cannon / climb out | E next to the cannon, any side / Exit button or Q | Action button / Exit button |
+| Get in the cannon / climb out | E next to the cannon, any side, or LAUNCH / Exit button or Q | LAUNCH / Exit button |
 | Go between your base's floors | Walk up or down the stairs outside its side | Same |
 | Unlock 2 more slots | Unlock button over the next locked pair, or E beside it | Tap the Unlock button |
 | Rebirth | Stand on the rebirth station's gold pad, press E | Same, tap the action button |
@@ -266,7 +266,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   base points down at the next button (the action button once you're on a platform, Upgrades, Launch).
   When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) and a
   trail of gold chevrons on the ground flows from the player to the goal, with a green arrow bobbing
-  over it. From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.
+  over it until you arrive (from right behind it, it would fill a phone's screen); at the first machine the line
+  then changes to "Now tap the button to pull a brainrot!". From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.
   The coach keeps it short and visual (keys named as flat outlined labels, like [E]). No tutorial hint looks
   like a button: the coach's line and the bottom prompt are flat, dark, see-through captions with white text
   (no gold, no candy fill, no 3D edge, no bobbing), and the WASD hint is flat key outlines that light up gold in

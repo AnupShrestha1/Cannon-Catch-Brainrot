@@ -2279,7 +2279,7 @@ export class Game {
     const reopen = () => this.openBackpack(slot);
     if (!s.inventory.length) {
       const text = document.createElement('p');
-      text.textContent = 'Your backpack is empty. Pull a gacha machine in the hub to get brainrots.';
+      text.textContent = 'Your backpack is empty. Pull brainrots at the gacha machines in the hub.';
       this.hud.showModal('Backpack', [text], [{ label: 'Close' }]);
       return;
     }
@@ -2791,7 +2791,7 @@ export class Game {
       const tier = GACHA[pull.index];
       if (!tierUnlocked(this.save, tier)) return `${tier.short} · reach ${tier.unlockBest} m`;
       const n = pull.ten ? 10 : 1;
-      return `Pull ${tier.short} ×${n} · ${formatCoins(tier.cost * n)} gems`;
+      return `Pull ${tier.short} ×${n} · {gem}${formatCoins(tier.cost * n)}`;
     }
     if (this.atCannon()) return 'Get in the cannon';
     if (this.onRebirthPad()) {
@@ -2986,7 +2986,11 @@ export class Game {
     const cashPad = s.pads.findIndex((slot) => slot !== null && slot.cash >= 1);
     if (this.wantsPullHint()) {
       const p = pullPad(0, false);
-      return { text: `Follow the arrows to the machine and ${press}`, target: this.objTarget.set(p.x, 0, p.z) };
+      const there = Math.hypot(p.x - this.px, p.z - this.pz) < 2.5;
+      return {
+        text: there ? `Now ${press} to pull a brainrot!` : `Follow the arrows to the machine and ${press}`,
+        target: this.objTarget.set(p.x, 0, p.z),
+      };
     }
     // A machine just unlocked and affordable: point it out once.
     const fresh = GACHA.findIndex((t, i) => i > 0 && tierUnlocked(s, t) && s.gems >= t.cost && !this.hasHint(`tier-${t.id}`));
@@ -3941,8 +3945,9 @@ export class Game {
     if (action && goal && this.save.flightNo < 6 && !this.pullPadUnder() && Math.hypot(goal.x - this.px, goal.z - this.pz) > 2.6) {
       action = null;
     }
-    // On phones LAUNCH already takes you to the cannon and in, so the same thing doesn't get a second button.
-    this.hud.showAction(this.input.isTouch && action === 'Get in the cannon' ? null : action);
+    // LAUNCH already takes you to the cannon and in, so the same thing doesn't get a second button beside it
+    // (E still gets you in on a computer).
+    this.hud.showAction(action === 'Get in the cannon' ? null : action);
     this.updateGuide();
     this.updateCoach();
     this.updateMusic();
@@ -4115,8 +4120,9 @@ export class Game {
   private updateGuide(): void {
     const { marker, ground } = this.guide;
     const target = this.state === 'home' && !this.hud.modalOpen && !this.hud.shopOpen ? this.guideTarget : null;
-    marker.visible = !!target;
     ground.visible = false;
+    // Once the player is there, the big arrow has done its job (from right behind it, it filled a phone's screen).
+    marker.visible = !!target && Math.hypot(target.x - this.px, target.z - this.pz) >= 2.5;
     if (!target) return;
     marker.position.set(target.x, target.y + 3 + Math.abs(Math.sin(this.time * 3.2)) * 0.6, target.z);
     marker.rotation.y = this.time * 1.6;
