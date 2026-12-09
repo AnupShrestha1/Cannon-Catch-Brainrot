@@ -264,7 +264,8 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   sky or the town, says what to do, and a cartoon hand shows how. It presses and
   holds to charge, swipes to steer on flight 2, taps the parachute (or says to press Space), and at the
   base points down at the next button (the action button once you're on a platform, Upgrades, Launch).
-  When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) and a
+  When the next step is to walk somewhere, it shows the WASD keys (a dragging thumb on touch) until you've
+  walked about 2 seconds by yourself (after that they'd only flash on every later step), and a
   trail of gold chevrons on the ground flows from the player to the goal, with a green arrow bobbing
   over it until you arrive (from right behind it, it would fill a phone's screen); at the first machine the line
   then changes to "Now tap the button to pull a brainrot!". From flight 2, the apex shows the next zone's gem value and the cannon level that reaches it.

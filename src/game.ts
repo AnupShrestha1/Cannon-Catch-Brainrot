@@ -214,6 +214,8 @@ const AIM_HOLD = 0.9;
 /** Distance from the barrel's pivot to where the player sits in it. */
 const BARREL_REACH = 3;
 const WALK_SPEED = 9;
+/** Seconds of walking by themselves after which a player no longer gets the WASD (or dragging thumb) hint. */
+const WALK_HINT_UNTIL = 2;
 /** Walking up within this distance of a slot's centre collects its coins (the pedestal itself is solid): walking
  * down a plot's aisle collects both lines. */
 const COLLECT_RADIUS = 3.2;
@@ -363,6 +365,8 @@ export class Game {
   private walking = false;
   /** Walking under keyboard control this frame. */
   private stepping = false;
+  /** Seconds the player has walked by themselves (keys or stick): once they clearly can, the WASD/thumb hint stops. */
+  private selfWalked = 0;
   /** Walking forward (W or tap-to-walk), which swings the base camera round behind the player. */
   private followCam = false;
   /** When the camera was last turned by hand (a drag), so the follow camera waits a moment after. */
@@ -2590,6 +2594,7 @@ export class Game {
     let wantX = 0;
     let wantZ = 0;
     if (amount > 0.1) {
+      this.selfWalked += dt;
       // Steering by hand cancels a tap-to-walk, and the camera stays where the player put it.
       this.walking = false;
       this.arrive = null;
@@ -4110,7 +4115,9 @@ export class Game {
         else if (/^Upgrade/.test(text)) hand = { mode: 'point', el: hud.upgradesBtn };
         else if (text.startsWith('Launch')) hand = { mode: 'point', el: hud.launchBtn };
         // On open ground, clear of the banner and the dock (higher on a phone on its side, where the banner is).
-        else if (target) hand = { mode: 'walk', x: 0.3, y: innerHeight < 500 && innerWidth > innerHeight ? 0.42 : 0.62 };
+        // Only until the player has walked a couple of seconds by themselves: after that they know how, and the
+        // flashing keys on every later step were just noise (the banner and the arrows still lead the way).
+        else if (target && this.selfWalked < WALK_HINT_UNTIL) hand = { mode: 'walk', x: 0.3, y: innerHeight < 500 && innerWidth > innerHeight ? 0.42 : 0.62 };
         hud.coach(text, hand);
         return;
       }
