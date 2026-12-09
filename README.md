@@ -626,6 +626,10 @@ npm run build
 Then drag the files inside `dist/` (not the folder, and not a zip: the portal doesn't take archives) into the
 upload zone in the CrazyGames developer portal.
 
+`python scripts/zip_builds.py` zips both builds into `store/build/` (for Poki, or to keep a copy). It stores
+paths with forward slashes as the zip format requires; Windows PowerShell's `Compress-Archive` uses
+backslashes, which a server unpacking on Linux can turn into files named `assets\index.js`.
+
 ## Poki
 
 `npm run build:poki` makes the Poki build in `dist-poki/`: the same game with the Poki SDK v2 script in place of
