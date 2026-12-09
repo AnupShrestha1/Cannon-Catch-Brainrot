@@ -1,8 +1,35 @@
-// Sound effects and voices synthesised with Web Audio, so the game ships no audio files.
+// Sound effects and voices from recorded files (CC0: Kenney's sound packs and OpenGameArt, listed in
+// public/audio/CREDITS.txt), played through Web Audio so they can be layered, pitched and faded. The short
+// effects are fetched and decoded behind the loading screen; the music streams (music.ts).
 import { Music, type Mood } from './music';
 
-/** How far ahead (seconds) a booked sound is made before it plays; timers can run a little late. */
+/** How far ahead (seconds) a booked sound is started before it plays; timers can run a little late. */
 const LOOKAHEAD = 0.25;
+
+/** Every effect file in public/audio (without .mp3). */
+const SOUNDS = [
+  'step1', 'step2', 'step3', 'click', 'pluck', 'pluck2', 'glass', 'tick', 'metalclick', 'coins', 'coins2', 'knock',
+  'latch', 'softthud', 'card', 'cardslide', 'phaserup', 'powerup', 'slime', 'open', 'confirm', 'confirm2', 'error',
+  'switch', 'punch', 'cloth', 'plate', 'forcefield', 'metal', 'twotone', 'threetone', 'explosion', 'cannon',
+  'cannonbig', 'bang1', 'bang2', 'fwlaunch', 'swish1', 'swish2', 'boing', 'boing2', 'gulp', 'gulp2', 'whoop', 'v1',
+  'v2', 'v3', 'v4', 'j_rare', 'j_epic', 'j_legend', 'j_mythic', 'j_zone', 'j_rebirth', 'j_level', 'j_unlock', 'wind',
+] as const;
+type Sound = (typeof SOUNDS)[number];
+
+interface PlayOptions {
+  /** Volume (1 = as recorded, before the master level). */
+  gain?: number;
+  /** Playback speed: above 1 is higher and shorter. */
+  rate?: number;
+  delay?: number;
+  /** A low-pass filter's cutoff (Hz), for distant or muffled sounds. */
+  lowpass?: number;
+  /** Where to send it (the master by default). */
+  to?: AudioNode;
+}
+
+/** A little random variety in pitch, so repeated sounds don't sound copied. */
+const vary = (amount = 0.06) => 1 + (Math.random() * 2 - 1) * amount;
 
 export class Sfx {
   /** The audio engine sounds play through: set on the first press, so nothing plays (or queues up) before it. */
@@ -12,7 +39,8 @@ export class Sfx {
   private master!: GainNode;
   private windGain!: GainNode;
   private windFilter!: BiquadFilterNode;
-  private noise!: AudioBuffer;
+  private windOn = false;
+  private buffers = new Map<Sound, AudioBuffer>();
   private muted = false;
   private music: Music | null = null;
   private musicOn = true;
@@ -22,7 +50,9 @@ export class Sfx {
   unlock(): void {
     if (!this.built) this.prepare();
     const ctx = (this.ctx = this.built);
-    if (!ctx || ctx.state === 'running') return;
+    if (!ctx) return;
+    this.music?.unlock();
+    if (ctx.state === 'running') return;
     void ctx.resume();
     // iOS Safari also wants a sound started inside the gesture itself: one silent sample.
     const blip = ctx.createBufferSource();
@@ -32,9 +62,9 @@ export class Sfx {
   }
 
   /**
-   * Builds the audio engine ahead of time, paused (browsers allow that before a gesture). Creating it takes a
-   * quarter to half a second, so it's done behind the loading screen, not on the player's first tap, where it
-   * froze the game for that long.
+   * Builds the audio engine ahead of time, paused (browsers allow that before a gesture), and starts fetching and
+   * decoding the effects behind the loading screen. Creating the engine takes a quarter to half a second, so it's
+   * done there, not on the player's first tap.
    */
   prepare(): void {
     if (this.built) return;
@@ -58,26 +88,50 @@ export class Sfx {
     this.master.gain.value = this.muted ? 0 : 0.5;
     this.master.connect(ctx.destination);
 
-    const length = ctx.sampleRate * 2;
-    this.noise = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = this.noise.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-
-    const wind = ctx.createBufferSource();
-    wind.buffer = this.noise;
-    wind.loop = true;
+    // Wind while flying: a recorded wind loop, louder and brighter the faster the fall.
     this.windFilter = ctx.createBiquadFilter();
-    this.windFilter.type = 'bandpass';
-    this.windFilter.frequency.value = 400;
-    this.windFilter.Q.value = 0.7;
+    this.windFilter.type = 'lowpass';
+    this.windFilter.frequency.value = 800;
     this.windGain = ctx.createGain();
     this.windGain.gain.value = 0;
-    wind.connect(this.windFilter).connect(this.windGain).connect(this.master);
-    wind.start();
+    this.windFilter.connect(this.windGain).connect(this.master);
 
-    this.music = new Music(ctx, this.master, this.noise);
+    for (const name of SOUNDS) void this.load(ctx, name);
+
+    this.music = new Music(ctx, this.master);
     this.music.setEnabled(this.musicOn);
     this.music.setMood(this.mood);
+  }
+
+  private async load(ctx: AudioContext, name: Sound): Promise<void> {
+    try {
+      const res = await fetch(new URL(`audio/${name}.mp3`, document.baseURI).href);
+      if (!res.ok) return;
+      const data = await res.arrayBuffer();
+      // Older Safari only has the callback form.
+      const buffer = await new Promise<AudioBuffer>((resolve, reject) => {
+        const p = ctx.decodeAudioData(data, resolve, reject);
+        if (p) p.then(resolve, reject);
+      });
+      this.buffers.set(name, buffer);
+      if (name === 'wind') this.startWind(ctx, buffer);
+    } catch (err) {
+      // A missing or undecodable sound is silent; the game goes on.
+      console.warn(`Sound ${name} failed to load`, err);
+    }
+  }
+
+  private startWind(ctx: AudioContext, buffer: AudioBuffer): void {
+    if (this.windOn) return;
+    this.windOn = true;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    // MP3 pads the start and end with a few milliseconds of silence: loop inside them so there's no gap.
+    src.loopStart = 0.06;
+    src.loopEnd = Math.max(0.2, buffer.duration - 0.06);
+    src.connect(this.windFilter);
+    src.start(0, 0.06);
   }
 
   /** Background music on or off (the master mute silences it too). */
@@ -98,9 +152,8 @@ export class Sfx {
   }
 
   /**
-   * A brainrot's voice: a sung babble built from the syllables of its name, like the gibberish voices in
-   * cosy games. Each name gets its own pitch, rhythm and vowel colours, and rarer brainrots sing lower and
-   * longer with a little echo. Generated here, so there's no robotic text-to-speech and no audio files.
+   * A brainrot's voice: a silly babble of recorded vocal blips, one per syllable of its name, sung up and down.
+   * Each name gets its own pitch and rhythm, and rarer brainrots sing lower and slower with a little echo.
    */
   chant(name: string, rarity = 0): void {
     const ctx = this.ctx;
@@ -113,10 +166,10 @@ export class Sfx {
       return seed / 4294967296;
     };
     const syllables = name.toLowerCase().match(/[^aeiou\s]*[aeiou]+/g)?.slice(0, 8) ?? ['ba'];
-    const base = 190 + rnd() * 140 - rarity * 14;
-    const beat = 0.11 + rnd() * 0.04 + rarity * 0.008;
+    const base = 1.05 + rnd() * 0.35 - rarity * 0.07;
+    const beat = 0.12 + rnd() * 0.04 + rarity * 0.01;
     const out = ctx.createGain();
-    out.gain.value = 0.5;
+    out.gain.value = 0.9;
     // Rarer voices get a short echo, for a bit of grandeur.
     if (rarity >= 3) {
       const delay = ctx.createDelay();
@@ -127,359 +180,238 @@ export class Sfx {
       fb.connect(this.master);
     }
     out.connect(this.master);
-    const t0 = ctx.currentTime + 0.02;
+    const blips: Record<string, Sound> = { a: 'v1', e: 'v4', i: 'v4', o: 'v2', u: 'v3' };
     syllables.forEach((syl, i) => {
       const vowel = syl.match(/[aeiou]/)?.[0] ?? 'a';
       // A sing-song contour: up through the name, a lift on the stressed syllable, down at the end.
       const last = i === syllables.length - 1;
       const step = [0, 3, 5, 3, 7, 5, 3, 0][i % 8] + (i === 1 ? 2 : 0) - (last ? 4 : 0);
-      const f = base * Math.pow(2, step / 12) * (0.97 + rnd() * 0.06);
-      const t = t0 + i * beat;
-      this.syllable(out, vowel, f, t, last ? beat * 2.2 : beat * 0.92);
+      const rate = Math.max(0.5, base * Math.pow(2, step / 12) * (0.97 + rnd() * 0.06));
+      this.play(blips[vowel] ?? 'v1', { rate, gain: 0.8, delay: 0.02 + i * beat, to: out });
     });
   }
 
-  /** One sung syllable: a buzzy source through two vowel formants, with a soft attack and a little vibrato. */
-  private syllable(out: AudioNode, vowel: string, f: number, t: number, dur: number): void {
-    const ctx = this.ctx!;
-    const formants: Record<string, [number, number]> = {
-      a: [800, 1200],
-      e: [500, 1900],
-      i: [320, 2400],
-      o: [500, 900],
-      u: [350, 700],
-    };
-    const [f1, f2] = formants[vowel] ?? formants.a;
-    const src = ctx.createOscillator();
-    src.type = 'sawtooth';
-    src.frequency.setValueAtTime(f * 0.94, t);
-    src.frequency.exponentialRampToValueAtTime(f, t + 0.04);
-    const vib = ctx.createOscillator();
-    vib.frequency.value = 6;
-    const vibAmt = ctx.createGain();
-    vibAmt.gain.value = f * 0.012;
-    vib.connect(vibAmt).connect(src.frequency);
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(0.35, t + 0.025);
-    env.gain.setValueAtTime(0.35, t + dur * 0.6);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    for (const [freq, q, g] of [
-      [f1, 6, 1],
-      [f2, 9, 0.6],
-    ] as const) {
-      const band = ctx.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.value = freq;
-      band.Q.value = q;
-      const gain = ctx.createGain();
-      gain.gain.value = g;
-      src.connect(band).connect(gain).connect(env);
-    }
-    env.connect(out);
-    src.start(t);
-    vib.start(t);
-    src.stop(t + dur + 0.05);
-    vib.stop(t + dur + 0.05);
-  }
-
-  /** A soft footstep: a short, low, filtered scuff. Kept very quiet. */
+  /** A soft footstep. Kept very quiet. */
   step(): void {
-    this.noiseBurst(0.07, 'lowpass', 700 + Math.random() * 300, 0.07);
-    this.tone('sine', 110 + Math.random() * 20, 70, 0.06, 0.04);
+    this.play((['step1', 'step2', 'step3'] as const)[Math.floor(Math.random() * 3)], { gain: 0.35, rate: vary(0.08) });
   }
 
   /** A UI click. */
   click(): void {
-    this.tone('triangle', 1400, 900, 0.05, 0.08);
+    this.play('click', { gain: 0.6, rate: vary(0.04) });
   }
 
   /** A gacha capsule popping open. */
   capsule(): void {
-    this.tone('sine', 300, 900, 0.12, 0.25);
-    this.noiseBurst(0.12, 'highpass', 2500, 0.2);
-    this.tone('triangle', 1200, 1800, 0.15, 0.12, 0.08);
+    this.play('pluck', { gain: 0.8, rate: 1.1 });
+    this.play('glass', { gain: 0.35, rate: 1.3, delay: 0.06 });
   }
 
   /** The machine's crank turning while a pull spins up: a soft ratchet. */
   crank(seconds: number): void {
-    for (let t = 0; t < seconds; t += 0.11) this.tone('square', 260 + Math.random() * 40, 200, 0.03, 0.025, t);
+    for (let t = 0; t < seconds; t += 0.11) this.play('metalclick', { gain: 0.25, rate: vary(0.1) * 1.2, delay: t });
   }
 
   /**
-   * A gacha machine spinning: a coin clunks in, the crank ratchets faster and faster then slows (a prize
-   * wheel's clicks), capsules rattle and tumble inside over a rising whirr, and a ka-chunk drops the capsule
-   * at the end. A big prize (Epic or better) adds a rising shimmer to tease it. `vol` scales it for someone
-   * else's machine across town.
+   * A gacha machine spinning: a coin clunks in, the crank ratchets faster and faster then slows (a prize wheel's
+   * clicks), capsules knock about inside, and a ka-chunk drops the capsule at the end. A big prize (Epic or better)
+   * adds a rising shimmer to tease it. `vol` scales it for someone else's machine across town.
    */
   gachaSpin(seconds: number, ten = false, big = false, vol = 1): void {
     if (!this.ctx || vol <= 0.02) return;
-    // The coin going in.
-    this.tone('triangle', 1900, 1500, 0.08, 0.14 * vol);
-    this.tone('triangle', 2400, 2000, 0.1, 0.1 * vol, 0.06);
-    this.noiseBurst(0.06, 'bandpass', 3200, 0.12 * vol, undefined, 0.02);
+    const far = vol < 0.9 ? 1800 + vol * 6000 : undefined;
+    this.play('coins', { gain: 0.6 * vol, lowpass: far });
     // Ratchet clicks: gaps shrink to the middle of the spin, then stretch out again as it slows.
-    let t = 0.14;
+    let t = 0.18;
     while (t < seconds) {
       const u = t / seconds;
-      const gap = 0.035 + 0.13 * Math.pow(Math.abs(u - 0.45) * 1.8, 1.6);
-      this.tone('square', 1100 + Math.random() * 300, 700, 0.025, 0.05 * vol, t);
-      this.noiseBurst(0.02, 'highpass', 4000, 0.05 * vol, undefined, t);
+      const gap = 0.045 + 0.13 * Math.pow(Math.abs(u - 0.45) * 1.8, 1.6);
+      this.play('tick', { gain: 0.35 * vol, rate: vary(0.1), delay: t, lowpass: far });
       t += gap;
     }
-    // Capsules tumbling inside: knocks at random pitches.
-    const knocks = ten ? 22 : 12;
-    for (let i = 0; i < knocks; i++) {
-      const at = 0.2 + Math.random() * (seconds - 0.4);
-      this.tone('sine', 300 + Math.random() * 500, 180, 0.07, 0.07 * vol, at);
-    }
-    // The motor's whirr rising and falling with the crank.
-    this.tone('sawtooth', 70, 160, seconds * 0.55, 0.035 * vol, 0.1);
-    this.tone('sawtooth', 160, 80, seconds * 0.45, 0.03 * vol, 0.1 + seconds * 0.55);
+    // Capsules knocking about inside.
+    const knocks = ten ? 14 : 8;
+    for (let i = 0; i < knocks; i++)
+      this.play('knock', { gain: 0.25 * vol, rate: 1.2 + Math.random() * 0.6, delay: 0.2 + Math.random() * (seconds - 0.4), lowpass: far });
     // Ka-chunk: the capsule drops out.
-    this.tone('sine', 180, 60, 0.18, 0.35 * vol, seconds);
-    this.noiseBurst(0.12, 'lowpass', 1200, 0.25 * vol, 300, seconds);
-    this.tone('triangle', 600, 900, 0.08, 0.1 * vol, seconds + 0.12);
-    if (big) {
-      // A rising shimmer: something good is coming.
-      for (let i = 0; i < 6; i++) {
-        const f = 880 * Math.pow(2, i / 4);
-        this.tone('sine', f, f * 1.02, 0.25, 0.05 * vol, seconds * 0.5 + i * (seconds * 0.08));
-      }
-    }
+    this.play('latch', { gain: 0.7 * vol, delay: seconds, lowpass: far });
+    this.play('softthud', { gain: 0.5 * vol, delay: seconds + 0.02, lowpass: far });
+    if (big) this.play('phaserup', { gain: 0.35 * vol, delay: seconds * 0.5, lowpass: far });
   }
 
   /** A card flipping over. */
   flip(): void {
-    this.noiseBurst(0.12, 'bandpass', 1800, 0.18, 3500);
+    this.play('card', { gain: 0.7, rate: vary(0.05) });
   }
 
-  /**
-   * A fanfare for a big reveal, grander the rarer: Rare a bright chime, Epic a rising arpeggio, Legendary
-   * a full chord with a shimmer, Mythic all of that plus a deep boom and a longer tail.
-   */
+  /** A fanfare for a big reveal, grander the rarer: Rare a light jingle up to Mythic's big hit with a boom. */
   fanfare(rarity: number): void {
     if (rarity < 2) return;
-    const root = 523;
-    const notes = rarity >= 4 ? [0, 4, 7, 12, 16, 19, 24] : rarity === 3 ? [0, 4, 7, 12] : [0, 7, 12];
-    notes.forEach((n, i) => {
-      const f = root * Math.pow(2, n / 12);
-      this.tone('triangle', f, f, 0.5 + (rarity - 2) * 0.25, 0.16, i * 0.07);
-      if (rarity >= 4) this.tone('sine', f * 2, f * 2, 0.7, 0.07, i * 0.07 + 0.03);
-    });
-    if (rarity >= 4) {
-      // The held chord.
-      for (const n of [0, 4, 7, 12]) this.tone('sawtooth', root * Math.pow(2, n / 12) / 2, root * Math.pow(2, n / 12) / 2, 1.4, 0.05, 0.5);
-      this.sparkle();
-    }
-    if (rarity >= 5) {
-      this.tone('sine', 90, 40, 1.2, 0.8);
-      this.noiseBurst(1.2, 'lowpass', 900, 0.4, 80);
-      for (const n of [0, 7, 12, 19]) this.tone('triangle', root * 2 * Math.pow(2, n / 12), root * 2 * Math.pow(2, n / 12), 1.6, 0.06, 0.9);
-    }
+    const jingle: Sound = rarity >= 5 ? 'j_mythic' : rarity === 4 ? 'j_legend' : rarity === 3 ? 'j_epic' : 'j_rare';
+    this.play(jingle, { gain: 0.8 });
+    if (rarity >= 4) this.sparkle();
+    if (rarity >= 5) this.play('explosion', { gain: 0.6 });
   }
 
   /** The suspense before a Legendary or Mythic card turns: a rising whoosh. */
   suspense(): void {
-    this.noiseBurst(0.9, 'bandpass', 400, 0.25, 3000);
-    this.tone('sine', 200, 800, 0.9, 0.12);
+    this.play('phaserup', { gain: 0.45, rate: 0.8 });
+    this.play('wind', { gain: 0.3, rate: 1.4, lowpass: 3000 });
   }
 
   /** Buying an upgrade: a cash-register ka-ching. */
   buy(): void {
-    this.noiseBurst(0.05, 'highpass', 4000, 0.2);
-    this.tone('square', 1568, 1568, 0.08, 0.07, 0.04);
-    this.tone('square', 2093, 2093, 0.25, 0.07, 0.11);
+    this.play('coins2', { gain: 0.7 });
   }
 
-  /** A brainrot levelling up: a quick climbing scale. */
+  /** A brainrot levelling up: a quick climbing jingle. */
   levelUp(): void {
-    [0, 4, 7, 12].forEach((n, i) => this.tone('triangle', 660 * Math.pow(2, n / 12), 660 * Math.pow(2, n / 12), 0.14, 0.18, i * 0.06));
+    this.play('powerup', { gain: 0.5 });
   }
 
   /** The merge cauldron bubbling up. */
   brew(): void {
-    for (let i = 0; i < 6; i++) this.tone('sine', 180 + Math.random() * 220, 400 + Math.random() * 300, 0.12, 0.12, i * 0.09);
+    this.play('slime', { gain: 0.6 });
   }
 
-  /** Entering a new zone: a soaring two-note call. */
+  /** Entering a new zone: a bright little sting. */
   zone(): void {
-    this.tone('triangle', 784, 784, 0.3, 0.2);
-    this.tone('triangle', 1175, 1175, 0.6, 0.2, 0.18);
+    this.play('j_zone', { gain: 0.7 });
   }
 
   /** A whoosh as a panel opens. */
   open(): void {
-    this.noiseBurst(0.15, 'bandpass', 900, 0.1, 2200);
+    this.play('open', { gain: 0.35 });
   }
 
   coin(): void {
-    this.tone('square', 990, 990, 0.06, 0.08);
-    this.tone('square', 1320, 1320, 0.12, 0.08, 0.06);
+    this.play('glass', { gain: 0.45, rate: 1.4 * vary(0.05) });
   }
 
   wind(level: number): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.windGain.gain.setTargetAtTime(level * 0.3, t, 0.1);
-    this.windFilter.frequency.setTargetAtTime(300 + level * 1400, t, 0.1);
+    this.windGain.gain.setTargetAtTime(level * 0.9, t, 0.1);
+    this.windFilter.frequency.setTargetAtTime(500 + level * 5000, t, 0.1);
   }
 
-  /**
-   * The cannon firing, in layers: a sharp crack, a deep chest-thumping body, a roaring blast that sweeps down,
-   * the whoosh of the player leaving, a metallic ring from the barrel, and an echo off the hills.
-   */
+  /** The cannon firing: a big recorded blast, a tight crack on top, and a whoosh as the player leaves. */
   boom(power: number): void {
     const p = Math.min(1.6, power);
-    this.noiseBurst(0.07, 'highpass', 2800, 0.55 * p);
-    this.tone('sine', 170, 36, 0.75, 1.0 * p);
-    this.tone('triangle', 95, 30, 0.95, 0.45 * p);
-    this.tone('sawtooth', 240, 60, 0.18, 0.18 * p);
-    this.noiseBurst(1.3, 'lowpass', 2400, 0.85 * p, 80);
-    this.noiseBurst(0.7, 'bandpass', 600, 0.22 * p, 3200, 0.05);
-    this.tone('triangle', 640, 590, 1.2, 0.05 * p, 0.03);
-    this.tone('sine', 960, 930, 0.9, 0.035 * p, 0.03);
-    // The echo.
-    this.noiseBurst(0.9, 'lowpass', 700, 0.22 * p, 90, 0.32);
-    this.tone('sine', 110, 40, 0.6, 0.18 * p, 0.32);
+    this.play('cannonbig', { gain: 0.9 * p });
+    this.play('cannon', { gain: 0.6 * p });
+    this.play('swish2', { gain: 0.5, rate: 0.7, delay: 0.08 });
   }
 
   pop(rarity: number, delay = 0): void {
-    const f = 520 * Math.pow(1.18, rarity);
-    this.tone('triangle', f, f * 1.5, 0.12, 0.35, delay);
-    if (rarity >= 2) this.tone('sine', f * 2, f * 2.5, 0.3, 0.2, delay + 0.08);
+    this.play('pluck2', { gain: 0.7, rate: Math.pow(1.09, rarity), delay });
+    if (rarity >= 2) this.play('glass', { gain: 0.3, rate: 1.2 + rarity * 0.08, delay: delay + 0.08 });
   }
 
   full(): void {
-    this.tone('square', 180, 150, 0.08, 0.06);
+    this.play('error', { gain: 0.45 });
   }
 
   swap(): void {
-    this.tone('square', 320, 220, 0.1, 0.08);
+    this.play('switch', { gain: 0.5 });
   }
 
   hit(): void {
-    this.noiseBurst(0.18, 'bandpass', 1400, 0.5);
-    this.tone('sawtooth', 280, 90, 0.22, 0.18);
+    this.play('punch', { gain: 0.7 });
   }
 
   chute(): void {
-    this.noiseBurst(0.35, 'highpass', 700, 0.4);
-    this.tone('sine', 200, 340, 0.15, 0.2);
+    this.play('cloth', { gain: 0.9 });
+    this.play('swish1', { gain: 0.5, rate: 0.8 });
   }
 
   thud(power: number): void {
-    this.tone('sine', 95, 30, 0.35, 0.9 * power);
-    this.noiseBurst(0.3, 'lowpass', 500, 0.6 * power);
+    this.play('softthud', { gain: Math.min(1, power) });
   }
 
   ding(): void {
-    this.tone('triangle', 880, 880, 0.15, 0.25);
-    this.tone('triangle', 1320, 1320, 0.35, 0.25, 0.1);
+    this.play('confirm', { gain: 0.55 });
   }
 
   sparkle(): void {
-    this.tone('triangle', 1046, 1568, 0.25, 0.2);
-    this.tone('triangle', 1568, 2093, 0.3, 0.15, 0.08);
+    this.play('threetone', { gain: 0.3, rate: 1.2 });
   }
 
   /** A plastic capsule bouncing on the floor; strength 0 to 1. */
   bounce(strength: number): void {
-    this.tone('sine', 520 + strength * 260, 300, 0.07, 0.05 + strength * 0.12);
-    this.noiseBurst(0.04, 'highpass', 2200, 0.04 + strength * 0.06);
+    this.play('plate', { gain: 0.15 + strength * 0.4, rate: 1.1 + strength * 0.3 });
   }
 
-  /** A shield blocking a hit: a bright glassy ping and a soft whoosh. */
+  /** A shield blocking a hit. */
   shieldBlock(): void {
-    this.tone('sine', 1500, 2200, 0.25, 0.2);
-    this.tone('triangle', 900, 1300, 0.3, 0.12, 0.03);
-    this.noiseBurst(0.2, 'highpass', 2500, 0.15);
+    this.play('forcefield', { gain: 0.6 });
   }
 
   /** A hop at the base: a short springy boing. */
   hop(): void {
-    this.tone('sine', 300, 620, 0.12, 0.12);
+    this.play('boing', { gain: 0.35, rate: vary(0.05) });
   }
 
-  /** Rebirth: a bright rising chord over a deep boom, with a shimmer. */
+  /** Rebirth: a bright sting over a deep boom. */
   rebirth(): void {
-    this.tone('sine', 110, 40, 1.1, 0.7);
-    this.noiseBurst(0.9, 'lowpass', 900, 0.35, 120);
-    [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => {
-      const f = 392 * Math.pow(2, n / 12);
-      this.tone('triangle', f, f, 1.1, 0.13, 0.08 + i * 0.07);
-      this.tone('sine', f * 2, f * 2, 1.3, 0.05, 0.12 + i * 0.07);
-    });
+    this.play('explosion', { gain: 0.6 });
+    this.play('j_rebirth', { gain: 0.8, delay: 0.1 });
     this.sparkle();
   }
 
-  /** A firework rocket going up: a rising whistle. Level 0 to 1. */
+  /** A firework rocket going up. Level 0 to 1. */
   fireworkLaunch(level: number): void {
     if (level < 0.03) return;
-    this.tone('sine', 700, 2100, 0.9, 0.06 * level);
-    this.noiseBurst(0.3, 'highpass', 3000, 0.05 * level);
+    this.play('fwlaunch', { gain: 0.25 * level, rate: 1.4 });
   }
 
-  /** A firework bursting: a bang, then a crackle. Level 0 to 1. */
+  /** A firework bursting. Level 0 to 1. */
   fireworkBang(level: number): void {
     if (level < 0.03) return;
-    this.noiseBurst(0.5, 'lowpass', 1500, 0.55 * level, 150);
-    this.tone('sine', 90, 40, 0.4, 0.4 * level);
-    for (let i = 0; i < 6; i++) this.tone('square', 2400 + Math.random() * 1600, 1800, 0.03, 0.04 * level, 0.25 + Math.random() * 0.5);
+    this.play(Math.random() < 0.5 ? 'bang1' : 'bang2', { gain: 0.6 * level, rate: vary(0.08), lowpass: 1500 + level * 8000 });
   }
 
-  /** Teleporting: a quick rising zip and a soft pop. */
+  /** Teleporting: a quick rising zip. */
   teleport(): void {
-    this.tone('sine', 300, 1800, 0.18, 0.18);
-    this.noiseBurst(0.18, 'bandpass', 900, 0.15, 4000);
-    this.tone('triangle', 900, 1400, 0.1, 0.15, 0.16);
+    this.play('phaserup', { gain: 0.45, rate: 1.3 });
   }
 
   /** Diving into the cannon: a whoop as the player leaps. */
   whoop(): void {
-    this.tone('triangle', 420, 900, 0.22, 0.16);
-    this.tone('triangle', 900, 620, 0.18, 0.12, 0.2);
+    this.play('whoop', { gain: 0.6 });
   }
 
   /** The cannon swallowing the player: a rubbery gulp and a hollow boing. */
   gulp(): void {
-    this.tone('sine', 260, 90, 0.18, 0.4);
-    this.tone('sine', 140, 420, 0.35, 0.22, 0.16);
-    this.tone('sine', 420, 300, 0.3, 0.12, 0.45);
+    this.play('gulp', { gain: 0.7 });
+    this.play('boing2', { gain: 0.4, delay: 0.18, rate: 0.8 });
   }
 
   /** The helmet landing on the player's head. */
   clonk(): void {
-    this.tone('square', 900, 700, 0.06, 0.08);
-    this.tone('triangle', 1400, 1300, 0.18, 0.12, 0.02);
+    this.play('metal', { gain: 0.6 });
   }
 
   /** The parachute alarm: a short, urgent beep. */
   alarm(): void {
-    this.tone('square', 1046, 1046, 0.07, 0.09);
-    this.tone('square', 1318, 1318, 0.07, 0.09, 0.09);
+    this.play('twotone', { gain: 0.45 });
   }
 
-  /** A machine unlocking: a chain rattle, a click, and a bright chord. */
+  /** A machine unlocking: a latch clicks and a bright jingle. */
   unlockChime(): void {
-    for (let i = 0; i < 4; i++) this.noiseBurst(0.05, 'highpass', 3000 + i * 400, 0.12);
-    this.tone('square', 1800, 1200, 0.05, 0.1, 0.25);
-    [0, 4, 7, 12].forEach((n, i) => this.tone('triangle', 784 * Math.pow(2, n / 12), 784 * Math.pow(2, n / 12), 0.5, 0.16, 0.35 + i * 0.05));
+    this.play('latch', { gain: 0.6 });
+    this.play('j_unlock', { gain: 0.7, delay: 0.25 });
   }
 
-  /** Someone else's cannon shot, quieter with distance (0 to 1). */
+  /** Someone else's cannon shot, quieter and duller with distance (0 to 1). */
   distantBoom(level: number): void {
     if (level < 0.03) return;
-    this.noiseBurst(0.06, 'highpass', 2000, 0.15 * level);
-    this.noiseBurst(0.9, 'lowpass', 800, 0.5 * level, 90);
-    this.tone('sine', 120, 35, 0.6, 0.5 * level);
-    this.noiseBurst(0.7, 'lowpass', 500, 0.15 * level, 80, 0.3);
+    this.play('cannon', { gain: 0.7 * level, rate: 0.9, lowpass: 400 + level * 2500 });
   }
 
   /**
-   * Sounds due later than LOOKAHEAD seconds are made shortly before they play, a few at a time, instead of all
-   * at once: a 2-second gacha ratchet is about 80 little sounds (200+ audio nodes), which took ~25 ms of a
-   * phone's frame on the tap, and every one of them sat in the audio graph until it played.
+   * Sounds due later than LOOKAHEAD seconds are started shortly before they play, a few at a time, instead of all
+   * at once: a 2-second gacha ratchet is a few dozen sounds, which would all sit in the audio graph until they played.
    */
   private booked: { at: number; play: (delay: number) => void }[] = [];
   private bookTimer = 0;
@@ -506,46 +438,31 @@ export class Sfx {
     }
   }
 
-  private tone(type: OscillatorType, f0: number, f1: number, dur: number, gain: number, delay = 0): void {
+  /** Plays one recorded sound (silently skipped until it has loaded). */
+  private play(name: Sound, o: PlayOptions = {}): void {
     const ctx = this.ctx;
     if (!ctx) return;
+    const delay = o.delay ?? 0;
     if (delay > LOOKAHEAD) {
-      this.book(delay, (d) => this.tone(type, f0, f1, dur, gain, d));
+      this.book(delay, (d) => this.play(name, { ...o, delay: d }));
       return;
     }
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(f0, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.01);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(env).connect(this.master);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
-  }
-
-  private noiseBurst(dur: number, type: BiquadFilterType, freq: number, gain: number, freqEnd?: number, delay = 0): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    if (delay > LOOKAHEAD) {
-      this.book(delay, (d) => this.noiseBurst(dur, type, freq, gain, freqEnd, d));
-      return;
-    }
+    const buffer = this.buffers.get(name);
+    if (!buffer) return;
     const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
-    src.buffer = this.noise;
-    const filter = ctx.createBiquadFilter();
-    filter.type = type;
-    filter.frequency.setValueAtTime(freq, t);
-    if (freqEnd) filter.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(Math.max(0.0002, gain), t);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(env).connect(this.master);
-    src.start(t, Math.random());
-    src.stop(t + dur + 0.05);
+    src.buffer = buffer;
+    src.playbackRate.value = o.rate ?? 1;
+    const gain = ctx.createGain();
+    gain.gain.value = o.gain ?? 1;
+    let node: AudioNode = src;
+    if (o.lowpass) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = o.lowpass;
+      node = node.connect(filter);
+    }
+    node.connect(gain).connect(o.to ?? this.master);
+    src.start(t);
   }
 }

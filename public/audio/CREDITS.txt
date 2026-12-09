@@ -1,0 +1,21 @@
+Sounds and music in Cannon Catch Brainrot
+
+Every audio file in this folder is released under CC0 1.0 (public domain dedication,
+https://creativecommons.org/publicdomain/zero/1.0/). Credit isn't required; it's given here with thanks.
+Files were trimmed in level and converted to MP3.
+
+Sound effects
+  Kenney (kenney.nl): Casino Audio, Digital Audio, Impact Sounds, Interface Sounds, Music Jingles,
+    RPG Audio, Sci-fi Sounds, UI Audio
+  Thimras (OpenGameArt): Cannon fire                        -> cannonbig
+  rubberduck (OpenGameArt): 25 CC0 bang / firework SFX     -> cannon, bang1, bang2
+  artisticdude (OpenGameArt): Swishes Sound Pack           -> swish1, swish2
+  SketchMan3 (OpenGameArt): wind whoosh loop               -> wind
+  EZduzziteh (OpenGameArt): Boings, Silly Sound Effects    -> boing, boing2, gulp, gulp2, whoop, v1-v4
+
+Music
+  music-menu   Children's March Theme - CleytonKauffman (OpenGameArt)
+  music-base   Loop Town - Fupi (OpenGameArt)
+  music-sky    Summers - symphony (OpenGameArt)
+  music-storm  Baby Steps: Adventure - iamoneabe (OpenGameArt)
+  music-space  Qubiliu - cinameng (OpenGameArt)

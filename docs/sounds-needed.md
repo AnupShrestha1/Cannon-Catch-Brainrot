@@ -1,9 +1,10 @@
 # Sounds to provide
 
-Every sound in the game today is synthesised in code (`src/audio.ts`), so the game ships no audio files.
-These are the sounds where a recorded or produced file would clearly beat what code can make. Drop the
-files in `public/audio/` with these names (OGG or MP3, 44.1 kHz, as short as possible) and they can be
-wired in to replace the synthesised versions.
+The game now plays recorded CC0 files from `public/audio/` (sources in `public/audio/CREDITS.txt`); nothing is
+synthesised any more. The list below is what a custom-made file could still improve on (above all real voice
+lines for the brainrots, which are a babble of borrowed blips today). Replace a file in `public/audio/` with
+one of the same name (MP3, 44.1 kHz, as short as possible) and the game picks it up; new names need adding to
+`SOUNDS` in `src/audio.ts`.
 
 ## Music (the biggest gap)
 

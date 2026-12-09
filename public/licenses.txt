@@ -219,3 +219,8 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+
+================================================================
+Sounds and music
+================================================================
+All audio is CC0 1.0 (public domain). Sources and authors: audio/CREDITS.txt

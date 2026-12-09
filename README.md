@@ -9,7 +9,7 @@ It covers Low Sky, Cloud Kingdom and the Storm Layer with 10 characters, and add
 submissions (they ask whether it's released elsewhere). `.github/workflows/deploy.yml` still builds and publishes it,
 but only when run by hand; to bring it back, set Settings > Pages > Source: GitHub Actions and run that workflow.
 
-Still to come: final art and recorded voice lines (music is generated for now). Those need assets from outside this repo.
+Still to come: final art and recorded voice lines. Sound and music are recorded CC0 files (public/audio, credits in public/audio/CREDITS.txt).
 
 Design doc: https://claude.ai/artifact/EMeouczHhzvifYLtwFvrqL (it still describes catching brainrots in
 the sky; this build replaces that with gems and a gacha machine).
@@ -464,14 +464,12 @@ flight that way. The setting saves with your progress; phones and tablets don't 
   next zone in the zone's colour, and how far that zone is. Fixed-width digits, so it doesn't shimmer.
 - **Climbing**: anyone's base can be climbed, not just your own; their brainrots upstairs can be viewed and
   liked from their deck.
-- **Background music**, generated live like the sound effects (src/music.ts): a title theme on the main menu
-  (anthem chords in B flat, a soft brassy hook in thirds, a half-time stomp-and-clap beat; it starts on the first
-  click or key anywhere, the menu included), a bouncy toy-box track at the
-  base, an airy faster one in the Low Sky and Cloud Kingdom, a darker driving minor-key one in the Storm
-  Layer, and a slow floating one with bells from the Edge of Space up. Tracks change on a bar line: the old one keeps
-  playing as it fades out over 3 seconds while the new one fades in. The flight's track holds through the
-  fall and hands over to the base track once you land. The lead tune rests every other pass so it doesn't wear thin. The Music button (top
-  right) turns it off and is saved; Sound off silences it too.
+- **Background music**: five recorded CC0 tracks in public/audio (src/music.ts), one per mood: Children's March
+  Theme on the main menu, Loop Town at the base, Summers in the Low Sky and Cloud Kingdom, Baby Steps: Adventure in
+  the Storm Layer and Qubiliu from the Edge of Space up. They stream through one audio element (only the playing
+  track is fetched; iOS keeps letting it play once a press has started it). Changing track fades the old one out
+  and the new one in, and each track resumes where it was left. The flight's track holds through the fall and
+  hands over to the base track once you land. The Music button turns it off and is saved; Sound off silences it too.
 - Offline earnings: brainrots keep earning while you're away, at 20% of their rate (the slots also fill up while
   you're away, up to 10 minutes of income each), stored for up to 2 hours plus
   an hour per rebirth (Rebirth Lv 1: 3 h, Lv 2: 4 h...). The limit shows in the Upgrades panel, the
@@ -510,14 +508,18 @@ flight that way. The setting saves with your progress; phones and tablets don't 
   the column starts right of Poki's pill. New players never see it: they land straight in the tutorial, standing in
   front of the cannon. Offline earnings and the daily reward open after PLAY, the HUD and events wait behind the menu, and the
   portal's gameplay start fires on PLAY.
-- **Voices**: when a Rare or better is revealed, it sings its name in a generated babble (like the
+- **Voices**: when a Rare or better is revealed, it sings its name in a babble of recorded vocal blips (like the
   gibberish voices in cosy games), built from the syllables of its name with its own pitch and rhythm;
   rarer ones sing lower and longer with an echo. Brainrots no longer call out from the base while idle.
-- **Sounds**, all synthesised: soft footsteps at the base, capsule pop, card flips, fanfares by rarity,
-  suspense whoosh, cash register on upgrades, level-up scale, bubbling merge, new-zone call, panel
-  whoosh, coins, gems, launch boom (a layered crack, deep thump, roaring blast, whoosh, a ring from the barrel and an echo), wind, parachute, hits and landings; and now a teleport zip, the dive's
-  whoop, the cannon's gulp, the helmet's clonk, the parachute alarm's beeps, a machine-unlock chime, a
-  ratchet while a machine spins, and other players' cannon shots, quieter with distance.
+- **Sounds**, recorded CC0 files (Kenney's sound packs and OpenGameArt; public/audio/CREDITS.txt), fetched and
+  decoded behind the loading screen and played through Web Audio, so they layer, vary a little in pitch and muffle
+  with distance: footsteps, capsule pop, card flips, jingles by rarity, suspense rise, coins on upgrades,
+  level-up, bubbling merge, new-zone sting, panel whoosh, the launch (a cannon blast, a crack and a whoosh), a wind
+  loop that swells with speed, parachute, hits and landings, teleport, the dive's whoop, the cannon's gulp, the
+  helmet's clonk, the parachute alarm, a machine-unlock jingle, a ratchet while a machine spins, fireworks, and
+  other players' cannon shots, quieter and duller with distance. Voices are babbles of short vocal blips, one per
+  syllable of the brainrot's name, sung up and down. Effects are levelled to the same peak when converted.
+  (Playgama requires recorded audio files; synthesised sound isn't accepted.)
 - **Animation** follows the classic principles where it can: anticipation (the dive's crouch, a machine's
   squat, the lever yanked down, the padlock shaking before it bursts), squash and stretch (pop-ins, the
   dive, the cannon's charge, kick and gulp, the cauldron), slow in and out (springs and eased spins),
@@ -844,7 +846,7 @@ All first-pass numbers live in `src/config.ts`.
 | `src/hud.ts` | HTML overlay: wallet and gems, altitude, run gems, meters, dock, shop, modals, level-up buttons, tuning panel |
 | `src/icons.ts` | Brainrot portraits for cards, rendered from the 3D models |
 | `src/input.ts` | Mouse, keyboard and touch input |
-| `src/audio.ts` | Synthesised placeholder sounds |
+| `src/audio.ts` | Sound effects and voices from the recorded files in public/audio |
 | `src/store.ts` | Local save: coins, gems, slots, backpack, upgrades, rebirths, flights, hints, settings |
 | `scripts/sim.ts` | The economy simulator |
 
