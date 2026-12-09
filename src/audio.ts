@@ -49,6 +49,11 @@ export class Sfx {
       return;
     }
     this.built = ctx;
+    // No sound from a hidden page (another tab, the app in the background): the context sleeps until it's back.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void ctx.suspend().catch(() => {});
+      else if (this.ctx) void ctx.resume().catch(() => {});
+    });
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.5;
     this.master.connect(ctx.destination);

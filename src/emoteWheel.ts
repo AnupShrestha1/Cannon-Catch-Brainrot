@@ -2,6 +2,7 @@
 // (mouse, finger or the number keys) and it lights up with its name in the middle; click or tap it, or let go
 // of G when it was held open, to play it. Clicking the middle or outside, or Escape, closes it.
 import { EMOTES, type Emote } from './emotes';
+import { SETTINGS_KEY } from './platform';
 import { artSvg } from './art';
 
 const SIZE = 340;
@@ -114,7 +115,7 @@ export class EmoteWheel {
     }
     const digit = /^Digit([1-6])$/.exec(code);
     if (digit) this.pick(Number(digit[1]) - 1);
-    else if (code === 'Escape') this.close();
+    else if (code === SETTINGS_KEY.code) this.close();
     return true;
   }
 

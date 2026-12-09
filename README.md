@@ -734,12 +734,19 @@ What the build does, following Playgama's required steps:
 - **Loading and ready.** The loading screen's progress goes to `bridge.setGameLoadingProgress`, and
   `game_ready` is sent once the first frame is drawn and the loading screen is going.
 - **Saves through Bridge only.** The save is read once at start with `bridge.storage.get` and written back with
-  `bridge.storage.set` (at most every 5 seconds while playing, and at once when the page is hidden or closed), so
+  `bridge.storage.set` (at most every 20 seconds while playing, and at once when the page is hidden or closed), so
   it follows the player wherever the platform keeps saves. The game never touches localStorage there.
 - **Sound and pause.** Bridge's audio state (`isAudioEnabled` at start, then `audio_state_changed`) mutes the game,
   and `pause_state_changed` stops the game and its sound until the platform resumes it.
-- **Ads.** Rewarded only, and only on the player's request: the buttons show when `isRewardedSupported` is true,
-  and the reward is given only on the `rewarded` state. There are no interstitials (disabled in the config).
+- **Ads.** Interstitials at the end of a flight (a natural pause), from the 3rd flight on, so the tutorial stays
+  clear; Bridge decides whether one is due (its own minimum gap, which Playgama says not to add to), and the game
+  freezes and goes silent while one plays. Rewarded ads only on the player's request: the buttons show when
+  `isRewardedSupported` is true, and the reward is given only on the `rewarded` state. A stalled ad gives up after
+  12 seconds and play goes on.
+- **No Esc.** Playgama doesn't allow the Esc key (browsers keep it for leaving full screen), so in this build
+  Settings opens and closes with **P** (and the gear); the key label on CONTINUE says P.
+- **Silent when hidden.** In every build the sound system sleeps while the page is hidden (another tab, the app in
+  the background) and wakes when it's back.
 - **Device.** `bridge.device.type` decides the phone or desktop layout.
 - **Config.** `playgama-bridge-config.json` sits beside `index.html` (written by `vite.config.ts`, in dev and in
   the build), as Playgama's build check requires.

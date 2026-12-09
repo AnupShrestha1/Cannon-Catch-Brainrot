@@ -76,6 +76,19 @@
         "--strictPort"
       ],
       "port": 4176
+    },
+    {
+      "name": "playgama",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "playgama",
+        "--port",
+        "5177",
+        "--strictPort"
+      ],
+      "port": 5177
     }
   ]
 }

@@ -105,7 +105,7 @@ import { BOOSTER_SPOTS, makeBooster, makeJetpack, makeJetpackPickup, type Booste
 import { MenuScene } from './menuScene';
 import { PauseMenu } from './pause';
 import { BOOK_ZONES, DAILY, bookEntries, dailyCoins, dailyStatus, dayKey, OFFLINE, offlineCapHours, offlineEarnings, zoneComplete } from './meta';
-import { PORTAL, platform } from './platform';
+import { PORTAL, SETTINGS_KEY, platform } from './platform';
 import { LORE } from './lore';
 import { claimSave, clearSave, loadSave, watchOtherTabs, writeSave, type Owned, type PadSlot, type Save } from './store';
 import {
@@ -214,6 +214,8 @@ const AIM_HOLD = 0.9;
 /** Distance from the barrel's pivot to where the player sits in it. */
 const BARREL_REACH = 3;
 const WALK_SPEED = 9;
+/** Playgama: ad breaks at the end of a flight start once the tutorial's first flights are done. */
+const PLAYGAMA_ADS_FROM_FLIGHT = 3;
 /** Seconds of walking by themselves after which a player no longer gets the WASD (or dragging thumb) hint. */
 const WALK_HINT_UNTIL = 2;
 /** Walking up within this distance of a slot's centre collects its coins (the pedestal itself is solid): walking
@@ -487,6 +489,7 @@ export class Game {
     // The device type (from CrazyGames' system info, not touch detection) picks the phone layout's key hints.
     document.body.classList.toggle('mobile', mobile);
     document.body.classList.toggle('poki', PORTAL === 'poki');
+    this.hud.pauseBtn.title = `Settings (${SETTINGS_KEY.label})`;
     // Phones opened straight in the browser go full screen on the first tap, hiding the address bar.
     window.addEventListener('pointerup', () => fullscreenOnPhone(), { once: true });
     this.renderer = new THREE.WebGLRenderer({
@@ -939,7 +942,7 @@ export class Game {
     window.addEventListener('keydown', (e) => {
       // Typing in a text field (the name box, the tuning panel) isn't a shortcut.
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === 'Escape' && !e.repeat) {
+      if (e.code === SETTINGS_KEY.code && !e.repeat) {
         if (hud.shopOpen) hud.closeShop();
         else this.openSettings();
         return;
@@ -1868,7 +1871,8 @@ export class Game {
     }
     this.save.gems += this.runGems;
     writeSave(this.save);
-    // No ad here: Poki asks for commercial breaks only when leaving the pause screen for play.
+    // No ad here on Poki (it asks for commercial breaks only when leaving the pause screen for play). Playgama asks
+    // for interstitials at natural pauses: the end of a flight, once the tutorial's first flights are done.
     const gems = this.runGems;
     if (gems > 0) {
       this.hud.toast(`+${formatCoins(gems)} gems`, 'gold big');
@@ -1876,7 +1880,30 @@ export class Game {
     } else {
       this.hud.toast('No gems this run', 'small');
     }
-    this.goHome();
+    if (PORTAL === 'playgama' && this.save.flightNo >= PLAYGAMA_ADS_FROM_FLIGHT) this.naturalBreak(() => this.goHome());
+    else this.goHome();
+  }
+
+  /**
+   * A natural break in play (the end of a flight): the platform may show an ad here. Everything goes quiet while it
+   * plays, and the game carries on with `then` without catching up the time the ad took.
+   */
+  private naturalBreak(then: () => void): void {
+    this.breakPending = true;
+    this.input.reset();
+    void platform
+      .commercialBreak(() => {
+        this.adMute = true;
+        this.applyMute();
+      })
+      .then(() => {
+        this.adMute = false;
+        this.applyMute();
+        this.input.reset();
+        this.lastUpdate = performance.now();
+        this.breakPending = false;
+        then();
+      });
   }
 
   private clearRun(): void {

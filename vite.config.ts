@@ -5,10 +5,10 @@ const POKI_SDK = '<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"
 // Playgama asks for Bridge as the first script in <head>, loaded synchronously (not async).
 const PLAYGAMA_SDK = '<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js" data-portal-sdk></script>';
 
-/** Bridge reads this file from next to index.html. Rewarded ads only: the game shows no interstitials. */
+/** Bridge reads this file from next to index.html. Interstitials at the end of flights, rewarded on request. */
 const PLAYGAMA_CONFIG = {
   advertisement: {
-    interstitial: { disable: true },
+    interstitial: { preloadOnStart: true },
     rewarded: { preloadOnStart: true },
   },
 };

@@ -3,6 +3,7 @@
 // controls, the sound and music
 // switches (and Mouse steering on a computer), and a small "i" in the corner for the About note. Esc, Space, Enter or CONTINUE closes it.
 import { uiIcon, type UiIcon } from './uiIcons';
+import { SETTINGS_KEY } from './platform';
 
 export interface PauseOptions {
   mobile: boolean;
@@ -87,7 +88,7 @@ export class PauseMenu {
       if (key && !options.mobile) b.append(el('span', 'key', key));
       return b;
     };
-    const resume = bigButton('', uiIcon('play', '#ffffff'), 'CONTINUE', 'Esc');
+    const resume = bigButton('', uiIcon('play', '#ffffff'), 'CONTINUE', SETTINGS_KEY.label);
     resume.addEventListener('click', () => this.close());
     const buttons: HTMLElement[] = [resume];
     const toMenu = this.actions.menu;
@@ -186,7 +187,7 @@ export class PauseMenu {
   private onKey = (e: KeyboardEvent) => {
     if (this.closed) return;
     e.stopImmediatePropagation();
-    if (['Escape', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) {
+    if ([SETTINGS_KEY.code, 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) {
       e.preventDefault();
       if (!e.repeat) this.close();
     }

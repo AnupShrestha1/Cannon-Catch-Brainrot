@@ -43,7 +43,7 @@ interface PokiSdk {
   movePill?(topPercent: number, topPx: number): void;
 }
 
-type BridgeEvent = 'audio_state_changed' | 'pause_state_changed' | 'rewarded_state_changed';
+type BridgeEvent = 'audio_state_changed' | 'pause_state_changed' | 'rewarded_state_changed' | 'interstitial_state_changed';
 
 interface BridgeSdk {
   initialize(): Promise<void>;
@@ -58,6 +58,8 @@ interface BridgeSdk {
   advertisement: {
     isRewardedSupported: boolean;
     showRewarded(placement?: string): void;
+    isInterstitialSupported: boolean;
+    showInterstitial(placement?: string): void;
     on(event: BridgeEvent, listener: (state: 'loading' | 'opened' | 'rewarded' | 'closed' | 'failed') => void): void;
     off?(event: BridgeEvent, listener: (state: string) => void): void;
   };
@@ -79,6 +81,11 @@ declare global {
 /** Which portal this build is for. */
 export const PORTAL: 'crazygames' | 'poki' | 'playgama' =
   import.meta.env.MODE === 'poki' ? 'poki' : import.meta.env.MODE === 'playgama' ? 'playgama' : 'crazygames';
+/**
+ * The settings key. Playgama doesn't allow Esc (browsers keep it for leaving full screen), so there it's P; the
+ * other portals use Esc.
+ */
+export const SETTINGS_KEY = PORTAL === 'playgama' ? { code: 'KeyP', label: 'P' } : { code: 'Escape', label: 'Esc' };
 /** Rewarded ads on CrazyGames: off during Basic Launch (ads are disabled there); set true for a Full Launch. */
 const CRAZY_REWARDED = false;
 
@@ -213,7 +220,7 @@ function sdkLoaded(ready: () => boolean, ms: number): Promise<void> {
 
 /**
  * Playgama's storage as the game's synchronous save: everything is read once at start (as Playgama asks), reads
- * come from that copy, and writes go back to Bridge, at most every few seconds (the game saves often), with the
+ * come from that copy, and writes go back to Bridge, at most every 20 seconds (the game saves often), with the
  * last one sent straight away when the page is hidden or closed.
  */
 async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>> {
@@ -229,6 +236,8 @@ async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 
   } catch (err) {
     console.warn('Playgama storage unavailable', err);
   }
+  // Playgama counts storage written too often against a game: at most every 20 seconds while playing.
+  const SAVE_GAP = 20_000;
   const dirty = new Set<string>();
   let lastWrite = 0;
   let timer = 0;
@@ -246,7 +255,7 @@ async function bridgeStorage(sdk: BridgeSdk): Promise<Pick<Storage, 'getItem' | 
   };
   const later = () => {
     if (timer) return;
-    timer = window.setTimeout(flush, Math.max(0, lastWrite + 5000 - Date.now()));
+    timer = window.setTimeout(flush, Math.max(0, lastWrite + SAVE_GAP - Date.now()));
   };
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => {
@@ -371,7 +380,41 @@ export const platform = {
    */
   async commercialBreak(onAdStart: () => void): Promise<void> {
     // No connection, no ad: straight back into play.
-    if (!poki || !pokiAds || !online()) return;
+    if (!online()) return;
+    if (bridge) {
+      const sdk = bridge;
+      if (!sdk.advertisement.isInterstitialSupported) return;
+      wantPlaying = false;
+      sync();
+      inBreak = true;
+      try {
+        // Bridge decides whether an ad is due (its own minimum gap between ads, which Playgama says not to add to):
+        // one that isn't due reports 'failed' straight away and play goes on.
+        await guardAd(
+          (started) =>
+            new Promise<void>((resolve) => {
+              let over = false;
+              const onState = (state: string) => {
+                if (over) return;
+                if (state === 'opened') started();
+                else if (state === 'closed' || state === 'failed') {
+                  over = true;
+                  sdk.advertisement.off?.('interstitial_state_changed', onState);
+                  resolve();
+                }
+              };
+              sdk.advertisement.on('interstitial_state_changed', onState);
+              sdk.advertisement.showInterstitial();
+            }),
+          onAdStart,
+          undefined,
+        );
+      } finally {
+        inBreak = false;
+      }
+      return;
+    }
+    if (!poki || !pokiAds) return;
     const sdk = poki;
     wantPlaying = false;
     sync();

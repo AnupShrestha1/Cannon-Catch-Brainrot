@@ -5,6 +5,7 @@ import type { HazardMode, Save } from './store';
 import { clock, type EventPhase } from './events';
 import { avatarIcon, uiIcon, type AvatarLook } from './uiIcons';
 import { artSvg } from './art';
+import { SETTINGS_KEY } from './platform';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -206,7 +207,7 @@ export class Hud {
         const buttons = this.modalButtons.querySelectorAll('button');
         let pick: HTMLButtonElement | undefined;
         if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') pick = buttons[0];
-        else if (e.code === 'Escape') pick = buttons[buttons.length - 1];
+        else if (e.code === SETTINGS_KEY.code) pick = buttons[buttons.length - 1];
         else return;
         e.preventDefault();
         e.stopImmediatePropagation();

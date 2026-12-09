@@ -6,6 +6,7 @@
 // the menu altogether and land straight in the tutorial.
 
 import { aboutBlock } from './pause';
+import { SETTINGS_KEY } from './platform';
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface MenuInfo {
@@ -204,9 +205,9 @@ export class Menu {
   private onKey = (e: KeyboardEvent) => {
     if (this.closed) return;
     if (!this.panel.classList.contains('hidden')) {
-      // The settings panel takes the keys: Esc closes it, Space and Enter work its switches.
+      // The settings panel takes the keys: Esc (P on Playgama) closes it, Space and Enter work its switches.
       e.stopImmediatePropagation();
-      if (e.code === 'Escape') {
+      if (e.code === SETTINGS_KEY.code) {
         e.preventDefault();
         this.setSettings(false);
       }
