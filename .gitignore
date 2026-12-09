@@ -6,3 +6,4 @@ dist-playgama
 release
 store/build/
 store/videos/
+scripts/video/rec-profile-*/
