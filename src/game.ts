@@ -3671,7 +3671,7 @@ export class Game {
         label,
         reward.kind === 'coins'
           ? `${formatCoins(dailyCoins(this.save, reward.minutes))} coins`
-          : `A ${RARITIES[reward.rarity].name}!`,
+          : `${/^[AEIOU]/.test(RARITIES[reward.rarity].name) ? 'An' : 'A'} ${RARITIES[reward.rarity].name}!`,
       );
       grid.append(tile);
     });
