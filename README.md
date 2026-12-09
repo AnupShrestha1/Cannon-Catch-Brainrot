@@ -366,7 +366,9 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   flips 120-226 ms → 51-69 ms frames); confetti is one canvas instead of dozens of animated elements; the glowing
   pad buttons, event pill and altitude bar animate only opacity and transforms (no repainted glows or widths).
   Memory no longer grows: each bot sync rebuilt every plot's railings, and plots of departed players stayed on the
-  GPU; both are now freed (in idle time) and the GPU's shape count holds steady. The PARACHUTE button sizes itself from the screen
+  GPU; both are now freed (in idle time) and the GPU's shape count holds steady. All of the loading-time warm-up
+  (sound, portraits, shaders) is optional: if a browser refuses any of it, the game still starts and makes that
+  thing on first use instead. The PARACHUTE button sizes itself from the screen
   (not the short-screen zoom, which iOS treats differently), iOS text inflation is off, tapping buttons fast
   no longer zooms the page on iOS (`touch-action: manipulation` everywhere, Safari's pinch and double-tap blocked), so iPhone and
   Android match. Touch aiming sweeps the cannon end to end in about 30% of the screen width (110-160 px), and

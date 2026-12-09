@@ -41,7 +41,13 @@ export class Sfx {
     const Ctor =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
-    const ctx = new Ctor();
+    let ctx: AudioContext;
+    try {
+      ctx = new Ctor();
+    } catch {
+      // Some browsers refuse a sound context before a press (or after too many): the first press tries again.
+      return;
+    }
     this.built = ctx;
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.5;

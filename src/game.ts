@@ -690,7 +690,12 @@ export class Game {
    * behind the loading screen.
    */
   async warmUp(): Promise<void> {
-    this.sfx.prepare();
+    // Everything here only saves stutters later: if any of it fails on some browser, the game still starts.
+    try {
+      this.sfx.prepare();
+    } catch {
+      // Sound then starts on the first press.
+    }
     // Every character, for the card portraits (each row of the roster is one rarity).
     const all = ROSTER.flatMap((row, rarity) => row.map((name) => ({ name, rarity })));
     try {
@@ -701,8 +706,12 @@ export class Game {
       // Older browsers without parallel shader compiling: the first frame compiles them instead.
     }
     // Every shader drawn once now, not on its first appearance in play (see warmShaders).
-    warmShaders(this.renderer, this.scene, this.camera);
-    if (this.menuScene) warmShaders(this.renderer, this.menuScene.scene, this.menuScene.camera);
+    try {
+      warmShaders(this.renderer, this.scene, this.camera);
+      if (this.menuScene) warmShaders(this.renderer, this.menuScene.scene, this.menuScene.camera);
+    } catch {
+      // They're then finished on first sight instead, as before.
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
