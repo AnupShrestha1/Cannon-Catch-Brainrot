@@ -656,8 +656,10 @@ export class Game {
       window.setTimeout(() => location.reload(), 1200);
     } else if (result === 'ok') {
       this.hud.toast('Signed in! Your progress now saves to your account.');
+    } else if (result === 'unsupported') {
+      this.hud.toast("Sign-in isn't available on this site. Your progress still saves on this device.");
     }
-    return result !== 'failed';
+    return result === 'ok' || result === 'adopted';
   }
 
   private openMenu(back = false): void {

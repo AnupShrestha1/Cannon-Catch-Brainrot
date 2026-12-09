@@ -586,19 +586,23 @@ export const platform = {
     }
   },
 
-  /** Playgama can sign the player in to an account on this platform (and they aren't yet). */
+  /**
+   * Show the Sign in button: on Playgama whenever the player isn't signed in. It's shown even where Bridge says
+   * accounts aren't supported (Playgama's QA tool asks for a visible sign-in); pressing it there says so.
+   */
   get canSignIn(): boolean {
     const p = bridge?.player;
-    return !!p && p.isAuthorizationSupported && !p.isAuthorized;
+    return !!p && !p.isAuthorized;
   },
 
   /**
    * Opens the platform's sign-in (from a button press only). Resolves 'adopted' when the account had a save further
    * along than this device's (the page should reload to use it), 'ok' when signed in, or 'failed'.
    */
-  async signIn(): Promise<'ok' | 'adopted' | 'failed'> {
+  async signIn(): Promise<'ok' | 'adopted' | 'failed' | 'unsupported'> {
     const p = bridge?.player;
     if (!p) return 'failed';
+    if (!p.isAuthorizationSupported) return 'unsupported';
     try {
       await p.authorize();
     } catch (err) {
