@@ -530,6 +530,7 @@ export class Game {
     this.sparks = new Sparks(this.scene);
     this.streaks = new Streaks(this.scene);
     this.input = new Input(canvas);
+    this.input.setMouseSteer(this.save.mouseSteer);
     this.input.onGesture = () => this.sfx.unlock();
     // Any press anywhere (the main menu's buttons and stage too, not just the game canvas) lets the sound start,
     // so the menu's own music plays before PLAY.
@@ -660,6 +661,7 @@ export class Game {
         total: ROSTER.flat().length,
         sound: !s.muted,
         music: !s.musicOff,
+        mouseSteer: platform.isMobile ? undefined : s.mouseSteer,
       },
       {
         play: () => {
@@ -684,6 +686,7 @@ export class Game {
           this.toggleMusic();
           return !this.save.musicOff;
         },
+        mouseSteer: () => this.toggleMouseSteer(),
       },
     );
     this.placePill(true);
@@ -1010,7 +1013,7 @@ export class Game {
     this.input.reset();
     this.wheel.close();
     new PauseMenu(
-      { mobile: platform.isMobile, sound: !this.save.muted, music: !this.save.musicOff },
+      { mobile: platform.isMobile, sound: !this.save.muted, music: !this.save.musicOff, mouseSteer: this.save.mouseSteer },
       {
         resume: () => {
           this.settingsOpen = false;
@@ -1025,6 +1028,7 @@ export class Game {
           this.toggleMusic();
           return !this.save.musicOff;
         },
+        mouseSteer: () => this.toggleMouseSteer(),
         // Main menu: from the base or the cannon (not mid-flight), from the very start (new players too).
         menu:
           this.state === 'home' || this.state === 'aim'
@@ -1059,6 +1063,14 @@ export class Game {
     }
     const zone = zoneIndexAt(this.py);
     this.sfx.setMood(zone >= 3 ? 'space' : zone === 2 ? 'storm' : 'sky');
+  }
+
+  /** Settings: the mouse steers in flight and aims the cannon, or (the default) only A/D and the arrows do. */
+  private toggleMouseSteer(): boolean {
+    this.save.mouseSteer = !this.save.mouseSteer;
+    this.input.setMouseSteer(this.save.mouseSteer);
+    writeSave(this.save);
+    return this.save.mouseSteer;
   }
 
   private toggleMute(): void {
@@ -3194,7 +3206,7 @@ export class Game {
     }
   }
 
-  /** Aiming in the cannon: the mouse, A/D or arrows, or a drag swings it a little left or right. */
+  /** Aiming in the cannon: A/D or arrows (or the mouse, with Mouse steering on), or a drag swings it a little. */
   private updateAim(dt: number): void {
     switch (this.input.mode) {
       case 'mouse':
@@ -3244,7 +3256,11 @@ export class Game {
     const howTo = this.touchHints
       ? 'Hold to charge, release to fire'
       : 'Hold Space or the mouse to charge, release to fire';
-    const aimTip = this.touchHints ? 'Drag to aim, hold to charge' : 'Aim with the mouse, hold to charge';
+    const aimTip = this.touchHints
+      ? 'Drag to aim, hold to charge'
+      : this.save.mouseSteer
+        ? 'Aim with the mouse, hold to charge'
+        : 'Aim with [A] [D], hold to charge';
     this.hud.prompt(this.save.flightNo < 2 ? howTo : aimTip, true);
   }
 
@@ -4094,7 +4110,9 @@ export class Game {
     }
     if (this.state === 'ascent' && newbie && this.time - this.launchT < 4) {
       if (s.flightNo <= 1) hud.coach('Fly through the gems!');
-      else hud.coach(touch ? 'Hold and drag left or right to steer!' : 'Move the mouse to steer into gems!', { mode: 'swipe', x: 0.5, y: 0.45 });
+      else if (touch) hud.coach('Hold and drag left or right to steer!', { mode: 'swipe', x: 0.5, y: 0.45 });
+      else if (this.save.mouseSteer) hud.coach('Move the mouse to steer into gems!', { mode: 'swipe', x: 0.5, y: 0.45 });
+      else hud.coach('Steer into gems with [A] and [D]!');
       return;
     }
     if (this.state === 'fall' && this.chute === 'closed' && this.secondsToImpact() < (newbie ? 3.4 : this.chuteWarnAt())) {

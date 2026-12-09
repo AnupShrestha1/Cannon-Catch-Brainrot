@@ -5658,6 +5658,11 @@ body:has(#pause) #hud {
   height: 24px;
 }
 
+/* Mouse steering (computers only): a full-width row under Sound and Music. */
+.pause-toggle.wide {
+  grid-column: 1 / -1;
+}
+
 /* How to play: a white button under the two big ones; it opens the controls for this device in a paper card. */
 .pause-howto-btn {
   display: flex;

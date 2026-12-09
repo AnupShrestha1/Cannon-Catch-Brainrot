@@ -5,7 +5,17 @@
 const INK = '#1d1640';
 export const ICON_GREY = '#b9b4cf';
 
-export type UiIcon = 'home' | 'settings' | 'pause' | 'play' | 'soundOn' | 'soundOff' | 'musicOn' | 'musicOff';
+export type UiIcon =
+  | 'home'
+  | 'settings'
+  | 'pause'
+  | 'play'
+  | 'soundOn'
+  | 'soundOff'
+  | 'musicOn'
+  | 'musicOff'
+  | 'mouseOn'
+  | 'mouseOff';
 
 /** The colour each icon wears on a white button. */
 export const ICON_COLOR: Record<UiIcon, string> = {
@@ -17,6 +27,8 @@ export const ICON_COLOR: Record<UiIcon, string> = {
   soundOff: ICON_GREY,
   musicOn: '#ff5fa2',
   musicOff: ICON_GREY,
+  mouseOn: '#ffb020',
+  mouseOff: ICON_GREY,
 };
 
 /** A line drawn with an ink edge: the ink stroke underneath, the colour on top. */
@@ -29,6 +41,10 @@ const speaker = (fill: string) =>
 const note = (fill: string) =>
   inked('M9.2 17.2V6.9l11-2.7v10.6', fill, 2.6) +
   `<g fill="${fill}" stroke="${INK}" stroke-width="1.8"><ellipse cx="6.7" cy="17.4" rx="3" ry="2.4" transform="rotate(-20 6.7 17.4)"/><ellipse cx="17.5" cy="14.9" rx="3" ry="2.4" transform="rotate(-20 17.5 14.9)"/></g>`;
+
+/** A computer mouse: a rounded body with its two buttons and the wheel. */
+const mouse = (fill: string) =>
+  `<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><rect x="6.4" y="2.6" width="11.2" height="18.8" rx="5.6" fill="${fill}" stroke-width="1.8"/><path d="M6.6 9.8h10.8M12 3v6.8" fill="none" stroke-width="1.6"/><rect x="10.7" y="5" width="2.6" height="3.6" rx="1.3" fill="#fff" stroke-width="1.4"/></g>`;
 
 const SHAPES: Record<UiIcon, (fill: string) => string> = {
   settings: (f) =>
@@ -43,6 +59,8 @@ const SHAPES: Record<UiIcon, (fill: string) => string> = {
   soundOff: (f) => speaker(f) + inked('M16.4 9.4l5 5.2M21.4 9.4l-5 5.2', f, 2.2),
   musicOn: (f) => note(f),
   musicOff: (f) => note(f) + inked('M3.4 3.4l17.2 17.2', f, 2.2),
+  mouseOn: (f) => mouse(f),
+  mouseOff: (f) => mouse(f) + inked('M3.4 3.4l17.2 17.2', f, 2.2),
 };
 
 /** The icon as SVG markup, in its own colour or `fill` (white on a coloured button). Decorative: aria-hidden. */

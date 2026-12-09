@@ -60,6 +60,8 @@ export interface Save {
   muted: boolean;
   /** Background music switched off (sound effects stay on). */
   musicOff: boolean;
+  /** Desktop: the mouse steers in flight and aims the cannon (a setting, off by default: A/D or the arrows do). */
+  mouseSteer: boolean;
   /** Tutorial hints already completed. */
   hints: string[];
   /** When the game last saved, for offline earnings (ms since 1970). */
@@ -123,6 +125,7 @@ export function defaultSave(): Save {
     hazards: 'auto',
     muted: false,
     musicOff: false,
+    mouseSteer: false,
     hints: [],
     lastSeen: 0,
     dailyStreak: 0,

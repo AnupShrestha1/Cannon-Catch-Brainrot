@@ -32,9 +32,9 @@ SDK logs every call to the console there.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
-| Aim the cannon (a slight swing) | Mouse position, or A/D or the arrow keys | Drag left and right |
+| Aim the cannon (a slight swing) | A/D or the arrow keys (the mouse too, with Mouse steering on) | Drag left and right |
 | Charge, then fire | Hold and release Space or the mouse | Hold and release anywhere |
-| Steer | Mouse position, or A/D or the arrow keys | Hold the left or right half of the screen (big see-through ‹ › mark them) |
+| Steer | A/D or the arrow keys (the mouse too, with Mouse steering on) | Hold the left or right half of the screen (big see-through ‹ › mark them) |
 | Parachute | Space or click | PARACHUTE button, bottom centre |
 | At the base: walk (collects from slots you walk up to) | WASD or arrows, relative to the camera | Drag on the left half (joystick) |
 | At the base: jump | Space | The round JUMP button above LAUNCH |
@@ -56,6 +56,10 @@ SDK logs every call to the console there.
 | Scroll a panel (book, backpack, shop) | Drag it, or the mouse wheel | Drag it |
 
 Release the charge in the green band for +15% height, or the gold band for +30%.
+
+On a computer the mouse doesn't steer or aim unless you switch **Mouse steering** on in Settings (the gear or
+Esc, or the title screen's gear); it's off by default, so a mouse resting off to one side never drags the
+flight that way. The setting saves with your progress; phones and tablets don't show it.
 
 ## Rules in this build
 
@@ -135,7 +139,7 @@ Release the charge in the green band for +15% height, or the gold band for +30%.
   gulps, then slurped in. You pop back up out of the muzzle and a crash helmet drops onto your head with
   a bounce and a clonk. The helmet stays on through the flight and the landing. A small Exit button (or
   Q) climbs back out: you spring from the muzzle and land at the cannon's foot.
-- **Aiming**: in the cannon, the mouse (or A/D, or a drag) swings it up to 17° either way, chasing the aim
+- **Aiming**: in the cannon, A/D (or a drag, or the mouse with Mouse steering on) swings it up to 17° either way, chasing the aim
   on a spring so it eases in and settles with a little overshoot. The flight mechanics are unchanged; a
   swung shot just starts as if you'd been steering that way (up to three quarters of the way across) and
   hands over to your own steering within a second. The barrel kicks and springs back when it fires, for

@@ -1,7 +1,7 @@
 // The landing menu for returning players: a title screen over its own stage (menuScene.ts). The game's logo, big
 // and tilted; a nameplate with the player's rebirths, best height, income and collection; one hero PLAY button and
 // two tiles under it (the collection book and the character editor); a settings gear in the corner (sound, music,
-// About). One click (or
+// mouse steering on a computer, About). One click (or
 // Space / Enter) on PLAY and you're in: CrazyGames allows at most one click before gameplay, and new players skip
 // the menu altogether and land straight in the tutorial.
 
@@ -17,6 +17,8 @@ export interface MenuInfo {
   total: number;
   sound: boolean;
   music: boolean;
+  /** The Mouse steering switch; left out on phones and tablets, which steer by touch. */
+  mouseSteer?: boolean;
 }
 
 export interface MenuActions {
@@ -27,6 +29,7 @@ export interface MenuActions {
   /** Toggle and return the new state (true = on). */
   sound(): boolean;
   music(): boolean;
+  mouseSteer(): boolean;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -152,6 +155,8 @@ export class Menu {
     };
     toggle('Sound', info.sound, () => this.actions.sound(), ['soundOn', 'soundOff']);
     toggle('Music', info.music, () => this.actions.music(), ['musicOn', 'musicOff']);
+    if (info.mouseSteer !== undefined)
+      toggle('Mouse steering', info.mouseSteer, () => this.actions.mouseSteer(), ['mouseOn', 'mouseOff']);
     panel.append(el('h2', 'msettings-title', 'Settings'), toggles, aboutBlock());
     gear.addEventListener('click', (e) => {
       e.stopPropagation();

@@ -1,5 +1,6 @@
 // One input layer for mouse, keyboard and touch.
-// Desktop: hold Space or the mouse to charge, steer with the mouse or A/D, Space or click opens the chute.
+// Desktop: hold Space or the mouse to charge, steer with A/D or the arrows (or the mouse, if Mouse steering is on
+// in Settings), Space or click opens the chute.
 // Touch: hold anywhere to charge, drag to steer, the on-screen button opens the chute.
 // At the base: WASD or the arrows walk, dragging the mouse turns the camera, E uses the slot underfoot or
 // the gacha machine, B opens the backpack and Space heads to the cannon. On touch, a drag that starts on the left of
@@ -36,7 +37,9 @@ export class Input {
   /** True while Space, the mouse button or a finger is held on the game. */
   actionDown = false;
   mouseX = 0.5;
-  mode: SteerMode = 'mouse';
+  mode: SteerMode = 'keys';
+  /** The Mouse steering setting: only then does moving the mouse steer in flight and aim the cannon. */
+  private mouseSteers = false;
   isTouch = false;
   onGesture: () => void = () => {};
   /** The touch joystick at the base: where it started on screen, and its direction (x right, y up, length ≤ 1). */
@@ -113,7 +116,7 @@ export class Input {
         }
       } else {
         this.mouseX = e.clientX / window.innerWidth;
-        this.mode = 'mouse';
+        if (this.mouseSteers) this.mode = 'mouse';
       }
       const g = this.gestures.get(e.pointerId);
       if (g) this.drag(g, e.clientX, e.clientY);
@@ -170,6 +173,12 @@ export class Input {
       },
       { passive: false },
     );
+  }
+
+  /** Turns Mouse steering on or off; off hands steering to the keys straight away. */
+  setMouseSteer(on: boolean): void {
+    this.mouseSteers = on;
+    if (this.mode !== 'touch') this.mode = on ? 'mouse' : 'keys';
   }
 
   /** Lets go of everything held or pressed (pausing, an ad break, the window losing focus). */

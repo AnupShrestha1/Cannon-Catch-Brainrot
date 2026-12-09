@@ -1,13 +1,15 @@
 // The settings window (the corner gear, or Esc). It opens over the game without stopping it (flights, bots and
 // income carry on behind), and shows: RESUME and MAIN MENU (at the base or in the cannon) as two big buttons, a How to play button that opens the
 // controls, the sound and music
-// switches, and a small "i" in the corner for the About note. Esc, Space, Enter or CONTINUE closes it.
+// switches (and Mouse steering on a computer), and a small "i" in the corner for the About note. Esc, Space, Enter or CONTINUE closes it.
 import { uiIcon, type UiIcon } from './uiIcons';
 
 export interface PauseOptions {
   mobile: boolean;
   sound: boolean;
   music: boolean;
+  /** Whether the mouse steers in flight and aims the cannon (computers only; A/D or the arrows otherwise). */
+  mouseSteer: boolean;
 }
 
 export interface PauseActions {
@@ -15,6 +17,7 @@ export interface PauseActions {
   /** Toggle and return the new state (true = on). */
   sound(): boolean;
   music(): boolean;
+  mouseSteer(): boolean;
   /** Back to the main menu; the button only shows when this is given (at the base or in the cannon). */
   menu?: () => void;
 }
@@ -26,13 +29,13 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-const DESKTOP: [string, string][] = [
+const desktop = (mouseSteer: boolean): [string, string][] => [
   ['Walk', 'WASD or arrow keys'],
   ['Look around', 'Drag with the mouse'],
   ['Use, pull, merge', 'E'],
   ['Launch', 'F, or the Launch button'],
   ['Charge and fire', 'Hold and release Space or the mouse'],
-  ['Steer', 'Mouse, or A / D'],
+  ['Aim and steer', mouseSteer ? 'Mouse, or A / D' : 'A / D or arrow keys (mouse: switch on Mouse steering)'],
   ['Parachute', 'Space or click'],
   ['Backpack · Emotes · Mute', 'B · G · M'],
 ];
@@ -105,7 +108,11 @@ export class PauseMenu {
     howto.id = 'pauseHowto';
     howto.setAttribute('aria-label', 'How to play');
     const controls = el('dl', 'pause-controls');
-    for (const [what, how] of options.mobile ? TOUCH : DESKTOP) controls.append(el('dt', '', what), el('dd', '', how));
+    const fill = (mouseSteer: boolean) =>
+      controls.replaceChildren(
+        ...(options.mobile ? TOUCH : desktop(mouseSteer)).flatMap(([what, how]) => [el('dt', '', what), el('dd', '', how)]),
+      );
+    fill(options.mouseSteer);
     howto.append(controls);
     howtoBtn.addEventListener('click', () => {
       const open = howto.classList.toggle('hidden') === false;
@@ -115,8 +122,8 @@ export class PauseMenu {
     });
 
     const toggles = el('div', 'pause-toggles');
-    const toggle = (label: string, on: boolean, icons: [UiIcon, UiIcon], flip: () => boolean) => {
-      const b = el('button', 'pause-toggle');
+    const toggle = (label: string, on: boolean, icons: [UiIcon, UiIcon], flip: () => boolean, cls = '') => {
+      const b = el('button', `pause-toggle ${cls}`.trim());
       b.type = 'button';
       const paint = (state: boolean) => {
         b.innerHTML = uiIcon(state ? icons[0] : icons[1]);
@@ -133,6 +140,19 @@ export class PauseMenu {
     };
     toggle('Sound', options.sound, ['soundOn', 'soundOff'], () => this.actions.sound());
     toggle('Music', options.music, ['musicOn', 'musicOff'], () => this.actions.music());
+    // Phones and tablets steer by touch, so the mouse switch is for computers only (a full-width row under the two).
+    if (!options.mobile)
+      toggle(
+        'Mouse steering',
+        options.mouseSteer,
+        ['mouseOn', 'mouseOff'],
+        () => {
+          const on = this.actions.mouseSteer();
+          fill(on);
+          return on;
+        },
+        'wide',
+      );
 
     // About: a small round "i" in the corner; tapping it opens a bubble with the save note and credits.
     const info = el('div', 'pause-info');
