@@ -563,6 +563,15 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   smooth) and cut by `scripts/video/edit.py` (resampled to 30 fps from each frame's time, encoded with ffmpeg).
   `node scripts/video/rec.mjs <outDir> landscape|portrait [takes]` (set `REBIRTHS=0` for a one-floor showcase),
   then `python scripts/video/edit.py <outDir>/<device> out.mp4 '<cut list>'`.
+- The trailer (`store/videos/trailer-1920x1080.mp4`, 35 s with sound, out of git like the previews) is built by
+  `python scripts/video/trailer.py <outDir>/landscape out.mp4` from the same takes plus four more in rec.mjs:
+  `menu`, `high` (a flight from the Storm Layer to Outer Space; record it with `REBIRTHS=5`), `merge` (four Epics
+  into a Legendary) and `rebirth`. It opens and ends on the cover art, puts a big outlined caption on each shot
+  (HOP IN!, BLAST OFF!, CATCH GEMS!, FLY TO SPACE!, OPEN YOUR PARACHUTE!, PULL BRAINROTS!, MERGE THEM UP!, EARN
+  COINS!, REBIRTH!, PLAY NOW!) and mixes the menu march with the game's own sound effects on the beats.
+- Screenshots for store pages: `store/screenshots/` (12 at 1920×1080, frames from those takes: the cannon,
+  takeoff, gems, Storm Layer, Outer Space, parachute bullseye, gacha machines, a Mythic pull, a Legendary merge,
+  the showcase, rebirth and the main menu).
 
 ## Look
 

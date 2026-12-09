@@ -1,0 +1,95 @@
+export const LORE = {
+  // Common
+  "Cannolini Cannonino": {
+    story: 'A cannoli who wanted to fly so badly it swallowed a cannon. Now it fires cream filling at anyone who calls it "just a pastry". It considers itself the founder of this whole town.',
+    likes: "Being launched. Again. And again."
+  },
+  "Tostino Tortorino": {
+    story: "Half toaster, half turtle dove, all crunch. It coos softly until the bread is ready, then pops so hard it once launched a slice into the Cloud Kingdom. Nobody has seen that toast since.",
+    likes: "Bread, butter, and dramatic pop-ups"
+  },
+  "Biscottino Bassotto": {
+    story: "A long sausage dog made of a long biscuit. It is extremely good at dunking itself in milk and extremely bad at getting out again. It is soggy about 60% of the time and proud of it.",
+    likes: "Dunking, tummy rubs, being a whole snack"
+  },
+  // Uncommon
+  "Lampadino Lumachino": {
+    story: "A snail with a light bulb for a shell. It moves at three centimetres an hour but always lights the way. Every bright idea in town was secretly its idea; it just took a while to arrive.",
+    likes: "Night walks and saving electricity"
+  },
+  "Spazzolino Struzzo": {
+    story: "An ostrich with a toothbrush head who buries itself in the sand whenever anyone skips brushing. It has polished every tooth in town, including some that belonged to a very surprised crocodile.",
+    likes: "Minty fresh breath. Yours."
+  },
+  "Ombrellino Orsetto": {
+    story: "A tiny bear who opens its umbrella the moment a cloud looks at it funny. It has never once been rained on, and it will tell you about this. It shares the umbrella with anyone who asks nicely.",
+    likes: "Puddles (to look at, never to step in)"
+  },
+  // Rare
+  "Ginnasta Gelatina": {
+    story: "A jelly gymnast who scores a perfect 10 on wobbling. Its backflips are legendary, mostly because it never stops wobbling after landing. Judges have asked it to hold still. It cannot.",
+    likes: "Trampolines, cartwheels, being served chilled"
+  },
+  "Ventilatore Tartarughino": {
+    story: "A turtle with a desk fan on its back. It is very slow, but everything behind it is very windy. On hot days the whole town follows it around in a long, cool, happy line.",
+    likes: "Summer, naps in the breeze, maximum speed setting"
+  },
+  "Bollitore Bradipo": {
+    story: "A sloth who is also a kettle. It takes 45 minutes to boil, then whistles so loudly that it wakes itself up, gets startled, and goes back to sleep. The tea is always perfect, though.",
+    likes: "Tea time, every time"
+  },
+  // Epic
+  "Pizzarotto Pellicano": {
+    story: 'A pelican who delivers pizza in its beak, guaranteed hot or your gems back. It has never missed a delivery, though it has eaten a few. "Quality control," it says, with cheese on its face.',
+    likes: "Extra cheese and fast flights"
+  },
+  "Ninja Macchiatino": {
+    story: "A coffee ninja so quick that you only notice it after you feel suddenly wide awake. It moves silently through the night, leaving tiny cups of espresso on doorsteps. Its true identity: still unknown.",
+    likes: "Shadows, foam art, never sleeping"
+  },
+  "Trombetta Tucano": {
+    story: "A toucan whose beak is a trumpet. Every morning at sunrise it plays a fanfare for the town, whether the town wants one or not. It knows one song. It plays it beautifully.",
+    likes: "Big entrances and loud applause"
+  },
+  // Legendary
+  "Elicottero Ippopotamo": {
+    story: "A hippo with helicopter blades, which scientists say should not work. It flies anyway, mainly because nobody has dared to tell it. It gives free rides, but the landings are very, very bouncy.",
+    likes: "Mud baths at 300 metres up"
+  },
+  "Frigorifero Fenicottero": {
+    story: "A flamingo standing on one leg, with a whole fridge for a body. It keeps everyone's snacks perfectly cold and judges you silently every time you open it at midnight. It is always pink. It is always chill.",
+    likes: "Ice cubes, lemonade, standing on one leg"
+  },
+  "Lavatrice Leone": {
+    story: "The king of the laundromat. This lion's mane spins at 1400 RPM and its roar is the spin cycle. It has washed every sock in the kingdom, and it knows exactly where the missing ones went. It will not tell.",
+    likes: "Fresh laundry and folding things"
+  },
+  // Mythic
+  "Razzo Rinoceronte": {
+    story: "A rhino strapped to a rocket, or a rocket strapped to a rhino, depending on who you ask. It charges straight up instead of straight ahead and has punched three holes in the clouds that are still there.",
+    likes: "Countdowns, especially the last number"
+  },
+  "Satellito Gattino": {
+    story: "A kitten in orbit, beaming down the world's best cat videos. It knocks small asteroids off the edge of space just to watch them fall. Every night it purrs on a frequency only dreams can hear.",
+    likes: "Boxes, lasers, the occasional comet"
+  },
+  "Astronauta Assolotto": {
+    story: "An axolotl astronaut who swam so high it accidentally reached space, then decided to stay. It is always smiling, partly because it is happy and partly because its helmet is stuck. It has planted a flag on 14 clouds.",
+    likes: "Zero gravity and pink things"
+  },
+  // Celestial
+  "Galattico Gufo": {
+    story: 'An owl as old as the stars, who stays up all night because the night is where it lives. It is said to know the answer to every question in the universe, but it only ever answers "hoo".',
+    likes: "Stargazing, riddles, very late nights"
+  },
+  "Pianeta Pinguino": {
+    story: "A penguin so round it became a small planet, with its own moon and its own weather (always snowy). Tiny penguins live on it and wave at passing rockets. Gravity there is very waddly.",
+    likes: "Ice skating around the sun"
+  },
+  "Nebulosa Medusa": {
+    story: "A jellyfish made of a whole nebula, drifting between galaxies and glowing in every colour at once. Brand-new stars are born in its tentacles. It does not sting. It sparkles.",
+    likes: "Floating, glowing, making stars"
+  }
+};
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImxvcmUudHMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gQSBsaXR0bGUgbG9yZSBmb3IgZXZlcnkgYnJhaW5yb3QsIHNob3duIHdoZW4geW91IHRhcCBvbmUgeW91J3ZlIGNhdWdodCBpbiB0aGUgY29sbGVjdGlvbiBib29rOiBhIHNob3J0LFxuLy8gc2lsbHkgc3RvcnkgYW5kIHRoZSB0aGluZyBpdCBsaWtlcyBtb3N0LlxuXG5leHBvcnQgaW50ZXJmYWNlIExvcmUge1xuICBzdG9yeTogc3RyaW5nO1xuICBsaWtlczogc3RyaW5nO1xufVxuXG5leHBvcnQgY29uc3QgTE9SRTogUmVjb3JkPHN0cmluZywgTG9yZT4gPSB7XG4gIC8vIENvbW1vblxuICAnQ2Fubm9saW5pIENhbm5vbmlubyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIGNhbm5vbGkgd2hvIHdhbnRlZCB0byBmbHkgc28gYmFkbHkgaXQgc3dhbGxvd2VkIGEgY2Fubm9uLiBOb3cgaXQgZmlyZXMgY3JlYW0gZmlsbGluZyBhdCBhbnlvbmUgd2hvIGNhbGxzIGl0IFwianVzdCBhIHBhc3RyeVwiLiBJdCBjb25zaWRlcnMgaXRzZWxmIHRoZSBmb3VuZGVyIG9mIHRoaXMgd2hvbGUgdG93bi4nLFxuICAgIGxpa2VzOiAnQmVpbmcgbGF1bmNoZWQuIEFnYWluLiBBbmQgYWdhaW4uJyxcbiAgfSxcbiAgJ1Rvc3Rpbm8gVG9ydG9yaW5vJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0hhbGYgdG9hc3RlciwgaGFsZiB0dXJ0bGUgZG92ZSwgYWxsIGNydW5jaC4gSXQgY29vcyBzb2Z0bHkgdW50aWwgdGhlIGJyZWFkIGlzIHJlYWR5LCB0aGVuIHBvcHMgc28gaGFyZCBpdCBvbmNlIGxhdW5jaGVkIGEgc2xpY2UgaW50byB0aGUgQ2xvdWQgS2luZ2RvbS4gTm9ib2R5IGhhcyBzZWVuIHRoYXQgdG9hc3Qgc2luY2UuJyxcbiAgICBsaWtlczogJ0JyZWFkLCBidXR0ZXIsIGFuZCBkcmFtYXRpYyBwb3AtdXBzJyxcbiAgfSxcbiAgJ0Jpc2NvdHRpbm8gQmFzc290dG8nOiB7XG4gICAgc3Rvcnk6XG4gICAgICAnQSBsb25nIHNhdXNhZ2UgZG9nIG1hZGUgb2YgYSBsb25nIGJpc2N1aXQuIEl0IGlzIGV4dHJlbWVseSBnb29kIGF0IGR1bmtpbmcgaXRzZWxmIGluIG1pbGsgYW5kIGV4dHJlbWVseSBiYWQgYXQgZ2V0dGluZyBvdXQgYWdhaW4uIEl0IGlzIHNvZ2d5IGFib3V0IDYwJSBvZiB0aGUgdGltZSBhbmQgcHJvdWQgb2YgaXQuJyxcbiAgICBsaWtlczogJ0R1bmtpbmcsIHR1bW15IHJ1YnMsIGJlaW5nIGEgd2hvbGUgc25hY2snLFxuICB9LFxuICAvLyBVbmNvbW1vblxuICAnTGFtcGFkaW5vIEx1bWFjaGlubyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIHNuYWlsIHdpdGggYSBsaWdodCBidWxiIGZvciBhIHNoZWxsLiBJdCBtb3ZlcyBhdCB0aHJlZSBjZW50aW1ldHJlcyBhbiBob3VyIGJ1dCBhbHdheXMgbGlnaHRzIHRoZSB3YXkuIEV2ZXJ5IGJyaWdodCBpZGVhIGluIHRvd24gd2FzIHNlY3JldGx5IGl0cyBpZGVhOyBpdCBqdXN0IHRvb2sgYSB3aGlsZSB0byBhcnJpdmUuJyxcbiAgICBsaWtlczogJ05pZ2h0IHdhbGtzIGFuZCBzYXZpbmcgZWxlY3RyaWNpdHknLFxuICB9LFxuICAnU3BhenpvbGlubyBTdHJ1enpvJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0FuIG9zdHJpY2ggd2l0aCBhIHRvb3RoYnJ1c2ggaGVhZCB3aG8gYnVyaWVzIGl0c2VsZiBpbiB0aGUgc2FuZCB3aGVuZXZlciBhbnlvbmUgc2tpcHMgYnJ1c2hpbmcuIEl0IGhhcyBwb2xpc2hlZCBldmVyeSB0b290aCBpbiB0b3duLCBpbmNsdWRpbmcgc29tZSB0aGF0IGJlbG9uZ2VkIHRvIGEgdmVyeSBzdXJwcmlzZWQgY3JvY29kaWxlLicsXG4gICAgbGlrZXM6ICdNaW50eSBmcmVzaCBicmVhdGguIFlvdXJzLicsXG4gIH0sXG4gICdPbWJyZWxsaW5vIE9yc2V0dG8nOiB7XG4gICAgc3Rvcnk6XG4gICAgICAnQSB0aW55IGJlYXIgd2hvIG9wZW5zIGl0cyB1bWJyZWxsYSB0aGUgbW9tZW50IGEgY2xvdWQgbG9va3MgYXQgaXQgZnVubnkuIEl0IGhhcyBuZXZlciBvbmNlIGJlZW4gcmFpbmVkIG9uLCBhbmQgaXQgd2lsbCB0ZWxsIHlvdSBhYm91dCB0aGlzLiBJdCBzaGFyZXMgdGhlIHVtYnJlbGxhIHdpdGggYW55b25lIHdobyBhc2tzIG5pY2VseS4nLFxuICAgIGxpa2VzOiAnUHVkZGxlcyAodG8gbG9vayBhdCwgbmV2ZXIgdG8gc3RlcCBpbiknLFxuICB9LFxuICAvLyBSYXJlXG4gICdHaW5uYXN0YSBHZWxhdGluYSc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIGplbGx5IGd5bW5hc3Qgd2hvIHNjb3JlcyBhIHBlcmZlY3QgMTAgb24gd29iYmxpbmcuIEl0cyBiYWNrZmxpcHMgYXJlIGxlZ2VuZGFyeSwgbW9zdGx5IGJlY2F1c2UgaXQgbmV2ZXIgc3RvcHMgd29iYmxpbmcgYWZ0ZXIgbGFuZGluZy4gSnVkZ2VzIGhhdmUgYXNrZWQgaXQgdG8gaG9sZCBzdGlsbC4gSXQgY2Fubm90LicsXG4gICAgbGlrZXM6ICdUcmFtcG9saW5lcywgY2FydHdoZWVscywgYmVpbmcgc2VydmVkIGNoaWxsZWQnLFxuICB9LFxuICAnVmVudGlsYXRvcmUgVGFydGFydWdoaW5vJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0EgdHVydGxlIHdpdGggYSBkZXNrIGZhbiBvbiBpdHMgYmFjay4gSXQgaXMgdmVyeSBzbG93LCBidXQgZXZlcnl0aGluZyBiZWhpbmQgaXQgaXMgdmVyeSB3aW5keS4gT24gaG90IGRheXMgdGhlIHdob2xlIHRvd24gZm9sbG93cyBpdCBhcm91bmQgaW4gYSBsb25nLCBjb29sLCBoYXBweSBsaW5lLicsXG4gICAgbGlrZXM6ICdTdW1tZXIsIG5hcHMgaW4gdGhlIGJyZWV6ZSwgbWF4aW11bSBzcGVlZCBzZXR0aW5nJyxcbiAgfSxcbiAgJ0JvbGxpdG9yZSBCcmFkaXBvJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0Egc2xvdGggd2hvIGlzIGFsc28gYSBrZXR0bGUuIEl0IHRha2VzIDQ1IG1pbnV0ZXMgdG8gYm9pbCwgdGhlbiB3aGlzdGxlcyBzbyBsb3VkbHkgdGhhdCBpdCB3YWtlcyBpdHNlbGYgdXAsIGdldHMgc3RhcnRsZWQsIGFuZCBnb2VzIGJhY2sgdG8gc2xlZXAuIFRoZSB0ZWEgaXMgYWx3YXlzIHBlcmZlY3QsIHRob3VnaC4nLFxuICAgIGxpa2VzOiAnVGVhIHRpbWUsIGV2ZXJ5IHRpbWUnLFxuICB9LFxuICAvLyBFcGljXG4gICdQaXp6YXJvdHRvIFBlbGxpY2Fubyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIHBlbGljYW4gd2hvIGRlbGl2ZXJzIHBpenphIGluIGl0cyBiZWFrLCBndWFyYW50ZWVkIGhvdCBvciB5b3VyIGdlbXMgYmFjay4gSXQgaGFzIG5ldmVyIG1pc3NlZCBhIGRlbGl2ZXJ5LCB0aG91Z2ggaXQgaGFzIGVhdGVuIGEgZmV3LiBcIlF1YWxpdHkgY29udHJvbCxcIiBpdCBzYXlzLCB3aXRoIGNoZWVzZSBvbiBpdHMgZmFjZS4nLFxuICAgIGxpa2VzOiAnRXh0cmEgY2hlZXNlIGFuZCBmYXN0IGZsaWdodHMnLFxuICB9LFxuICAnTmluamEgTWFjY2hpYXRpbm8nOiB7XG4gICAgc3Rvcnk6XG4gICAgICAnQSBjb2ZmZWUgbmluamEgc28gcXVpY2sgdGhhdCB5b3Ugb25seSBub3RpY2UgaXQgYWZ0ZXIgeW91IGZlZWwgc3VkZGVubHkgd2lkZSBhd2FrZS4gSXQgbW92ZXMgc2lsZW50bHkgdGhyb3VnaCB0aGUgbmlnaHQsIGxlYXZpbmcgdGlueSBjdXBzIG9mIGVzcHJlc3NvIG9uIGRvb3JzdGVwcy4gSXRzIHRydWUgaWRlbnRpdHk6IHN0aWxsIHVua25vd24uJyxcbiAgICBsaWtlczogJ1NoYWRvd3MsIGZvYW0gYXJ0LCBuZXZlciBzbGVlcGluZycsXG4gIH0sXG4gICdUcm9tYmV0dGEgVHVjYW5vJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0EgdG91Y2FuIHdob3NlIGJlYWsgaXMgYSB0cnVtcGV0LiBFdmVyeSBtb3JuaW5nIGF0IHN1bnJpc2UgaXQgcGxheXMgYSBmYW5mYXJlIGZvciB0aGUgdG93biwgd2hldGhlciB0aGUgdG93biB3YW50cyBvbmUgb3Igbm90LiBJdCBrbm93cyBvbmUgc29uZy4gSXQgcGxheXMgaXQgYmVhdXRpZnVsbHkuJyxcbiAgICBsaWtlczogJ0JpZyBlbnRyYW5jZXMgYW5kIGxvdWQgYXBwbGF1c2UnLFxuICB9LFxuICAvLyBMZWdlbmRhcnlcbiAgJ0VsaWNvdHRlcm8gSXBwb3BvdGFtbyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIGhpcHBvIHdpdGggaGVsaWNvcHRlciBibGFkZXMsIHdoaWNoIHNjaWVudGlzdHMgc2F5IHNob3VsZCBub3Qgd29yay4gSXQgZmxpZXMgYW55d2F5LCBtYWlubHkgYmVjYXVzZSBub2JvZHkgaGFzIGRhcmVkIHRvIHRlbGwgaXQuIEl0IGdpdmVzIGZyZWUgcmlkZXMsIGJ1dCB0aGUgbGFuZGluZ3MgYXJlIHZlcnksIHZlcnkgYm91bmN5LicsXG4gICAgbGlrZXM6ICdNdWQgYmF0aHMgYXQgMzAwIG1ldHJlcyB1cCcsXG4gIH0sXG4gICdGcmlnb3JpZmVybyBGZW5pY290dGVybyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIGZsYW1pbmdvIHN0YW5kaW5nIG9uIG9uZSBsZWcsIHdpdGggYSB3aG9sZSBmcmlkZ2UgZm9yIGEgYm9keS4gSXQga2VlcHMgZXZlcnlvbmVcXCdzIHNuYWNrcyBwZXJmZWN0bHkgY29sZCBhbmQganVkZ2VzIHlvdSBzaWxlbnRseSBldmVyeSB0aW1lIHlvdSBvcGVuIGl0IGF0IG1pZG5pZ2h0LiBJdCBpcyBhbHdheXMgcGluay4gSXQgaXMgYWx3YXlzIGNoaWxsLicsXG4gICAgbGlrZXM6ICdJY2UgY3ViZXMsIGxlbW9uYWRlLCBzdGFuZGluZyBvbiBvbmUgbGVnJyxcbiAgfSxcbiAgJ0xhdmF0cmljZSBMZW9uZSc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdUaGUga2luZyBvZiB0aGUgbGF1bmRyb21hdC4gVGhpcyBsaW9uXFwncyBtYW5lIHNwaW5zIGF0IDE0MDAgUlBNIGFuZCBpdHMgcm9hciBpcyB0aGUgc3BpbiBjeWNsZS4gSXQgaGFzIHdhc2hlZCBldmVyeSBzb2NrIGluIHRoZSBraW5nZG9tLCBhbmQgaXQga25vd3MgZXhhY3RseSB3aGVyZSB0aGUgbWlzc2luZyBvbmVzIHdlbnQuIEl0IHdpbGwgbm90IHRlbGwuJyxcbiAgICBsaWtlczogJ0ZyZXNoIGxhdW5kcnkgYW5kIGZvbGRpbmcgdGhpbmdzJyxcbiAgfSxcbiAgLy8gTXl0aGljXG4gICdSYXp6byBSaW5vY2Vyb250ZSc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIHJoaW5vIHN0cmFwcGVkIHRvIGEgcm9ja2V0LCBvciBhIHJvY2tldCBzdHJhcHBlZCB0byBhIHJoaW5vLCBkZXBlbmRpbmcgb24gd2hvIHlvdSBhc2suIEl0IGNoYXJnZXMgc3RyYWlnaHQgdXAgaW5zdGVhZCBvZiBzdHJhaWdodCBhaGVhZCBhbmQgaGFzIHB1bmNoZWQgdGhyZWUgaG9sZXMgaW4gdGhlIGNsb3VkcyB0aGF0IGFyZSBzdGlsbCB0aGVyZS4nLFxuICAgIGxpa2VzOiAnQ291bnRkb3ducywgZXNwZWNpYWxseSB0aGUgbGFzdCBudW1iZXInLFxuICB9LFxuICAnU2F0ZWxsaXRvIEdhdHRpbm8nOiB7XG4gICAgc3Rvcnk6XG4gICAgICAnQSBraXR0ZW4gaW4gb3JiaXQsIGJlYW1pbmcgZG93biB0aGUgd29ybGRcXCdzIGJlc3QgY2F0IHZpZGVvcy4gSXQga25vY2tzIHNtYWxsIGFzdGVyb2lkcyBvZmYgdGhlIGVkZ2Ugb2Ygc3BhY2UganVzdCB0byB3YXRjaCB0aGVtIGZhbGwuIEV2ZXJ5IG5pZ2h0IGl0IHB1cnJzIG9uIGEgZnJlcXVlbmN5IG9ubHkgZHJlYW1zIGNhbiBoZWFyLicsXG4gICAgbGlrZXM6ICdCb3hlcywgbGFzZXJzLCB0aGUgb2NjYXNpb25hbCBjb21ldCcsXG4gIH0sXG4gICdBc3Ryb25hdXRhIEFzc29sb3R0byc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBbiBheG9sb3RsIGFzdHJvbmF1dCB3aG8gc3dhbSBzbyBoaWdoIGl0IGFjY2lkZW50YWxseSByZWFjaGVkIHNwYWNlLCB0aGVuIGRlY2lkZWQgdG8gc3RheS4gSXQgaXMgYWx3YXlzIHNtaWxpbmcsIHBhcnRseSBiZWNhdXNlIGl0IGlzIGhhcHB5IGFuZCBwYXJ0bHkgYmVjYXVzZSBpdHMgaGVsbWV0IGlzIHN0dWNrLiBJdCBoYXMgcGxhbnRlZCBhIGZsYWcgb24gMTQgY2xvdWRzLicsXG4gICAgbGlrZXM6ICdaZXJvIGdyYXZpdHkgYW5kIHBpbmsgdGhpbmdzJyxcbiAgfSxcbiAgLy8gQ2VsZXN0aWFsXG4gICdHYWxhdHRpY28gR3Vmbyc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBbiBvd2wgYXMgb2xkIGFzIHRoZSBzdGFycywgd2hvIHN0YXlzIHVwIGFsbCBuaWdodCBiZWNhdXNlIHRoZSBuaWdodCBpcyB3aGVyZSBpdCBsaXZlcy4gSXQgaXMgc2FpZCB0byBrbm93IHRoZSBhbnN3ZXIgdG8gZXZlcnkgcXVlc3Rpb24gaW4gdGhlIHVuaXZlcnNlLCBidXQgaXQgb25seSBldmVyIGFuc3dlcnMgXCJob29cIi4nLFxuICAgIGxpa2VzOiAnU3RhcmdhemluZywgcmlkZGxlcywgdmVyeSBsYXRlIG5pZ2h0cycsXG4gIH0sXG4gICdQaWFuZXRhIFBpbmd1aW5vJzoge1xuICAgIHN0b3J5OlxuICAgICAgJ0EgcGVuZ3VpbiBzbyByb3VuZCBpdCBiZWNhbWUgYSBzbWFsbCBwbGFuZXQsIHdpdGggaXRzIG93biBtb29uIGFuZCBpdHMgb3duIHdlYXRoZXIgKGFsd2F5cyBzbm93eSkuIFRpbnkgcGVuZ3VpbnMgbGl2ZSBvbiBpdCBhbmQgd2F2ZSBhdCBwYXNzaW5nIHJvY2tldHMuIEdyYXZpdHkgdGhlcmUgaXMgdmVyeSB3YWRkbHkuJyxcbiAgICBsaWtlczogJ0ljZSBza2F0aW5nIGFyb3VuZCB0aGUgc3VuJyxcbiAgfSxcbiAgJ05lYnVsb3NhIE1lZHVzYSc6IHtcbiAgICBzdG9yeTpcbiAgICAgICdBIGplbGx5ZmlzaCBtYWRlIG9mIGEgd2hvbGUgbmVidWxhLCBkcmlmdGluZyBiZXR3ZWVuIGdhbGF4aWVzIGFuZCBnbG93aW5nIGluIGV2ZXJ5IGNvbG91ciBhdCBvbmNlLiBCcmFuZC1uZXcgc3RhcnMgYXJlIGJvcm4gaW4gaXRzIHRlbnRhY2xlcy4gSXQgZG9lcyBub3Qgc3RpbmcuIEl0IHNwYXJrbGVzLicsXG4gICAgbGlrZXM6ICdGbG9hdGluZywgZ2xvd2luZywgbWFraW5nIHN0YXJzJyxcbiAgfSxcbn07XG4iXSwibWFwcGluZ3MiOiJBQVFPLGFBQU0sT0FBNkI7QUFBQTtBQUFBLEVBRXhDLHVCQUF1QjtBQUFBLElBQ3JCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUEsRUFDQSxxQkFBcUI7QUFBQSxJQUNuQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBLEVBQ0EsdUJBQXVCO0FBQUEsSUFDckIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQTtBQUFBLEVBRUEsdUJBQXVCO0FBQUEsSUFDckIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQSxFQUNBLHNCQUFzQjtBQUFBLElBQ3BCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUEsRUFDQSxzQkFBc0I7QUFBQSxJQUNwQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBO0FBQUEsRUFFQSxxQkFBcUI7QUFBQSxJQUNuQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBLEVBQ0EsNEJBQTRCO0FBQUEsSUFDMUIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQSxFQUNBLHFCQUFxQjtBQUFBLElBQ25CLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUE7QUFBQSxFQUVBLHdCQUF3QjtBQUFBLElBQ3RCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUEsRUFDQSxxQkFBcUI7QUFBQSxJQUNuQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBLEVBQ0Esb0JBQW9CO0FBQUEsSUFDbEIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQTtBQUFBLEVBRUEseUJBQXlCO0FBQUEsSUFDdkIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQSxFQUNBLDJCQUEyQjtBQUFBLElBQ3pCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUEsRUFDQSxtQkFBbUI7QUFBQSxJQUNqQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBO0FBQUEsRUFFQSxxQkFBcUI7QUFBQSxJQUNuQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBLEVBQ0EscUJBQXFCO0FBQUEsSUFDbkIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFBQSxFQUNBLHdCQUF3QjtBQUFBLElBQ3RCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUE7QUFBQSxFQUVBLGtCQUFrQjtBQUFBLElBQ2hCLE9BQ0U7QUFBQSxJQUNGLE9BQU87QUFBQSxFQUNUO0FBQUEsRUFDQSxvQkFBb0I7QUFBQSxJQUNsQixPQUNFO0FBQUEsSUFDRixPQUFPO0FBQUEsRUFDVDtBQUFBLEVBQ0EsbUJBQW1CO0FBQUEsSUFDakIsT0FDRTtBQUFBLElBQ0YsT0FBTztBQUFBLEVBQ1Q7QUFDRjsiLCJuYW1lcyI6W119

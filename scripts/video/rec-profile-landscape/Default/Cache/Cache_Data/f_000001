@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Cannon Catch Brainrot</title>
+    <meta name="description" content="A single-player idle game: blast off from a cannon, grab gems in the sky, pull and merge goofy brainrots, and build the richest base in a town full of bots." />
+    <meta name="theme-color" content="#3fb6ff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233fb6ff'/%3E%3Crect x='14' y='22' width='34' height='22' rx='9' fill='%231d1640' transform='rotate(-30 31 33)'/%3E%3Ccircle cx='22' cy='46' r='8' fill='%23ffc21a' stroke='%231d1640' stroke-width='3'/%3E%3Cpath d='M44 8l4 8 8 1-6 6 2 8-8-4-7 4 1-8-6-6 8-1z' fill='%23ffd23f' stroke='%231d1640' stroke-width='2'/%3E%3C/svg%3E" />
+    <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" async data-portal-sdk></script>
+    <style>
+      /* The loading screen: inline so it shows the moment the page opens, before the game's code arrives. */
+      #loader {
+        position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 22px; padding: 24px 16px; overflow: hidden; color: #1d1640;
+        background: radial-gradient(120% 80% at 50% 110%, #ffe7a3 0%, rgba(255, 231, 163, 0) 55%),
+          linear-gradient(180deg, #2f8cff 0%, #3fb6ff 45%, #8fdcff 100%);
+        font-family: 'Fredoka', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 0.5s ease, transform 0.5s ease; user-select: none; -webkit-user-select: none;
+      }
+      #loader.done { opacity: 0; transform: scale(1.04); pointer-events: none; }
+      #loader .cloud {
+        position: absolute; height: 46px; border-radius: 999px; background: rgba(255, 255, 255, 0.85);
+        box-shadow: 30px -18px 0 4px rgba(255, 255, 255, 0.85), 70px -6px 0 -2px rgba(255, 255, 255, 0.85);
+        animation: ld-drift linear infinite;
+      }
+      #loader .c1 { width: 130px; top: 14%; animation-duration: 38s; animation-delay: -6s; }
+      #loader .c2 { width: 100px; top: 32%; animation-duration: 52s; animation-delay: -30s; opacity: 0.7; }
+      #loader .c3 { width: 160px; top: 72%; animation-duration: 44s; animation-delay: -18s; opacity: 0.8; }
+      @keyframes ld-drift { from { left: -260px; } to { left: 110%; } }
+      #loader h1 {
+        position: relative; margin: 0; text-align: center; line-height: 0.92; color: #fff; letter-spacing: 1px;
+        font: 400 clamp(40px, 9vw, 80px) / 0.92 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+        text-shadow: 4px 0 0 #1d1640, -4px 0 0 #1d1640, 0 4px 0 #1d1640, 0 -4px 0 #1d1640, 3px 3px 0 #1d1640,
+          -3px 3px 0 #1d1640, 3px -3px 0 #1d1640, -3px -3px 0 #1d1640, 0 9px 0 #1d1640;
+        animation: ld-bob 2.4s ease-in-out infinite;
+      }
+      #loader h1 span { display: block; color: #ffc21a; font-size: 0.78em; }
+      #loader h1 span + span { color: #ff5fa2; font-size: 1em; }
+      @keyframes ld-bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
+      /* A little cannon lobbing a ball over and over. */
+      #loader .scene { position: relative; width: 240px; height: 120px; }
+      #loader .barrel {
+        position: absolute; left: 12px; bottom: 22px; width: 64px; height: 30px; border-radius: 10px 15px 15px 10px;
+        background: #1d1640; transform: rotate(-32deg); transform-origin: 18px 50%;
+        animation: ld-kick 1.6s ease-out infinite;
+      }
+      #loader .wheel {
+        position: absolute; left: 14px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%;
+        background: #ffc21a; border: 4px solid #1d1640; box-sizing: border-box;
+      }
+      #loader .fly { position: absolute; left: 60px; bottom: 50px; animation: ld-x 1.6s linear infinite; }
+      #loader .ball {
+        width: 22px; height: 22px; border-radius: 50%; background: #ff5fa2; border: 3px solid #1d1640;
+        box-sizing: border-box; animation: ld-y 1.6s linear infinite;
+      }
+      #loader .catch svg { display: block; }
+      #loader .catch {
+        position: absolute; right: 4px; bottom: 6px; width: 36px; height: 36px;
+        filter: drop-shadow(0 3px 0 #1d1640); animation: ld-catch 1.6s ease-out infinite;
+      }
+      @keyframes ld-kick { 0% { transform: rotate(-32deg) translateX(-6px); } 12%, 100% { transform: rotate(-32deg); } }
+      @keyframes ld-x { 0% { transform: translateX(0); opacity: 1; } 78% { transform: translateX(146px); opacity: 1; }
+        80%, 100% { transform: translateX(146px); opacity: 0; } }
+      @keyframes ld-y {
+        0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+        39% { transform: translateY(-58px); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+        78%, 100% { transform: translateY(26px); }
+      }
+      @keyframes ld-catch { 0%, 74% { transform: scale(1); } 84% { transform: scale(1.3) rotate(-8deg); } 100% { transform: scale(1); } }
+      #loader .bar {
+        position: relative; width: min(360px, 82vw); height: 26px; border-radius: 999px; background: #fffdf6;
+        border: 4px solid #1d1640; box-shadow: 0 5px 0 #1d1640; overflow: hidden; box-sizing: border-box;
+      }
+      #loader .fill {
+        height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease;
+        background: repeating-linear-gradient(-45deg, #ffc21a 0 12px, #ffd85a 12px 24px);
+        background-size: 34px 34px; animation: ld-stripes 0.8s linear infinite;
+      }
+      @keyframes ld-stripes { to { background-position: 34px 0; } }
+      #loader .status { margin-top: -8px; font-size: 16px; font-weight: 700; color: #1d1640; min-height: 1.2em; }
+      #loader > :not(.cloud) { position: relative; z-index: 1; }
+      #loader .tip {
+        max-width: min(420px, 88vw); padding: 10px 16px; border-radius: 14px; background: rgba(255, 253, 246, 0.92);
+        border: 3px solid #1d1640; font-size: 15px; font-weight: 500; text-align: center; line-height: 1.35;
+        transition: opacity 0.3s ease;
+      }
+      #loader .tip b { color: #8a5cff; font-weight: 700; }
+      #loader .tip.fade { opacity: 0; }
+      #loader.failed .scene, #loader.failed .bar { display: none; }
+      #loader .retry {
+        display: none; font: 400 20px 'Lilita One', 'Trebuchet MS', sans-serif; color: #fff; background: #3ccf5a;
+        border: 4px solid #1d1640; border-radius: 14px; padding: 8px 22px; box-shadow: 0 5px 0 #1d1640; cursor: pointer;
+      }
+      #loader.failed .retry { display: block; }
+      @media (max-height: 500px) {
+        #loader { gap: 12px; }
+        #loader h1 { font-size: clamp(32px, 7vh, 48px); }
+        #loader .scene { transform: scale(0.75); margin: -12px 0; }
+        #loader .tip { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader *, #loader { animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+      <h1><span>Cannon</span>Catch<span>Brainrot</span></h1>
+      <div class="scene" aria-hidden="true">
+        <div class="barrel"></div><div class="wheel"></div>
+        <div class="fly"><div class="ball"></div></div>
+        <div class="catch">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <path d="M20 3 36 18 20 37 4 18z" fill="#3fc8ff" />
+            <path d="M20 3 4 18h16z" fill="#c9f3ff" />
+            <path d="M20 37 36 18H20z" fill="#1f6fd6" />
+            <path d="M20 3 36 18 20 37 4 18z" fill="none" stroke="#1d1640" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="14" cy="14" r="2" fill="#ffffff" />
+          </svg>
+        </div>
+      </div>
+      <div class="bar"><div class="fill" style="width: 5%"></div></div>
+      <div class="status">Loading…</div>
+      <div class="tip"></div>
+      <button class="retry" type="button" onclick="location.reload()">Try again</button>
+    </div>
+    <script>
+      // Tips rotate while the game loads (plain script, so they start before the game's code arrives).
+      (function () {
+        var tips = [
+          'Open your parachute in the <b>bullseye</b> for a bonus landing.',
+          'Gems are worth more the <b>higher</b> you fly.',
+          'Pull brainrots at the <b>gacha</b>, then merge the same rarity into a rarer one.',
+          'Your brainrots earn coins even while you\u2019re <b>away</b>.',
+          'Ready to <b>rebirth</b>? It boosts income and how long away earnings build up.',
+          'Watch for <b>timed events</b>: Gem Rush, Coin Frenzy and more.',
+          'Single-player: everyone else in town is a friendly <b>bot</b>. Beat them on the leaderboards!',
+          'Climb the stairs of <b>any bot\u2019s base</b> and like their brainrots.',
+          'Press <b>G</b> (or the emote button) to show off an emote.',
+        ];
+        var el = document.querySelector('#loader .tip');
+        var i = Math.floor(Math.random() * tips.length);
+        el.innerHTML = tips[i];
+        window.__loaderTips = setInterval(function () {
+          el.classList.add('fade');
+          setTimeout(function () {
+            i = (i + 1) % tips.length;
+            el.innerHTML = tips[i];
+            el.classList.remove('fade');
+          }, 300);
+        }, 3800);
+      })();
+    </script>
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <div id="topLeft">
+        <div id="wallet" class="pill"><span class="coin"></span><span id="coins">0</span><span id="income"></span></div>
+        <div id="gemWallet" class="pill"><span class="gem-icon"></span><span id="gemCount">0</span></div>
+        <button id="eventPill" type="button" class="hidden"></button>
+        <div id="boosts"></div>
+        <div id="alt">
+          <div class="alt-top"><span><span id="altNum">0</span><span class="unit"> m</span></span><span id="zone">Low Sky</span></div>
+          <div class="alt-bar"><div class="alt-fill"></div></div>
+          <div id="altNext"></div>
+        </div>
+      </div>
+      <div id="stack" class="pill"></div>
+      <div id="corner">
+        <div class="corner-row">
+          <!-- dev-only --><button id="tuneBtn" type="button" aria-label="Tune"><span class="ic">T</span><span class="lb">Tune</span></button><!-- /dev-only -->
+          <button id="pauseBtn" type="button" aria-label="Settings" title="Settings (Esc)"><span class="ic"></span><span class="lb">Settings</span></button>
+          <button id="profileBtn" type="button" aria-label="Profile" title="Profile"><span class="ic"></span><span class="lb">Profile</span></button>
+        </div>
+      </div>
+      <div id="prompt"></div>
+      <div id="coach"><span class="coach-text"></span></div>
+      <div id="coachArrow" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M22 4h20v26h14L32 60 8 30h14z" /></svg>
+      </div>
+      <div id="hand">
+        <svg viewBox="0 0 64 64" class="finger">
+          <path d="M26 6c3 0 5 2 5 5v17l2-1c3-1 5 0 6 2l1 1c3-1 5 0 6 3 3-1 6 1 6 4v9c0 9-6 16-15 16h-4c-6 0-10-3-13-8l-8-13c-1-3 0-5 2-6s5 0 6 2l2 3V11c0-3 2-5 5-5z" />
+        </svg>
+        <span class="ripple"></span>
+        <div class="keys"><b>W</b><b>A</b><b>S</b><b>D</b></div>
+      </div>
+      <div id="toasts"></div>
+      <div id="floats"></div>
+      <div id="charge">
+        <div class="track"><div class="band green"></div><div class="band perfect"></div></div>
+        <div class="needle"></div>
+      </div>
+      <div id="groundBar">
+        <div class="track"><div class="zone crash"></div><div class="zone perfect"></div><div class="zone bullseye"></div></div>
+        <div class="ground"></div>
+        <div class="bull-tag">×1.5</div>
+        <div class="marker"><span class="dot"></span><span class="chip"></span></div>
+      </div>
+      <button id="chuteBtn" type="button" aria-label="Open parachute"><span class="chute-ic"></span><span class="chute-open">OPEN!</span><span class="key">Press Space</span></button>
+      <button id="steerLeft" class="steer-btn" type="button" aria-label="Steer left"><svg viewBox="0 0 60 120" aria-hidden="true"><path d="M46 14 14 60l32 46" fill="none" stroke="#1d1640" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 14 14 60l32 46" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="steerRight" class="steer-btn" type="button" aria-label="Steer right"><svg viewBox="0 0 60 120" aria-hidden="true"><path d="M14 14l32 46-32 46" fill="none" stroke="#1d1640" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 14l32 46-32 46" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="dock">
+        <button id="upgradesBtn" class="tile t-gold" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 12H9v8.5h6V12h5.5z" /></svg><span>Upgrades</span>
+        </button>
+        <button id="backpackBtn" class="tile t-blue" type="button">
+          <svg viewBox="0 0 24 24"><path d="M9 8V6.5a3 3 0 0 1 6 0V8" class="line" /><path d="M5 8.5h14l-1.2 12H6.2z" /><path d="M9 13h6" class="line" /></svg><span>Bag</span><span id="backpackCount"></span>
+        </button>
+        <button id="emoteBtn" class="tile t-pink" type="button" title="Emotes (G)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8 14.5c2 2.4 6 2.4 8 0" class="line" /><circle cx="9" cy="10" r="0.6" class="line" /><circle cx="15" cy="10" r="0.6" class="line" /></svg><span>Emote</span>
+        </button>
+        <button id="bookBtn" class="tile t-teal" type="button">
+          <svg viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 8.5 1v13c-2.5-2-5.5-2-8.5-1z" /><path d="M21 5.5c-3-1-6-1-8.5 1v13c2.5-2 5.5-2 8.5-1z" /></svg><span>Book</span>
+        </button>
+        <button id="freeBtn" class="tile t-green" type="button" title="Free rewards for watching an ad">
+          <svg viewBox="0 0 24 24"><path d="M3.5 9h17v11.5h-17z" /><path d="M2.5 6h19v3.5h-19z" /><path d="M12 6v14.5" class="line" /><path d="M12 6C10 2.5 6.5 3 7.5 5.2 8.2 6.5 12 6 12 6zm0 0c2-3.5 5.5-3 4.5-.8C15.8 6.5 12 6 12 6z" /></svg><span>Free</span>
+        </button>
+      </div>
+      <div id="launchCol">
+        <button id="heightOffer" type="button" class="hidden"><span class="ho-ic">{rocket}</span><span class="ho-tx"></span><span class="ad-badge">{video} AD</span></button>
+        <button id="jumpBtn" type="button">JUMP</button>
+        <button id="launchBtn" type="button">LAUNCH!<span class="key">Press F</span></button>
+      </div>
+      <button id="exitBtn" type="button" title="Climb out of the cannon (Q)">EXIT<span class="key">Press Q</span></button>
+      <div id="padBtns"></div>
+      <div id="feed"></div>
+      <div id="stick"><div class="knob"></div></div>
+      <button id="actionBtn" type="button"></button>
+      <div id="flightNo"></div>
+    </div>
+
+    <div id="reveal" class="hidden">
+      <div class="panel">
+        <h2 id="revealTitle"></h2>
+        <div id="cards"></div>
+        <p id="summary"></p>
+        <button id="againBtn" type="button">Back to base</button>
+        <div class="hint">or press Space</div>
+      </div>
+    </div>
+
+    <div id="shop" class="hidden">
+      <div class="panel">
+        <div class="shop-head">
+          <div><h2>Upgrades</h2><div id="shopNote"></div></div>
+          <button id="shopClose" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="shopRows"></div>
+      </div>
+    </div>
+
+    <div id="modal" class="hidden">
+      <div class="panel">
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+        <div id="modalButtons"></div>
+      </div>
+    </div>
+
+    <div id="cardReveal" class="hidden">
+      <h2 id="revealHead" class="outline"></h2>
+      <div class="tcards"></div>
+      <div class="reveal-btns">
+        <button id="flipAllBtn" type="button">Flip all</button>
+        <button id="revealDone" type="button" class="primary">Continue</button>
+      </div>
+    </div>
+
+    <!-- dev-only -->
+    <div id="tune" class="hidden">
+      <h3>Tuning</h3>
+      <label>Cannon level <b id="levelVal"></b><input id="levelIn" type="range" min="1" max="20" step="1" /></label>
+      <div id="heightVal" class="sub"></div>
+      <label>Game speed <b id="speedVal">×1</b><input id="speedIn" type="range" min="1" max="20" step="1" value="1" /></label>
+      <button id="eventNowBtn" type="button">Start an event</button>
+      <div class="tune-play">Play time <b id="playVal">0m 00s</b> <span id="playReal" class="sub"></span></div>
+      <label>Hazards
+        <select id="hazIn">
+          <option value="auto">From flight 3 (tutorial)</option>
+          <option value="on">Always</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <div class="tune-money">
+        <button type="button" data-coins="1000">+1K</button>
+        <button type="button" data-coins="100000">+100K</button>
+        <button type="button" data-coins="10000000">+10M</button>
+        <button type="button" data-coins="1000000000">+1B</button>
+      </div>
+      <div class="tune-money gems">
+        <button type="button" data-gems="10">+10 {gem}</button>
+        <button type="button" data-gems="100">+100 {gem}</button>
+        <button type="button" data-gems="1000">+1K {gem}</button>
+        <button type="button" data-gems="10000">+10K {gem}</button>
+      </div>
+      <button id="resetBtn" type="button">Reset everything</button>
+      <p class="sub">T toggles this panel. M mutes.</p>
+    </div>
+    <!-- /dev-only -->
+
+    <script type="module" src="/src/main.ts?t=1796816242617"></script>
+  </body>
+</html>

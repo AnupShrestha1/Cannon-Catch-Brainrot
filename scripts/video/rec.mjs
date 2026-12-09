@@ -223,6 +223,61 @@ if (want('showcase')) {
   );
 }
 
+// 7. The main menu: the logo, the player and their best brainrots by the cannon.
+if (want('menu')) {
+  await run(`${g} window.__hideBots = false; if (g.state === 'aim') g.exitCannon(); await window.__wait(500); g.openMenu(true); await window.__wait(2500);`);
+  await take('menu', null, 'false', 4);
+  await run(`document.querySelector('#menu button')?.click(); await window.__wait(800);`);
+}
+
+// 8. A big flight (run with REBIRTHS=5 so every zone is open): the Storm Layer, the Edge of Space and Outer Space.
+if (want('high')) {
+  await run(`${g} s.cannon = 38;
+    if (g.state !== 'aim') { g.startBoarding(); while (g.state !== 'aim') await window.__wait(100); }
+    await window.__wait(600); ${firePress}
+    while (!(g.chargeT > 1.4 && g.charge > 0.80 && g.charge < 0.84)) await window.__wait(8);
+    ${fireRelease}
+    window.__steer = true;
+    (async () => { while (window.__steer) {
+      const ahead = g.gems.filter((x) => x.state === 'floating' && x.y > g.py + 2 && x.y < g.py + 26).sort((a, b) => a.y - b.y)[0];
+      const dx = ahead ? ahead.x - g.px : 0;
+      g.input.steerButtons.left = dx < -0.4; g.input.steerButtons.right = dx > 0.4;
+      await window.__wait(40); } })();
+    for (let i = 0; i < 200 && g.state !== 'ascent'; i++) await window.__wait(50);
+    while (g.py < 370 && g.state === 'ascent') await window.__wait(50);
+    return JSON.stringify({ state: g.state, py: Math.round(g.py) });`).then(console.log);
+  await take('high', null, `window.game.state !== 'ascent' || window.game.py > 1080`, 16);
+  await run(`window.__steer = false; window.game.input.steerButtons.left = window.game.input.steerButtons.right = false;
+    const g = window.game; while (g.state !== 'home') { document.querySelectorAll('#revealDone, #againBtn').forEach((b) => b.click()); g.input.requestChute?.(); await window.__wait(200); }
+    await window.__wait(800); document.querySelectorAll('#modalButtons button').forEach((b) => b.click());`);
+}
+
+// 9. Merging four Epics in the cauldron into a Legendary.
+if (want('merge')) {
+  await run(`${g} window.__hideBots = true; while (g.state !== 'home') await window.__wait(100);
+    s.inventory.push(...['Pizzarotto Pellicano', 'Ninja Macchiatino', 'Trombetta Tucano', 'Ninja Macchiatino'].map((name) => ({ name, rarity: 3 })));
+    const face = Math.atan2(2.8, -2.4);
+    g.px = 6.9; g.pz = -4.5; g.facing = face; g.camYaw = face + Math.PI + 0.35; g.camPitch = 0.3; g.lastOrbitAt = g.time;
+    await window.__wait(1400);`);
+  await take(
+    'merge',
+    `${g} await window.__wait(300); g.mergeAll(3);
+     while (!document.getElementById('cardReveal') || document.getElementById('cardReveal').classList.contains('hidden')) await window.__wait(30);
+     window.__revealAt = window.__v(); await window.__wait(700); document.getElementById('flipAllBtn')?.click();`,
+    `window.__revealAt && window.__v() - window.__revealAt > 3800`,
+    9,
+  );
+  await run(`window.__revealAt = 0; document.getElementById('revealDone')?.click(); await window.__wait(600); document.querySelectorAll('#modalButtons button').forEach((b) => b.click());`);
+}
+
+// 10. A rebirth at the station: the pillar of light, the banner and fireworks.
+if (want('rebirth')) {
+  await run(`${g} window.__hideBots = true; while (g.state !== 'home') await window.__wait(100);
+    s.cannon = 45; g.px = -9; g.pz = -6.4; g.facing = Math.PI; g.camYaw = 0.3; g.camPitch = 0.22; g.lastOrbitAt = g.time;
+    await window.__wait(1400);`);
+  await take('rebirth', `${g} await window.__wait(300); g.doRebirth();`, 'false', 4.5);
+}
+
 ws.close();
 edge.kill();
 process.exit(0);
