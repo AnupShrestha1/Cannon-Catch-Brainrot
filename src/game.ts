@@ -217,8 +217,8 @@ const WALK_SPEED = 9;
 /** Playgama: ad breaks at the end of a flight start once the tutorial's first flights are done. */
 const PLAYGAMA_ADS_FROM_FLIGHT = 3;
 /** Playgama interstitials: at most one every this many flights and seconds, so they never come after every landing. */
-const PLAYGAMA_AD_EVERY_FLIGHTS = 4;
-const PLAYGAMA_AD_GAP_MS = 180_000;
+const PLAYGAMA_AD_EVERY_FLIGHTS = 8;
+const PLAYGAMA_AD_GAP_MS = 480_000;
 /** No interstitial in the first five minutes of a session. */
 const PLAYGAMA_FIRST_AD_MS = 300_000;
 /** Seconds of walking by themselves after which a player no longer gets the WASD (or dragging thumb) hint. */

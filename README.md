@@ -753,7 +753,7 @@ What the build does, following Playgama's required steps:
 - **Sound and pause.** Bridge's audio state (`isAudioEnabled` at start, then `audio_state_changed`) mutes the game,
   and `pause_state_changed` stops the game and its sound until the platform resumes it.
 - **Ads.** Interstitials at the end of a flight (a natural pause), from the 3rd flight on, so the tutorial stays
-  clear, and at most one every 4 flights and 3 minutes (the first no sooner than 5 minutes in; Bridge's own gap
+  clear, and at most one every 8 flights and 8 minutes (the first no sooner than 5 minutes in; Bridge's own gap
   alone let one play after every landing); Bridge can still skip one, and the game
   freezes and goes silent while one plays. Rewarded ads only on the player's request: the buttons show when
   `isRewardedSupported` is true, and the reward is given only on the `rewarded` state. A stalled ad gives up after
