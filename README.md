@@ -571,10 +571,10 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   `ingame/` rather than the illustrated art, after Playgama warned that titles with raw AI graphics are rarely
   approved. The trailer's title and end cards use the in-game cover too.
 - Blender covers: `store/covers/blender/`, rendered in Cycles from the game's own models, so they stay true to the
-  game. `hero-*` (800×800, 1080×1920, 1920×1080) is the close-up for Playgama: the player in their helmet grinning and
-  reaching for a big gem, a Celestial owl peeking in, the logo along the bottom (top left on the landscape one).
+  game. `hero-*` (800×800, 1080×1920, 1920×1080) is for Playgama: seen from above, the player blasting out of the island's
+  cannon in a spray of confetti, diagonally across the frame, the logo in the bottom corner.
   `cover-*` and `thumbnail-941x941` are the wider island shot, the player bursting out of the cannon.
-  `node scripts/cover/export.mjs <dir> hero|island` stages the scene in headless Edge on the dev server (port 5175)
+  `node scripts/cover/export.mjs <dir> hero|island` (camera and pose settings in `make-hero.sh`) stages the scene in headless Edge on the dev server (port 5175)
   and exports `cover.glb`; then `sh scripts/cover/make-hero.sh <dir>` (or `make.sh` for the island set) renders it
   with `render.py` (outlines, the Mythic and Celestial shaders and a sky gradient rebuilt in Blender) and adds a
   light glow and the logo with `compose.py`. Needs Blender 5.3 (winget `BlenderFoundation.Blender`).

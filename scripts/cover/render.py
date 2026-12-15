@@ -145,6 +145,13 @@ def nebula(mat):
     bsdf.inputs["Coat Weight"].default_value = 0.5
 
 
+def tone_whites(bsdf):
+    """Pure white (clouds) clips to a flat blob under the sun: a touch of grey-blue keeps its shading."""
+    c = bsdf.inputs["Base Color"].default_value
+    if min(c[0], c[1], c[2]) > 0.85:
+        bsdf.inputs["Base Color"].default_value = (c[0] * 0.8, c[1] * 0.84, c[2] * 0.9, c[3])
+
+
 for mat in bpy.data.materials:
     name = mat.name.split(".")[0]
     if name == "INK":
@@ -153,6 +160,17 @@ for mat in bpy.data.materials:
         rainbow(mat)
     elif name == "CELESTIAL":
         nebula(mat)
+    elif name == "FLAT":
+        # Faceted foliage, rocks and clouds: matte, no clear coat.
+        bsdf = principled(mat)
+        if bsdf:
+            bsdf.inputs["Roughness"].default_value = 0.85
+            bsdf.inputs["Metallic"].default_value = 0.0
+            # The game lifts its clouds' shadows with emission; Cycles lights them properly, so drop it.
+            bsdf.inputs["Emission Strength"].default_value = 0.0
+            for link in list(bsdf.inputs["Emission Color"].links):
+                mat.node_tree.links.remove(link)
+            tone_whites(bsdf)
     else:
         bsdf = principled(mat)
         if bsdf:
@@ -161,6 +179,7 @@ for mat in bpy.data.materials:
             bsdf.inputs["Metallic"].default_value = min(bsdf.inputs["Metallic"].default_value, 0.3)
             bsdf.inputs["Coat Weight"].default_value = 0.25
             bsdf.inputs["Coat Roughness"].default_value = 0.2
+            tone_whites(bsdf)
 
 for o in scene.objects:
     if o.type == "MESH" and o.active_material and o.active_material.name.startswith("INK"):

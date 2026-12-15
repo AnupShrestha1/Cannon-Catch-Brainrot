@@ -55,48 +55,79 @@ const result = await run(`
   const g = window.game;
   let s, cam;
   if (${JSON.stringify(which)} === 'hero') {
-    s = new THREE.Scene();
-    s.add(new THREE.HemisphereLight(0xdcefff, 0x8a7a5a, 1.0));
-    const key = new THREE.DirectionalLight(0xfff0d2, 1.9);
-    key.position.set(-4, 6, 8);
-    s.add(key);
-    // The player, helmet on, grinning, flying up and reaching for the gem with their right arm (screen left).
+    // Seen from above: the player shooting up out of the cannon toward the camera, the island and its cannon below.
+    const ms = new MenuScene(g.env.cannon, DEFAULT_OUTFIT, []);
+    ms.update(0.6);
+    s = ms.scene;
+    ms.player.group.visible = false;
+    for (const gm of ms.gems) gm.rig.group.visible = false;
+    // The menu's cloud sea is random; a fixed one, a little lower and patchier, so the sky shows between.
+    for (const c of ms.clouds) c.group.visible = false;
+    for (let i = 0; i < 22; i++) {
+      const c = makeCloud(2.6 + 1.6 * Math.abs(Math.sin(i * 2.3)), 6);
+      c.position.set(-34 + (i % 11) * 6.6 + 2 * Math.sin(i * 1.7), -10 - 2 * Math.abs(Math.cos(i * 1.3)), i < 11 ? -38 : -24 + 3 * Math.sin(i));
+      s.add(c);
+    }
+    const gun = s.children.find((o) => o.isGroup && Math.abs(o.scale.x - 0.78) < 1e-3);
+    const barrel = gun.children[gun.children.length - 1];
+    barrel.rotation.set(${JSON.stringify(+(process.env.BX ?? 0.45))}, 0, ${JSON.stringify(+(process.env.BZ ?? 0.25))});
+    s.updateMatrixWorld(true);
+    const muzzle = barrel.localToWorld(new THREE.Vector3(0, 3.2, 0));
+    const aim = barrel.localToWorld(new THREE.Vector3(0, 4.2, 0)).sub(muzzle).normalize();
+    const look = muzzle.clone().addScaledVector(aim, ${JSON.stringify(+(process.env.LOOK ?? 2.6))});
+    const camPos = look.clone().add(new THREE.Vector3(${JSON.stringify(+(process.env.CX ?? -1.0))}, ${JSON.stringify(+(process.env.CY ?? 7.5))}, ${JSON.stringify(+(process.env.CZ ?? 5.5))}));
+    // The player, head first along the shot, turned to face the camera: grinning, arms flung up.
     const p = makePlayer({ ...DEFAULT_OUTFIT, face: 'grin' });
     p.helmet.visible = true; p.cap.visible = false;
-    p.arms[1].rotation.set(-0.85, 0, 2.75);
-    p.arms[0].rotation.set(0.3, 0, -1.1);
-    p.legs[0].rotation.x = 0.55; p.legs[1].rotation.x = -0.3;
-    p.group.rotation.set(-0.12, Math.PI + 0.3, -0.14);
-    p.group.position.set(0.35, -0.75, 0);
+    // Superhero pose: one arm punched forward along the flight, the other flung out, legs kicking.
+    p.arms[0].rotation.set(0.2, 0, -2.95);
+    p.arms[1].rotation.set(-0.5, 0, 1.9);
+    p.legs[0].rotation.set(0.5, 0, 0.18); p.legs[1].rotation.set(-0.35, 0, -0.22);
+    p.group.scale.setScalar(1.6);
+    const toCam = camPos.clone().sub(look).normalize();
+    const face = toCam.clone().addScaledVector(aim, -toCam.dot(aim)).normalize().applyAxisAngle(aim, ${JSON.stringify(+(process.env.TURN ?? 0.3))});
+    const zAxis = face.clone().negate();
+    const xAxis = new THREE.Vector3().crossVectors(aim, zAxis).normalize();
+    p.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, aim, zAxis));
+    p.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ${JSON.stringify(+(process.env.PITCH ?? 0))}));
+    p.group.position.copy(muzzle).addScaledVector(aim, ${JSON.stringify(+(process.env.OUT ?? 2.6))});
     s.add(p.group);
-    // The big gem they're reaching for, and a few small ones further off.
+    // Gems scattered around the shot, one big one just ahead.
     const big = makeGem(ZONES[0].gemColor, false);
-    big.group.scale.multiplyScalar(0.42);
-    big.group.position.set(-1.05, 1.9, 0.25);
-    big.gem.rotation.set(0.15, 0.5, 0.25);
+    big.group.scale.multiplyScalar(0.7);
+    big.group.position.copy(muzzle).addScaledVector(aim, ${JSON.stringify(+(process.env.OUT ?? 2.6))} + 3.6).add(new THREE.Vector3(-1.4, 0, 0.4));
+    big.gem.rotation.set(0.5, 0.5, 0.25);
     s.add(big.group);
-    for (const [x, y, z, k, c] of [[-0.55, 0.35, -1.4, 0.2, ZONES[0].gemColor], [1.55, 2.25, -1.8, 0.22, 0xffd23f], [-2.1, 1.0, -2.4, 0.18, ZONES[1].gemColor]]) {
+    for (const [t, x, y, z, k, c] of [[4.2, 1.8, 0, -0.4, 0.4, 0xffd23f], [6.4, 0.9, 0, -1.2, 0.35, 0xffd23f], [2.4, -2.0, 0, 0.6, 0.3, ZONES[1].gemColor], [5.6, -2.6, 0, -1.0, 0.28, ZONES[2].gemColor], [1.4, 2.2, 0, 0.8, 0.26, ZONES[0].gemColor]]) {
       const gem = makeGem(c, c === 0xffd23f);
       gem.group.scale.multiplyScalar(k);
-      gem.group.position.set(x, y, z);
-      gem.gem.rotation.set(0.2, x, 0.3);
+      gem.group.position.copy(muzzle).addScaledVector(aim, t).add(new THREE.Vector3(x, y, z));
+      gem.gem.rotation.set(0.4, x, 0.3);
       s.add(gem.group);
     }
-    // A Celestial owl peeking in at the bottom left.
-    const owl = makeCharacter(6, 'Galattico Gufo');
-    owl.cloud.visible = false; owl.halo.visible = false;
-    owl.group.scale.multiplyScalar(0.95);
-    owl.group.position.set(-1.15, -0.55, 0.85);
-    owl.group.rotation.y = 0.55;
-    owl.animate(0.4);
-    s.add(owl.group);
-    // Clouds billowing up at the bottom right.
-    for (const [x, y, z, k] of [[1.45, -0.55, -1.0, 0.6], [2.3, 0.05, -2.0, 0.8], [0.6, -1.0, -0.9, 0.55], [2.6, 1.0, -3.0, 0.6]]) {
-      const c = makeCloud(k, 6); c.position.set(x, y, z); s.add(c);
+    // A puff of smoke at the muzzle and a thin trail up to the player's feet.
+    // A spray of confetti from the muzzle along the shot, widening as it goes.
+    const confettiColors = [0xff4d6d, 0xffd23f, 0x3ddc84, 0x4cc9f0, 0xb388ff, 0xff8c42];
+    const bit = new THREE.BoxGeometry(0.24, 0.24, 0.05);
+    const side = new THREE.Vector3().crossVectors(aim, new THREE.Vector3(0, 1, 0)).normalize();
+    const lift = new THREE.Vector3().crossVectors(side, aim).normalize();
+    for (let i = 0; i < 70; i++) {
+      const r = (n) => Math.sin(i * 12.9898 + n * 78.233) * 43758.5453 % 1;
+      const t = 0.2 + Math.abs(r(1)) * (${JSON.stringify(+(process.env.OUT ?? 2.6))} - 0.6);
+      const spread = 0.25 + t * 0.32;
+      const m = new THREE.Mesh(bit, new THREE.MeshLambertMaterial({ color: confettiColors[i % confettiColors.length] }));
+      m.position.copy(muzzle).addScaledVector(aim, t).addScaledVector(side, r(2) * spread).addScaledVector(lift, r(3) * spread);
+      m.rotation.set(r(4) * 3, r(5) * 3, r(6) * 3);
+      s.add(m);
     }
-    cam = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-    cam.position.set(0.1, 1.0, 3.6);
-    cam.lookAt(-0.25, 1.15, 0);
+    for (const [t, x, z, k] of [[0.2, 0.5, 0.2, 0.42], [0.1, -0.5, 0.1, 0.38], [0.3, 0, -0.5, 0.36]]) {
+      const c = makeCloud(k, 5);
+      c.position.copy(muzzle).addScaledVector(aim, t).add(new THREE.Vector3(x, 0, z));
+      s.add(c);
+    }
+    cam = new THREE.PerspectiveCamera(${JSON.stringify(+(process.env.FOV ?? 48))}, 1, 0.1, 400);
+    cam.position.copy(camPos);
+    cam.lookAt(look);
   } else {
     const outfit = { ...g.save.profile.outfit, shirt: '#ff7a2f', hat: 'cap' };
     const ms = new MenuScene(g.env.cannon, outfit, [
@@ -148,6 +179,12 @@ const result = await run(`
     const m = o.material;
     const key = m.customProgramCacheKey?.();
     if (m.side === THREE.BackSide) m.name = 'INK';
+    // glTF has no flat shading: split the faces so the facets survive, and tag it so Blender keeps it matte.
+    else if (m.flatShading && key !== 'mythic-rainbow' && key !== 'celestial-nebula') {
+      o.geometry = o.geometry.toNonIndexed();
+      o.geometry.computeVertexNormals();
+      m.name = 'FLAT';
+    }
     else if (key === 'mythic-rainbow') m.name = 'MYTHIC';
     else if (key === 'celestial-nebula') m.name = 'CELESTIAL';
   });
