@@ -7,3 +7,4 @@ release
 store/build/
 store/videos/
 scripts/video/rec-profile-*/
+scripts/cover/rec-profile-*/

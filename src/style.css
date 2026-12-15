@@ -2381,6 +2381,38 @@ body.mobile .hint {
 .reveal-btns {
   display: flex;
   gap: 12px;
+  flex-shrink: 0;
+}
+
+/* When the cards don't fit the screen (a ×10 on a short phone, or inside a portal's frame with banners), they scroll
+   inside the reveal, and the heading and the buttons stay in view. */
+#revealHead {
+  flex-shrink: 0;
+}
+
+#cardReveal .tcards {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* Only when the cards themselves overflow (hud.ts measures them): otherwise the rays and glows of a big pull spill
+   past the grid as they always did, instead of being clipped by a scroll box. */
+#cardReveal .tcards.scrolls {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  /* Room for the deal, hover lift and glows, which the scroll box would otherwise clip. */
+  padding: 10px 6px;
+  box-sizing: content-box;
+  /* No scrollbar: it would take width from the row and push the fifth card onto another line. Touch, the wheel and
+     dragging scroll it, and a cut-off row shows there's more. */
+  scrollbar-width: none;
+}
+
+#cardReveal .tcards.scrolls::-webkit-scrollbar {
+  display: none;
 }
 
 .reveal-btns button {

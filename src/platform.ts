@@ -103,6 +103,21 @@ let bridge: BridgeSdk | null = null;
 let bridgeAudio = true;
 let bridgePaused = false;
 const bridgeListeners: (() => void)[] = [];
+const bridgeChanged = (): void => bridgeListeners.forEach((f) => safely('Playgama', f));
+
+/**
+ * An ad is over: end the pause Bridge put on for it. Bridge pauses the game while an ad shows, but doesn't always say
+ * so again when it closes (players saw the game frozen after an ad until their next tap or click), so a closed ad ends
+ * the pause itself, unless the page is hidden (then the platform's pause is real and ends when it's back).
+ */
+let adEndedAt = -Infinity;
+
+function endAdPause(): void {
+  adEndedAt = performance.now();
+  if (!bridgePaused || document.visibilityState !== 'visible') return;
+  bridgePaused = false;
+  bridgeChanged();
+}
 /** Playgama: the save, read once at start; writes go back through Bridge (its own cloud or local save). */
 let bridgeStore: BridgeStore | null = null;
 
@@ -344,15 +359,16 @@ export const platform = {
       }
       bridge = candidate;
       bridgeAudio = candidate.platform.isAudioEnabled !== false;
-      const changed = () => bridgeListeners.forEach((f) => safely('Playgama', f));
       safely('Playgama', () => {
         candidate.platform.on('audio_state_changed', (on) => {
           bridgeAudio = on;
-          changed();
+          bridgeChanged();
         });
         candidate.platform.on('pause_state_changed', (paused) => {
+          // A pause that arrives just after an ad closed is that ad's, arriving late: ignore it while the page shows.
+          if (paused && !inBreak && performance.now() - adEndedAt < 2000 && document.visibilityState === 'visible') return;
           bridgePaused = paused;
-          changed();
+          bridgeChanged();
         });
       });
       bridgeStore = await bridgeStorage(candidate);
@@ -458,6 +474,7 @@ export const platform = {
         );
       } finally {
         inBreak = false;
+        endAdPause();
       }
       return;
     }
@@ -556,6 +573,7 @@ export const platform = {
       return false;
     } finally {
       inBreak = false;
+      endAdPause();
     }
   },
 

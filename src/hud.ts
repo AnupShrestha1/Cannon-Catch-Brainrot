@@ -172,6 +172,10 @@ export class Hud {
 
   constructor() {
     for (const id of ['modalBody', 'shopRows', 'cards']) this.dragScroll(byId(id));
+    this.dragScroll(this.revealRow);
+    window.addEventListener('resize', () => {
+      if (this.revealing) this.fitReveal();
+    });
     const pauseIcon = this.pauseBtn.querySelector('.ic');
     if (pauseIcon) pauseIcon.innerHTML = uiIcon('settings');
     // PARACHUTE (phones): the game's drawn parachute, with OPEN! flashing under it during the alarm.
@@ -961,6 +965,8 @@ export class Hud {
         };
         const flip = () => {
           if (card.classList.contains('flipped') || card.classList.contains('charging')) return;
+          // When the cards don't all fit, the one turning over is brought into view.
+          if (this.revealRow.classList.contains('scrolls')) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           // Legendary and Mythic hold back a moment: the card shakes and blazes before it turns.
           if (item.rarity >= 4) {
             card.classList.add('charging');
@@ -976,6 +982,7 @@ export class Hud {
       }),
     );
     this.revealEl.classList.toggle('many', ordered.length > 5);
+    this.revealRow.scrollTop = 0;
     this.flipAllBtn.onclick = () => {
       flips.forEach((flip, i) => setTimeout(flip, i * 160));
       this.flipAllBtn.blur();
@@ -988,6 +995,18 @@ export class Hud {
     };
     update();
     this.revealEl.classList.remove('hidden');
+    this.fitReveal();
+  }
+
+  /** Lets the reveal's cards scroll when they don't all fit between its heading and buttons. */
+  private fitReveal(): void {
+    const row = this.revealRow;
+    row.classList.remove('scrolls');
+    const cards = [...row.children] as HTMLElement[];
+    if (!cards.length) return;
+    const top = Math.min(...cards.map((c) => c.offsetTop));
+    const bottom = Math.max(...cards.map((c) => c.offsetTop + c.offsetHeight));
+    row.classList.toggle('scrolls', bottom - top > row.clientHeight + 1);
   }
 
   /** One modal at a time: a title, any content, and buttons that each close it and run their action. */

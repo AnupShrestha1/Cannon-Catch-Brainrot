@@ -149,6 +149,9 @@ export class Sfx {
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.ctx) this.master.gain.setTargetAtTime(muted ? 0 : 0.5, this.ctx.currentTime, 0.05);
+    // Back from an ad (or a platform pause) the browser may have suspended the sound: wake it now rather than on the
+    // player's next tap. Browsers that need a gesture simply keep it suspended until then.
+    if (!muted && this.ctx && this.ctx.state === 'suspended' && document.visibilityState === 'visible') void this.ctx.resume().catch(() => {});
   }
 
   /**

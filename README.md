@@ -441,6 +441,10 @@ flight that way. The setting saves with your progress; phones and tablets don't 
   merge station shows only Close when there's nothing to merge; the welcome-back time reads in hours and
   minutes; the coach's hand points at the action button only when it's the step the banner asks for (otherwise
   it shows walking); the loading bar is full when it says Ready.
+- **Card reveal that doesn't fit** (a ×10 on a short phone, or inside a portal's frame with its banners): the cards
+  scroll inside the reveal (touch, wheel or drag, no scrollbar) while the heading and Flip all / Continue stay on screen,
+  and Flip all or Space brings each card into view as it turns. It only scrolls when the cards themselves overflow, so
+  the rays and glows of big pulls still spill past the grid elsewhere.
 - **Panels on phones**: every panel's content scrolls inside the panel's own height (no 60% cap, upright or on
   its side), with inner padding so the scrollbar never sits on the content and the last row isn't clipped; the
   Free window's gift is compact upright so both boosts show.
@@ -750,6 +754,10 @@ What the build does, following Playgama's required steps:
 - **Saves through Bridge only.** The save is read once at start with `bridge.storage.get` and written back with
   `bridge.storage.set` (at most every 20 seconds while playing, and at once when the page is hidden or closed), so
   it follows the player wherever the platform keeps saves. The game never touches localStorage there.
+- **After an ad.** Bridge pauses the game while an ad shows but doesn't always send the resume when it closes, which
+  left the game frozen until the next tap. Now a closed ad ends that pause itself (unless the page is hidden), a pause
+  that arrives within 2 s after an ad is ignored as that ad's, and the sound wakes up straight away rather than on
+  the next tap.
 - **Sound and pause.** Bridge's audio state (`isAudioEnabled` at start, then `audio_state_changed`) mutes the game,
   and `pause_state_changed` stops the game and its sound until the platform resumes it.
 - **Ads.** Interstitials at the end of a flight (a natural pause), from the 3rd flight on, so the tutorial stays
