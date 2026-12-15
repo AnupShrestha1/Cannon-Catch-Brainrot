@@ -4,6 +4,7 @@
 # and Celestial materials get a rainbow and a starry nebula, and everything else keeps its colours with a soft gloss.
 import sys
 import math
+import os
 import bpy
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -20,7 +21,9 @@ bpy.ops.import_scene.gltf(filepath=glb)
 scene = bpy.context.scene
 
 # ---------------------------------------------------------------- camera
-cam = next(o for o in scene.objects if o.type == "CAMERA")
+# The staged camera is named CoverCam (a game scene may hold other cameras too).
+cams = [o for o in scene.objects if o.type == "CAMERA"]
+cam = next((o for o in cams if o.name.startswith("CoverCam")), cams[0])
 scene.camera = cam
 cam.data.sensor_fit = "VERTICAL"
 if LENS is not None:
@@ -29,8 +32,8 @@ if LENS is not None:
 cam.data.shift_x = SHIFT_X
 cam.data.shift_y = SHIFT_Y
 cam.data.dof.use_dof = True
-cam.data.dof.focus_distance = float(__import__("os").environ.get("COVER_FOCUS", "16.0"))
-cam.data.dof.aperture_fstop = float(__import__("os").environ.get("COVER_FSTOP", "5.6"))
+cam.data.dof.focus_distance = float(os.environ.get("COVER_FOCUS", "16.0"))
+cam.data.dof.aperture_fstop = float(os.environ.get("COVER_FSTOP", "5.6"))
 
 # ---------------------------------------------------------------- materials
 def nodes_of(mat):
@@ -160,6 +163,25 @@ for mat in bpy.data.materials:
         rainbow(mat)
     elif name == "CELESTIAL":
         nebula(mat)
+    elif name == "GROUND":
+        # Matte ground, a shade darker, so the sun doesn't flare off it.
+        bsdf = principled(mat)
+        if bsdf:
+            bsdf.inputs["Roughness"].default_value = 0.95
+            bsdf.inputs["Metallic"].default_value = 0.0
+            bsdf.inputs["Specular IOR Level"].default_value = 0.15
+            bsdf.inputs["Coat Weight"].default_value = 0.0
+            g = float(os.environ.get("COVER_GROUND", "0.85"))
+            c = bsdf.inputs["Base Color"].default_value
+            bsdf.inputs["Base Color"].default_value = (c[0] * g, c[1] * g, c[2] * g, c[3])
+            for link in list(bsdf.inputs["Base Color"].links):
+                # Textured ground: dim the texture through a multiply.
+                mix = mat.node_tree.nodes.new("ShaderNodeMix")
+                mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
+                mix.inputs["Factor"].default_value = 1.0
+                mix.inputs["B"].default_value = (g, g, g, 1)
+                mat.node_tree.links.new(link.from_socket, mix.inputs["A"])
+                mat.node_tree.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
     elif name == "FLAT":
         # Faceted foliage, rocks and clouds: matte, no clear coat.
         bsdf = principled(mat)
@@ -206,7 +228,7 @@ mid.color = (0.45, 0.74, 1.0, 1)
 sky = wn.new("ShaderNodeBackground")
 fill = wn.new("ShaderNodeBackground")
 fill.inputs["Color"].default_value = (0.62, 0.78, 1.0, 1)
-fill.inputs["Strength"].default_value = 0.6
+fill.inputs["Strength"].default_value = float(os.environ.get("COVER_FILL", "0.6"))
 lp = wn.new("ShaderNodeLightPath")
 mix = wn.new("ShaderNodeMixShader")
 wl.new(coord.outputs["Window"], sep.inputs[0])
@@ -229,8 +251,8 @@ def sun(name, energy, color, rot, angle):
 
 
 # glTF is Y-up but Blender's importer converts to Z-up: the camera looks roughly along +Y.
-sun("Key", 5.0, (1.0, 0.93, 0.82), (52, 0, -35), 4)
-sun("Rim", 3.0, (0.72, 0.86, 1.0), (60, 0, 160), 2)
+sun("Key", float(os.environ.get("COVER_KEY", "5.0")), (1.0, 0.93, 0.82), (52, 0, -35), 4)
+sun("Rim", float(os.environ.get("COVER_RIM", "3.0")), (0.72, 0.86, 1.0), (60, 0, 160), 2)
 
 # ---------------------------------------------------------------- render
 scene.render.engine = "CYCLES"
