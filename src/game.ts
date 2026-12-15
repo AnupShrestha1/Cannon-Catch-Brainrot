@@ -216,6 +216,9 @@ const BARREL_REACH = 3;
 const WALK_SPEED = 9;
 /** Playgama: ad breaks at the end of a flight start once the tutorial's first flights are done. */
 const PLAYGAMA_ADS_FROM_FLIGHT = 3;
+/** Playgama interstitials: at most one every this many flights and seconds, so they never come after every landing. */
+const PLAYGAMA_AD_EVERY_FLIGHTS = 4;
+const PLAYGAMA_AD_GAP_MS = 180_000;
 /** Seconds of walking by themselves after which a player no longer gets the WASD (or dragging thumb) hint. */
 const WALK_HINT_UNTIL = 2;
 /** Walking up within this distance of a slot's centre collects its coins (the pedestal itself is solid): walking
@@ -1907,14 +1910,28 @@ export class Game {
     } else {
       this.hud.toast('No gems this run', 'small');
     }
-    if (PORTAL === 'playgama' && this.save.flightNo >= PLAYGAMA_ADS_FROM_FLIGHT) this.naturalBreak(() => this.goHome());
-    else this.goHome();
+    if (PORTAL === 'playgama' && this.adDue()) {
+      this.lastAdAt = performance.now();
+      this.lastAdFlight = this.save.flightNo;
+      this.naturalBreak(() => this.goHome());
+    } else this.goHome();
   }
 
   /**
    * A natural break in play (the end of a flight): the platform may show an ad here. Everything goes quiet while it
    * plays, and the game carries on with `then` without catching up the time the ad took.
    */
+  private lastAdAt = performance.now();
+  private lastAdFlight = 0;
+
+  /** An end-of-flight ad is due: past the tutorial, and enough flights and minutes since the last one. */
+  private adDue(): boolean {
+    const n = this.save.flightNo;
+    if (n < PLAYGAMA_ADS_FROM_FLIGHT) return false;
+    if (this.lastAdFlight && n - this.lastAdFlight < PLAYGAMA_AD_EVERY_FLIGHTS) return false;
+    return performance.now() - this.lastAdAt >= PLAYGAMA_AD_GAP_MS;
+  }
+
   private naturalBreak(then: () => void): void {
     this.breakPending = true;
     this.input.reset();
