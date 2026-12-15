@@ -29,6 +29,11 @@ cam.data.sensor_fit = "VERTICAL"
 if LENS is not None:
     # Narrower formats see more height by widening the lens (a factor of the exported one).
     cam.data.lens *= LENS
+# Roll the shot about the lens (degrees), so a tall frame can stack the player above the cannon.
+ROLL = math.radians(float(os.environ.get("COVER_ROLL", "0")))
+if ROLL:
+    from mathutils import Matrix
+    cam.matrix_world = cam.matrix_world @ Matrix.Rotation(ROLL, 4, "Z")
 cam.data.shift_x = SHIFT_X
 cam.data.shift_y = SHIFT_Y
 cam.data.dof.use_dof = True
@@ -182,6 +187,47 @@ for mat in bpy.data.materials:
                 mix.inputs["B"].default_value = (g, g, g, 1)
                 mat.node_tree.links.new(link.from_socket, mix.inputs["A"])
                 mat.node_tree.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    elif name == "GRASS":
+        # Plain lawn: two greens in big soft patches with a fine speckle, matte (it's out of focus anyway).
+        nodes, links = nodes_of(mat)
+        bsdf = principled(mat)
+        bsdf.inputs["Roughness"].default_value = 1.0
+        bsdf.inputs["Specular IOR Level"].default_value = 0.1
+        bsdf.inputs["Coat Weight"].default_value = 0.0
+        coord = nodes.new("ShaderNodeTexCoord")
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 0.035
+        noise.inputs["Detail"].default_value = 3
+        fine = nodes.new("ShaderNodeTexNoise")
+        fine.inputs["Scale"].default_value = 3.0
+        ramp = nodes.new("ShaderNodeValToRGB")
+        cr = ramp.color_ramp
+        g = float(os.environ.get("COVER_GROUND", "0.85"))
+        cr.elements[0].position, cr.elements[0].color = 0.35, (0.10 * g, 0.36 * g, 0.07 * g, 1)
+        cr.elements[1].position, cr.elements[1].color = 0.68, (0.24 * g, 0.50 * g, 0.10 * g, 1)
+        add = nodes.new("ShaderNodeMath")
+        add.operation = "MULTIPLY_ADD"
+        add.inputs[1].default_value = 0.12
+        links.new(coord.outputs["Object"], noise.inputs["Vector"])
+        links.new(coord.outputs["Object"], fine.inputs["Vector"])
+        links.new(fine.outputs["Fac"], add.inputs[0])
+        links.new(noise.outputs["Fac"], add.inputs[2])
+        links.new(add.outputs[0], ramp.inputs["Fac"])
+        links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    elif name == "WIND":
+        # Wind streaks: soft see-through white, no shading.
+        nodes, links = nodes_of(mat)
+        nodes.clear()
+        outp = nodes.new("ShaderNodeOutputMaterial")
+        em = nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = (1, 1, 1, 1)
+        em.inputs["Strength"].default_value = 1.2
+        clear = nodes.new("ShaderNodeBsdfTransparent")
+        mix = nodes.new("ShaderNodeMixShader")
+        mix.inputs["Fac"].default_value = float(os.environ.get("COVER_WIND", "0.6"))
+        links.new(clear.outputs[0], mix.inputs[1])
+        links.new(em.outputs[0], mix.inputs[2])
+        links.new(mix.outputs[0], outp.inputs["Surface"])
     elif name == "FLAT":
         # Faceted foliage, rocks and clouds: matte, no clear coat.
         bsdf = principled(mat)
@@ -204,6 +250,8 @@ for mat in bpy.data.materials:
             tone_whites(bsdf)
 
 for o in scene.objects:
+    if o.type == "MESH" and o.active_material and o.active_material.name.startswith("WIND"):
+        o.visible_shadow = False
     if o.type == "MESH" and o.active_material and o.active_material.name.startswith("INK"):
         o.visible_shadow = False
         # A touch thicker than in the game, so the ink line holds up at cover size.

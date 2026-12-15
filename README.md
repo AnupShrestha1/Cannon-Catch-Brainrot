@@ -571,10 +571,11 @@ Not in this build: fusion of named characters, sky events, the rival, the spin w
   `ingame/` rather than the illustrated art, after Playgama warned that titles with raw AI graphics are rarely
   approved. The trailer's title and end cards use the in-game cover too.
 - Blender covers: `store/covers/blender/`, rendered in Cycles from the game's own models, so they stay true to the
-  game. `hero-*` (800×800, 1080×1920, 1920×1080) is for Playgama: the game's own town seen from above, the player shot
-  high out of the cannon and crouched mid-air with their hands on their lower back, the cannon small far below, shot
-  like a phone's portrait mode (the player sharp, the town blurred), the logo in the bottom corner. The export clears
-  gems and the pads and props around the cannon, and Blender keeps the ground matte so the sun doesn't glare off it.
+  game. `hero-*` (800×800, 1080×1920, 1920×1080) is for Playgama: seen from above, the player flies up at the camera
+  (about half the frame, wind streaks rushing past) out of the cannon below, its dark bore ringed with smoke, on plain
+  grass with nothing else on the ground; the player is sharp, the cannon a little soft, the logo in the bottom corner.
+  The camera is placed from the barrel (up, out to its side, along the line of flight) and the tall cover rolls it so
+  the player sits above the cannon; streaks that would cross the player or the cannon are dropped.
   `cover-*` and `thumbnail-941x941` are the wider island shot, the player bursting out of the cannon.
   `node scripts/cover/export.mjs <dir> hero|island` (camera and pose settings in `make-hero.sh`) stages the scene in headless Edge on the dev server (port 5175)
   and exports `cover.glb`; then `sh scripts/cover/make-hero.sh <dir>` (or `make.sh` for the island set) renders it

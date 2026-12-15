@@ -73,58 +73,15 @@ const result = await run(`
   await new Promise((r) => setTimeout(r, 1500));
   let s, cam;
   if (${JSON.stringify(which)} === 'hero') {
-    // The town seen from above, the player shot high out of its cannon, caught mid-air by a phone camera close by.
-    s = g.scene;
-    g.player.group.visible = false;
-    g.env.shadow.visible = false;
-    for (const o of s.children) {
-      const b = new THREE.Box3().setFromObject(o);
-      const size = b.getSize(new THREE.Vector3());
-      // The sky dome (Blender draws its own sky), and the clouds and stars high above (out of a downward shot).
-      if (size.x > 1200 || o.isPoints || b.min.y > 15) o.visible = false;
-      // Only the town around the cannon: the far hills and mountains are out of a downward shot anyway.
-      if (!b.intersectsBox(new THREE.Box3(new THREE.Vector3(-80, -20, -80), new THREE.Vector3(80, 40, 80)))) o.visible = false;
-    }
-    // glTF instancing loses per-instance colours (the trees came out white): near the cannon, expand each coloured
-    // instanced mesh into plain meshes, one material per colour.
-    const near = new THREE.Box3(new THREE.Vector3(-80, -20, -80), new THREE.Vector3(80, 40, 80));
-    for (const im of s.children.slice()) {
-      const list = [];
-      im.traverse((o) => { if (o.isInstancedMesh && o.instanceColor && o.visible) list.push(o); });
-      for (const o of list) {
-        const mats = new Map(); const col = new THREE.Color(); const mtx = new THREE.Matrix4();
-        o.updateMatrixWorld(true);
-        for (let i = 0; i < o.count; i++) {
-          o.getMatrixAt(i, mtx); mtx.premultiply(o.matrixWorld);
-          const pos = new THREE.Vector3().setFromMatrixPosition(mtx);
-          if (!near.containsPoint(pos)) continue;
-          o.getColorAt(i, col);
-          const key = col.getHexString();
-          if (!mats.has(key)) { const m = o.material.clone(); m.onBeforeCompile = () => {}; m.color.multiply(col); mats.set(key, m); }
-          const mesh = new THREE.Mesh(o.geometry, mats.get(key));
-          mtx.decompose(mesh.position, mesh.quaternion, mesh.scale);
-          s.add(mesh);
-        }
-        o.visible = false;
-      }
-    }
-    g.env.cannon.name = 'CoverCannon';
-    // Clear the plaza around the cannon: pads, pedestals and buttons there read as stray circles from above.
-    const inCannon = new Set(); g.env.cannon.traverse((o) => inCannon.add(o));
-    const strays = [];
-    s.traverseVisible((o) => {
-      if (!o.isMesh || inCannon.has(o)) return;
-      const b = new THREE.Box3().setFromObject(o);
-      const size = b.getSize(new THREE.Vector3());
-      const c = b.getCenter(new THREE.Vector3());
-      const r = Math.hypot(c.x, c.z);
-      // Small props near the cannon, and flat pads and discs a bit further out.
-      if (Math.max(size.x, size.z) < 6 && (r < 12 || (size.y < 0.5 && r < 25))) strays.push(o);
-    });
-    for (const o of strays) o.visible = false;
-    // No gems: hide every gem in the world with its glowing ring.
-    const gems = []; s.traverse((o) => { if (o.isMesh && o.geometry.type === 'OctahedronGeometry') gems.push(o.parent); });
-    for (const gm of gems) gm.visible = false;
+    // A clean shot: only the cannon on plain grass (nothing else on the ground to pull the eye), the player flying
+    // up at a phone camera held above them.
+    s = new THREE.Scene();
+    const gun = g.env.cannon;
+    s.add(gun);
+    gun.name = 'CoverCannon';
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x67b84a }));
+    grass.material.name = 'GRASS';
+    s.add(grass);
     const barrel = g.env.barrel;
     barrel.rotation.x = (${JSON.stringify(+(process.env.BX ?? -0.15))}); barrel.rotation.z = (${JSON.stringify(+(process.env.BZ ?? 0.35))});
     s.updateMatrixWorld(true);
@@ -135,7 +92,11 @@ const result = await run(`
     p.helmet.visible = true; p.cap.visible = false;
     p.group.scale.setScalar(1.3);
     const at = muzzle.clone().addScaledVector(aim, (${JSON.stringify(+(process.env.OUT ?? 14))}));
-    const camPos = at.clone().add(new THREE.Vector3(${JSON.stringify(+(process.env.CX ?? 0.25))}, (${JSON.stringify(+(process.env.CY ?? 1))}), (${JSON.stringify(+(process.env.CZ ?? 0.35))})).normalize().multiplyScalar(${JSON.stringify(+(process.env.DIST ?? 5.5))}));
+    // The camera, measured from the barrel so the cannon shows side-on: CY up the sky, CX out to the barrel's side
+    // (its profile), CZ along the line of flight (the player flying at the lens).
+    const barrelSide = new THREE.Vector3().crossVectors(aim, new THREE.Vector3(0, 1, 0)).normalize();
+    const camDir = new THREE.Vector3(0, (${JSON.stringify(+(process.env.CY ?? 1))}), 0).addScaledVector(barrelSide, (${JSON.stringify(+(process.env.CX ?? 0.6))})).addScaledVector(aim, (${JSON.stringify(+(process.env.CZ ?? 0.3))})).normalize();
+    const camPos = at.clone().addScaledVector(camDir, (${JSON.stringify(+(process.env.DIST ?? 5))}));
     // Facing the camera, the body upright in the frame (tilted by (${JSON.stringify(+(process.env.TURN ?? 0.5))})), leaning back by (${JSON.stringify(+(process.env.PITCH ?? 0))}).
     const toCam = camPos.clone().sub(at).normalize();
     const worldUp = new THREE.Vector3(0, 1, 0);
@@ -161,21 +122,49 @@ const result = await run(`
     p.group.position.add(at.clone().sub(centre));
     p.group.name = 'CoverPlayer';
     s.add(p.group);
-    // A puff of smoke at the muzzle and confetti along the way.
-    for (const [x, z, k] of [[0.5, 0.3, 0.38], [-0.5, 0.1, 0.34], [0, -0.5, 0.32]]) {
-      const c = makeCloud(k, 5); c.position.copy(muzzle).add(new THREE.Vector3(x, 0.2, z)); s.add(c);
+    // A puff of smoke at the muzzle.
+    // (A small ring of puffs around the rim, so the dark bore still shows.)
+    {
+      const sd = new THREE.Vector3().crossVectors(aim, new THREE.Vector3(0, 0, 1)).normalize();
+      const up2 = new THREE.Vector3().crossVectors(sd, aim).normalize();
+      for (let i = 0; i < 5; i++) {
+        const ang = i * 1.31 + 0.4;
+        const c = makeCloud(0.15 + (i % 2) * 0.04, 5);
+        c.position.copy(muzzle).addScaledVector(aim, 0.35 + (i % 3) * 0.25).addScaledVector(sd, Math.cos(ang) * 1.15).addScaledVector(up2, Math.sin(ang) * 1.15);
+        s.add(c);
+      }
     }
-    const confettiColors = [0xff4d6d, 0xffd23f, 0x3ddc84, 0x4cc9f0, 0xb388ff, 0xff8c42];
-    const bit = new THREE.BoxGeometry(0.22, 0.22, 0.05);
+    // Wind: thin streaks rushing past the player along the line of flight, fading out toward the cannon. Seen from
+    // just off that line they fan out from the cannon like speed lines.
     const side = new THREE.Vector3().crossVectors(aim, new THREE.Vector3(0, 0, 1)).normalize();
     const lift = new THREE.Vector3().crossVectors(side, aim).normalize();
-    for (let i = 0; i < 90; i++) {
-      const r = (n) => Math.sin(i * 12.9898 + n * 78.233) * 43758.5453 % 1;
-      const t = 0.4 + Math.abs(r(1)) * (${JSON.stringify(+(process.env.OUT ?? 14))} - 1.2);
-      const spread = 0.3 + t * 0.12;
-      const m = new THREE.Mesh(bit, new THREE.MeshLambertMaterial({ color: confettiColors[i % confettiColors.length] }));
-      m.position.copy(muzzle).addScaledVector(aim, t).addScaledVector(side, r(2) * spread).addScaledVector(lift, r(3) * spread);
-      m.rotation.set(r(4) * 3, r(5) * 3, r(6) * 3);
+    const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), aim);
+    const windMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); windMat.name = 'WIND';
+    const nWind = (${JSON.stringify(+(process.env.WIND ?? 44))});
+    for (let i = 0; i < nWind; i++) {
+      const r = (n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453 % 1);
+      const len = 2.2 + r(1) * 4.5;
+      const rad = 0.014 + r(2) * 0.02;
+      // The tip (toward the camera) is round and thick, the tail thins to nothing.
+      const geo = new THREE.CylinderGeometry(rad, 0.0, len, 8, 1);
+      const m = new THREE.Mesh(geo, windMat);
+      const ang = (i / nWind) * Math.PI * 2 + r(3) * 0.5;
+      const dist = 1.3 + r(4) * 1.9;
+      const head = -0.6 + r(5) * 2.2;
+      m.position.copy(at).addScaledVector(side, Math.cos(ang) * dist).addScaledVector(lift, Math.sin(ang) * dist).addScaledVector(aim, head - len / 2);
+      m.quaternion.copy(along);
+      // None across the player's front: skip a streak that would pass between them and the lens.
+      // Nor across the cannon.
+      let blocks = false;
+      for (const [goal, clear] of [[at, 1.5], [muzzle, 2.4]]) {
+        const ray = goal.clone().sub(camPos); const toGoal = ray.length(); ray.normalize();
+        for (let k = 0; k <= 8; k++) {
+          const q = m.position.clone().addScaledVector(aim, (k / 8 - 0.5) * len).sub(camPos);
+          const d = q.dot(ray);
+          if (d > 0 && d < toGoal && q.clone().addScaledVector(ray, -d).length() < clear) blocks = true;
+        }
+      }
+      if (blocks) continue;
       s.add(m);
     }
     cam = new THREE.PerspectiveCamera(${JSON.stringify(+(process.env.FOV ?? 50))}, 1, 0.1, 2000);
