@@ -219,6 +219,8 @@ const PLAYGAMA_ADS_FROM_FLIGHT = 3;
 /** Playgama interstitials: at most one every this many flights and seconds, so they never come after every landing. */
 const PLAYGAMA_AD_EVERY_FLIGHTS = 4;
 const PLAYGAMA_AD_GAP_MS = 180_000;
+/** No interstitial in the first five minutes of a session. */
+const PLAYGAMA_FIRST_AD_MS = 300_000;
 /** Seconds of walking by themselves after which a player no longer gets the WASD (or dragging thumb) hint. */
 const WALK_HINT_UNTIL = 2;
 /** Walking up within this distance of a slot's centre collects its coins (the pedestal itself is solid): walking
@@ -1921,7 +1923,7 @@ export class Game {
    * A natural break in play (the end of a flight): the platform may show an ad here. Everything goes quiet while it
    * plays, and the game carries on with `then` without catching up the time the ad took.
    */
-  private lastAdAt = performance.now();
+  private lastAdAt = performance.now() + PLAYGAMA_FIRST_AD_MS - PLAYGAMA_AD_GAP_MS;
   private lastAdFlight = 0;
 
   /** An end-of-flight ad is due: past the tutorial, and enough flights and minutes since the last one. */
