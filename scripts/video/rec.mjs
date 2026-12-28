@@ -136,6 +136,35 @@ const g = 'const g = window.game, s = g.save;';
 const firePress = `{ const c = document.getElementById('game'); const ev = (t) => new PointerEvent(t, { pointerId: 7, pointerType: ${portrait ? "'touch'" : "'mouse'"}, clientX: innerWidth / 2, clientY: innerHeight / 3, bubbles: true, cancelable: true, isPrimary: true, button: 0 }); window.__ev = ev; c.dispatchEvent(ev('pointerdown')); }`;
 const fireRelease = `window.dispatchEvent(window.__ev('pointerup'));`;
 
+// 0. One whole flight in a single unbroken shot (only when asked for by name): into the cannon, a PERFECT launch, gems on
+// the way up, the fall, a bullseye parachute and the landing. For portals that want uncut gameplay (Y8).
+if (only.includes('full')) {
+  await run(`${g} if (g.state === 'aim') g.exitCannon(); await window.__wait(800);
+    g.px = 2.2; g.pz = 7.2; g.camYaw = 0.35; g.facing = Math.PI; g.camPitch = 0.3; g.lastOrbitAt = g.time; await window.__wait(900);`);
+  await take(
+    'full',
+    `${g} await window.__wait(150); g.startBoarding(); while (g.state !== 'aim') await window.__wait(30);
+     await window.__wait(250); ${firePress}
+     while (!(g.chargeT > 0.5 && g.charge > 0.80 && g.charge < 0.84)) await window.__wait(8);
+     ${fireRelease}
+     while (g.state !== 'ascent') await window.__wait(20);
+     while (g.state === 'ascent') {
+       const ahead = g.gems.filter((x) => x.state === 'floating' && x.y > g.py + 2 && x.y < g.py + 26).sort((a, b) => a.y - b.y)[0];
+       const dx = ahead ? ahead.x - g.px : 0;
+       g.input.steerButtons.left = dx < -0.4; g.input.steerButtons.right = dx > 0.4;
+       await window.__wait(40);
+     }
+     g.input.steerButtons.left = g.input.steerButtons.right = false;
+     const late = g.chuteLate();
+     while (!(g.chute === 'closed' && g.secondsToImpact() < late + 0.27)) await window.__wait(5);
+     g.input.requestChute();
+     while (g.state !== 'home') await window.__wait(30);
+     window.__homeAt = window.__v();`,
+    `window.__homeAt && window.__v() - window.__homeAt > 1200`,
+    40,
+  );
+}
+
 // 1. Walking up and diving into the cannon.
 if (want('enter')) {
   await run(`${g} if (g.state === 'aim') g.exitCannon(); await window.__wait(800);

@@ -921,3 +921,6 @@ least 1280×720 and 15 s, MP4 or MOV, 50 MB at most), screenshots at exactly 128
 
 Those images are in `store/y8/`: `standard-760x570/` (recorded at 4:3 with `rec.mjs <dir> standard`), `widescreen-1280x720/`
 (from `store/screenshots/`) and `promo/` (the hero covers, plus a 760×570 game card of the same scene).
+The gameplay video is `store/y8/video/gameplay-1920x1080.mp4` (21.5 s, no sound, out of git like the other videos): one
+unbroken flight, since Y8 turns down clips edited together. Record it with `rec.mjs <dir> landscape full` and encode it
+with `edit.py <dir>/landscape out.mp4 '[["full",0.6,22.1]]'`.
