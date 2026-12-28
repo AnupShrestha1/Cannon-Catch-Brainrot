@@ -1,6 +1,7 @@
 """Zips the builds for upload: dist -> store/build/cannon-catch-brainrot-1.0.0.zip (CrazyGames),
 dist-poki -> store/build/cannon-catch-brainrot-poki-1.0.0.zip (Poki) and dist-playgama ->
-store/build/cannon-catch-brainrot-playgama-1.0.0.zip (Playgama).
+store/build/cannon-catch-brainrot-playgama-1.0.0.zip (Playgama), and dist-y8 ->
+store/build/cannon-catch-brainrot-y8-1.0.0.zip (Y8).
 
 Paths inside use forward slashes, as the zip format requires. (Windows PowerShell's Compress-Archive stores
 them with backslashes, so a server unpacking on Linux can get files named "assets\index.js" at the top level
@@ -16,6 +17,7 @@ BUILDS = [
     ('dist', 'cannon-catch-brainrot-1.0.0.zip'),
     ('dist-poki', 'cannon-catch-brainrot-poki-1.0.0.zip'),
     ('dist-playgama', 'cannon-catch-brainrot-playgama-1.0.0.zip'),
+    ('dist-y8', 'cannon-catch-brainrot-y8-1.0.0.zip'),
 ]
 SKIP = {'.env.local', '.gitignore', '.vercel'}
 

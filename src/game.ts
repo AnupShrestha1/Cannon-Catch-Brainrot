@@ -214,7 +214,7 @@ const AIM_HOLD = 0.9;
 /** Distance from the barrel's pivot to where the player sits in it. */
 const BARREL_REACH = 3;
 const WALK_SPEED = 9;
-/** Playgama: ad breaks at the end of a flight start once the tutorial's first flights are done. */
+/** Playgama (and Y8, before a flight): ad breaks start once the tutorial's first flights are done. */
 const PLAYGAMA_ADS_FROM_FLIGHT = 3;
 /** Playgama interstitials: at most one every this many flights and seconds, so they never come after every landing. */
 const PLAYGAMA_AD_EVERY_FLIGHTS = 8;
@@ -571,6 +571,11 @@ export class Game {
     this.paintCannon();
     platform.onSettingsChange(() => {
       this.applyMute();
+      // Y8: out of focus the game stands still, and carries on from there (no catching up on the time away).
+      if (PORTAL === 'y8') {
+        this.input.reset();
+        this.lastUpdate = performance.now();
+      }
     });
     // A signed-in CrazyGames player who hasn't picked a name goes by their CrazyGames username.
     void platform.username().then((name) => {
@@ -940,7 +945,13 @@ export class Game {
     onClick(hud.upgradesBtn, () => this.goShop());
     onClick(hud.exitBtn, () => this.exitCannon());
     onClick(hud.launchBtn, () => {
-      if (this.state === 'home') this.startBoarding();
+      if (this.state !== 'home' || this.breakPending) return;
+      // Y8 allows interstitials only after a press on a button like this one, never by themselves after a landing.
+      if (PORTAL === 'y8' && this.adDue()) {
+        this.lastAdAt = performance.now();
+        this.lastAdFlight = this.save.flightNo;
+        this.naturalBreak(() => this.startBoarding());
+      } else this.startBoarding();
     });
     onClick(hud.freeBtn, () => this.openRewards());
     // Jump on press, not release, so it feels instant.

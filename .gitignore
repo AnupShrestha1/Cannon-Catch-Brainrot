@@ -2,6 +2,7 @@ node_modules
 dist
 dist-poki
 dist-playgama
+dist-y8
 *.log
 release
 store/build/

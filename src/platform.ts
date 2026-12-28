@@ -1,10 +1,12 @@
 // The game portal's SDK, behind one wrapper. `npm run build` makes the CrazyGames build (CrazyGames HTML5 SDK v3),
 // `npm run build:poki` the Poki build (Poki SDK v2) and `npm run build:playgama` the Playgama build (Playgama Bridge,
-// which also carries the game on to Playgama's partner sites); the build mode picks the SDK script in index.html too.
+// which also carries the game on to Playgama's partner sites), and `npm run build:y8` the Y8 build (y8.ts); the build mode picks the SDK script in index.html too.
 // Either way the wrapper does nothing when the SDK is missing (blocked script, offline, ad blocker) or disabled,
 // so the game always stays playable.
 // Docs: https://docs.crazygames.com/sdk/intro/, https://developers.poki.com/guide/sdk-html5 and
 // https://wiki.playgama.com/playgama/sdk/getting-started
+
+import { Y8 } from './y8';
 
 interface CrazySettings {
   muteAudio: boolean;
@@ -84,8 +86,14 @@ declare global {
 }
 
 /** Which portal this build is for. */
-export const PORTAL: 'crazygames' | 'poki' | 'playgama' =
-  import.meta.env.MODE === 'poki' ? 'poki' : import.meta.env.MODE === 'playgama' ? 'playgama' : 'crazygames';
+export const PORTAL: 'crazygames' | 'poki' | 'playgama' | 'y8' =
+  import.meta.env.MODE === 'poki'
+    ? 'poki'
+    : import.meta.env.MODE === 'playgama'
+      ? 'playgama'
+      : import.meta.env.MODE === 'y8'
+        ? 'y8'
+        : 'crazygames';
 /**
  * The settings key. Playgama doesn't allow Esc (browsers keep it for leaving full screen), so there it's P; the
  * other portals use Esc.
@@ -99,6 +107,7 @@ let poki: PokiSdk | null = null;
 /** Poki's init failed (usually an ad blocker): the game runs on, with no ad breaks. */
 let pokiAds = false;
 let bridge: BridgeSdk | null = null;
+let y8: Y8 | null = null;
 /** Playgama: the platform's sound switch, and whether it has paused the game (an ad, the tab in the background). */
 let bridgeAudio = true;
 let bridgePaused = false;
@@ -182,6 +191,8 @@ function online(): boolean {
  * the connection while waiting gives up at once.
  */
 const AD_START_WAIT = 12_000;
+/** Y8's interstitials follow a press on LAUNCH, so the player waits only this long for one. */
+const Y8_AD_WAIT = 4_000;
 /** And how long a started ad can run at most before the game carries on anyway. */
 const AD_MAX = 120_000;
 
@@ -189,7 +200,7 @@ const AD_MAX = 120_000;
  * Runs an ad call so it can never leave the game stuck: if no ad has started after AD_START_WAIT (or one runs past
  * AD_MAX), it resolves with `fallback` and the game goes on. `onAdStart` still runs when an ad starts.
  */
-function guardAd<T>(call: (onStart: () => void) => Promise<T>, onAdStart: () => void, fallback: T): Promise<T> {
+function guardAd<T>(call: (onStart: () => void) => Promise<T>, onAdStart: () => void, fallback: T, wait = AD_START_WAIT): Promise<T> {
   return new Promise<T>((resolve) => {
     let done = false;
     let adOn = false;
@@ -204,7 +215,7 @@ function guardAd<T>(call: (onStart: () => void) => Promise<T>, onAdStart: () => 
       resolve(value);
     };
     window.addEventListener('offline', dropped);
-    let timer = setTimeout(() => finish(fallback), AD_START_WAIT);
+    let timer = setTimeout(() => finish(fallback), wait);
     const started = () => {
       if (done) return;
       adOn = true;
@@ -347,6 +358,10 @@ function capped<T>(promise: Promise<T>, ms: number): Promise<T> {
 export const platform = {
   /** Waits for the SDK, but never more than 4 seconds, so a slow or blocked script can't stall the game. */
   async init(): Promise<void> {
+    if (PORTAL === 'y8') {
+      y8 = await Y8.start(() => sdkLoaded(() => !!window.y8, 4000), progressOf, bridgeChanged);
+      return;
+    }
     if (PORTAL === 'playgama') {
       // Bridge is loaded first and synchronously (Playgama's rule), so it's there unless it was blocked.
       const candidate = window.bridge;
@@ -408,7 +423,7 @@ export const platform = {
 
   /** CrazyGames' cross-device save (localStorage for guests). Null elsewhere: the game uses localStorage. */
   get storage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null {
-    return crazy ? crazy.data : bridgeStore;
+    return crazy ? crazy.data : (y8?.storage ?? bridgeStore);
   },
 
   loadingStart(): void {
@@ -444,6 +459,19 @@ export const platform = {
   async commercialBreak(onAdStart: () => void): Promise<void> {
     // No connection, no ad: straight back into play.
     if (!online()) return;
+    if (y8) {
+      const sdk = y8;
+      if (!sdk.adsAvailable) return;
+      wantPlaying = false;
+      sync();
+      inBreak = true;
+      try {
+        await guardAd((started) => sdk.showAd('next', 'next-flight', started), onAdStart, false, Y8_AD_WAIT);
+      } finally {
+        inBreak = false;
+      }
+      return;
+    }
     if (bridge) {
       const sdk = bridge;
       if (!sdk.advertisement.isInterstitialSupported) return;
@@ -497,6 +525,7 @@ export const platform = {
    */
   get rewardedAvailable(): boolean {
     if (PORTAL === 'crazygames' && !CRAZY_REWARDED) return false;
+    if (y8?.adsAvailable) return online();
     if (import.meta.env.DEV && !poki && !crazy && !bridge) return true;
     if (bridge) return online() && bridge.advertisement.isRewardedSupported;
     return online() && ((poki !== null && pokiAds) || crazy !== null);
@@ -513,6 +542,10 @@ export const platform = {
     inBreak = true;
     try {
       if (!online()) return false;
+      if (y8?.adsAvailable) {
+        const sdk = y8;
+        return await guardAd((started) => sdk.showAd('reward', 'reward', started), onAdStart, false);
+      }
       if (poki && pokiAds) {
         const sdk = poki;
         return await guardAd((started) => sdk.rewardedBreak({ size, onStart: started }), onAdStart, false);
@@ -594,8 +627,9 @@ export const platform = {
     return matchMedia('(pointer: coarse)').matches;
   },
 
-  /** The signed-in CrazyGames username, or null for guests and elsewhere. */
+  /** The signed-in CrazyGames or Y8 username, or null for guests and elsewhere. */
   async username(): Promise<string | null> {
+    if (y8) return y8.username;
     if (!crazy?.user) return null;
     try {
       return (await crazy.user.getUser())?.username || null;
@@ -609,6 +643,7 @@ export const platform = {
    * accounts aren't supported (Playgama's QA tool asks for a visible sign-in); pressing it there says so.
    */
   get canSignIn(): boolean {
+    if (y8) return y8.canSignIn;
     const p = bridge?.player;
     return !!p && !p.isAuthorized;
   },
@@ -618,6 +653,7 @@ export const platform = {
    * along than this device's (the page should reload to use it), 'ok' when signed in, or 'failed'.
    */
   async signIn(): Promise<'ok' | 'adopted' | 'failed' | 'unsupported'> {
+    if (y8) return y8.signIn();
     const p = bridge?.player;
     if (!p) return 'failed';
     if (!p.isAuthorizationSupported) return 'unsupported';
@@ -633,19 +669,20 @@ export const platform = {
 
   /** The portal's own sound switch (CrazyGames' mute setting, Playgama's audio state), which overrides the game's. */
   get muted(): boolean {
+    if (y8) return y8.paused;
     if (bridge) return !bridgeAudio || bridgePaused;
     return crazy?.game.settings.muteAudio ?? false;
   },
 
-  /** Playgama has paused the game (an ad, or the game hidden): nothing runs or plays until it resumes. */
+  /** Playgama or Y8 has paused the game (an ad, or the game hidden or out of focus): nothing runs or plays until it resumes. */
   get paused(): boolean {
-    return bridgePaused;
+    return y8 ? y8.paused : bridgePaused;
   },
 
   /** The portal's sound or pause state changed. */
   onSettingsChange(listener: () => void): void {
     if (crazy) safely('CrazyGames', () => crazy!.game.addSettingsChangeListener(listener));
-    if (bridge) bridgeListeners.push(listener);
+    if (bridge || y8) bridgeListeners.push(listener);
   },
 
   /** Poki's pill on phones: moves it down the game area (topPercent 0-50, then topPx). */

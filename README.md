@@ -891,3 +891,30 @@ All first-pass numbers live in `src/config.ts`.
 In dev builds, `window.game.debugStep(seconds)` advances the game at a fixed 60 fps,
 `window.game.debugPaused = true` stops the frame loop, and opening the page with `?nosave` starts
 fresh without reading or writing the real save. These are for scripted tests in throttled tabs.
+
+## Y8
+
+`npm run build:y8` makes the Y8 build in `dist-y8/`, with Y8's own SDK (https://docs.y8.com); `npm run dev:y8` runs
+it locally. The code is in `src/y8.ts`.
+
+**It needs two ids first.** Create the game at developer.y8.com, open its SDK Initialization tab, put the App ID and
+Game ID in `.env.y8` (they're public, not secrets) and build again. Without the App ID the game plays normally but
+has no Y8 sign-in, cloud save or ads; without the Game ID, no ads. The build warns when one is empty.
+
+What the build does, following Y8's game requirements and ad rules:
+
+- **Focus.** The game stops and goes silent when the tab is hidden or the player clicks outside it, and carries on
+  from the same spot when focus comes back or the game is pressed (no catching up on the time away).
+- **Ads.** Y8 allows interstitials only after a press on a button, never by themselves, so they come after LAUNCH,
+  before the player walks to the cannon: from the 3rd flight on, at most one every 8 flights and 8 minutes, the first
+  no sooner than 5 minutes in. One that doesn't start within 4 seconds is skipped. Rewarded ads only on request, paid
+  only on `adViewed`. An ad that turns up late still stops the game while it shows.
+- **Saves.** Always on the device. Signed in to Y8, a copy goes to the account at most every 20 seconds (Y8's limit is
+  30 KB); at sign-in the save that's further along (rebirths, then flights) is kept.
+- **Sign in.** Y8 signs players in by itself where the browser allows it; the Sign in buttons (main menu and
+  Settings) cover the rest. Guests can play everything.
+
+To upload: `npm run build:y8`, `python scripts/zip_builds.py`, then
+`store/build/cannon-catch-brainrot-y8-1.0.0.zip` at developer.y8.com. Y8 also asks for a gameplay video (16:9, at
+least 1280×720 and 15 s, MP4 or MOV, 50 MB at most), screenshots at exactly 1280×720 or 760×570, promo images at
+1920×1080, 1080×1920 or 760×570, and an accurate AI Declaration.
