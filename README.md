@@ -918,3 +918,6 @@ To upload: `npm run build:y8`, `python scripts/zip_builds.py`, then
 `store/build/cannon-catch-brainrot-y8-1.0.0.zip` at developer.y8.com. Y8 also asks for a gameplay video (16:9, at
 least 1280×720 and 15 s, MP4 or MOV, 50 MB at most), screenshots at exactly 1280×720 or 760×570, promo images at
 1920×1080, 1080×1920 or 760×570, and an accurate AI Declaration.
+
+Those images are in `store/y8/`: `standard-*` (760×570, recorded at 4:3 with `rec.mjs <dir> standard`), `widescreen-*`
+(1280×720, from `store/screenshots/`) and `promo-*` (the hero covers, plus a 760×570 game card of the same scene).

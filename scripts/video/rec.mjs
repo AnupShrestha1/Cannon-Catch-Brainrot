@@ -1,6 +1,7 @@
 // Records gameplay takes for the preview video from the dev build in a headless Edge. The page runs in slow motion
 // (game time, CSS animations and timers all slowed by K) while frames are captured with their virtual time, so the
-// takes play back smooth at real speed. Usage: node rec.mjs <outDir> <landscape|portrait> [takes...]
+// takes play back smooth at real speed. Usage: node rec.mjs <outDir> <landscape|portrait|standard> [takes...]
+// (standard is 4:3, for Y8's 760x570 screenshots; REC_PORT lets several recorders run side by side.)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,11 +9,11 @@ import { join } from 'node:path';
 const [out, device = 'landscape', ...only] = process.argv.slice(2);
 const want = (n) => !only.length || only.includes(n);
 const portrait = device === 'portrait';
-const [CW, CH, DPR] = portrait ? [540, 810, 2] : [1920, 1080, 1];
+const [CW, CH, DPR] = portrait ? [540, 810, 2] : device === 'standard' ? [1140, 855, 1] : [1920, 1080, 1];
 const K = 6;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const PORT = portrait ? 9341 : 9340;
-const profile = join(import.meta.dirname, `rec-profile-${device}`);
+const PORT = +(process.env.REC_PORT ?? (portrait ? 9341 : 9340));
+const profile = join(import.meta.dirname, `rec-profile-${device}${process.env.REC_PORT ? `-${PORT}` : ''}`);
 rmSync(profile, { recursive: true, force: true });
 mkdirSync(profile, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
