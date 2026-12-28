@@ -897,8 +897,8 @@ fresh without reading or writing the real save. These are for scripted tests in 
 `npm run build:y8` makes the Y8 build in `dist-y8/`, with Y8's own SDK (https://docs.y8.com); `npm run dev:y8` runs
 it locally. The code is in `src/y8.ts`.
 
-**It needs two ids first.** Create the game at developer.y8.com, open its SDK Initialization tab, put the App ID and
-Game ID in `.env.y8` (they're public, not secrets) and build again. Without the App ID the game plays normally but
+**Ids.** The App ID and Game ID (314033) come from the game's SDK Initialization tab at developer.y8.com and sit in
+`.env.y8` (they're public, not secrets). Without the App ID the game plays normally but
 has no Y8 sign-in, cloud save or ads; without the Game ID, no ads. The build warns when one is empty.
 
 What the build does, following Y8's game requirements and ad rules:
